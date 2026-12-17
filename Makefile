@@ -40,6 +40,9 @@ RESTORE_CMD ?= @true
 # Optional environment for the run target (platform files may override)
 RUN_ENV ?=
 
+# Optional post-build step (platform files may override; default: none)
+POST_CMD ?= @true
+
 # ---------------------------------------------------------------------------
 # Targets
 # ---------------------------------------------------------------------------
@@ -53,6 +56,7 @@ restore:
 build: restore
 	$(PREP_CMD)
 	$(MSBUILD) $(SLN) $(MSBUILD_FLAGS)
+	$(POST_CMD)
 
 run: build
 	cd $(OUT_DIR) && $(RUN_ENV) $(RUN_CMD) $(EXE_NAME)

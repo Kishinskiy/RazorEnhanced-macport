@@ -31,7 +31,7 @@ Build and run:
 
 ```sh
 make            # restores NuGet packages and builds bin/x64/Debug
-make run        # launches RazorEnhanced.exe under Mono
+make run        # launches RazorEnhanced.exe under Mono (X11 backend)
 ```
 
 If Mono is installed in a non-standard location, pass its prefix:
@@ -39,6 +39,17 @@ If Mono is installed in a non-standard location, pass its prefix:
 ```sh
 make MONO_PREFIX=$HOME/mono/Library/Frameworks/Mono.framework/Versions/Current
 ```
+
+### macOS specifics
+
+- The stock macOS `libgdiplus` shipped with Mono has **no X11 support**, so
+  the repository carries `macos/libgdiplus-x11.dylib` (libgdiplus 6.1 rebuilt
+  against Mono's bundled cairo/glib/etc. and XQuartz). `make` copies it into
+  the output and generates a Mono machine config (`MONO_CONFIG`) that maps
+  `gdiplus` to it and `libX11` to `/opt/X11/lib`. See `macos/README.md` for
+  rebuild instructions.
+- `make run` forces the X11 WinForms backend (`MONO_MWF_MAC_FORCE_X11=1`)
+  and defaults `DISPLAY` to `:0` when unset.
 
 macOS permissions (System Settings → Privacy & Security):
 
