@@ -94,7 +94,13 @@ macOS permissions (System Settings → Privacy & Security):
 Notes:
 
 - Hotkeys are delivered by ClassicUO itself (SDL keycodes), mapped through
-  the platform-independent `Config/LinuxKeyMap.json`.
+  the platform-independent `Config/LinuxKeyMap.json`. The key map is loaded
+  without `FileSystemWatcher` (unsupported for app-bundle paths on Mono/macOS
+  and previously crashed the plugin on the first hotkey).
+- XQuartz does not follow macOS input-source switches. The launcher configures
+  US/Russian X11 layouts and keeps the active layout in sync with the current
+  macOS input source. Inside Razor Enhanced switch with **Ctrl+Space** or
+  **Alt+Shift**.
 - Screenshots use `CGWindowListCreateImage`; video recording (Accord FFMPEG,
   Windows x86 natives) is disabled on macOS.
 - `Misc.SendToClient` synthesizes CGEvents on macOS, since X11 `SendKeys`

@@ -366,7 +366,6 @@ namespace RazorEnhanced
         {
             private Dictionary<int, int> _keyMap = new();
             private readonly string _filePath;
-            private readonly FileSystemWatcher _fileWatcher;
             private readonly object _lock = new();
 
             internal Dictionary<int, int> Data
@@ -378,22 +377,20 @@ namespace RazorEnhanced
                 }
             }
 
-            internal KeyMap()
+            internal KeyMap(bool load = true)
             {
                 // ClassicUO reports SDL keycodes, which map through the
                 // platform independent key map on macOS.
                 _filePath = ConfigPath("LinuxKeyMap.json");
 
-                LoadKeyMap();
+                if (load)
+                    LoadKeyMap();
 
-                _fileWatcher = new FileSystemWatcher(Path.GetDirectoryName(_filePath), Path.GetFileName(_filePath))
-                {
-                    NotifyFilter = NotifyFilters.LastWrite,
-                    EnableRaisingEvents = true
-                };
-
-                _fileWatcher.Changed += OnFileChanged;
-
+                // Do not use FileSystemWatcher here. On Mono/macOS watching a
+                // file inside an .app bundle can throw IOException ("Operation
+                // not supported") from EnableRaisingEvents. This used to crash
+                // the plugin on the first hotkey (e.g. Tab entering war mode).
+                // The key map is a static config file and is loaded at startup.
             }
             private void LoadKeyMap()
             {
@@ -404,14 +401,11 @@ namespace RazorEnhanced
                     if (File.Exists(_filePath))
                     {
                         string jsonData = File.ReadAllText(_filePath);
-                        _keyMap = JsonConvert.DeserializeObject<Dictionary<int, int>>(jsonData);
+                        _keyMap = JsonConvert.DeserializeObject<Dictionary<int, int>>(jsonData)
+                                  ?? new Dictionary<int, int>();
                     }
                 }
 
-            }
-            private void OnFileChanged(object sender, FileSystemEventArgs e)
-            {
-                LoadKeyMap();
             }
 
         }

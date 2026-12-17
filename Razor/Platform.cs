@@ -16,7 +16,29 @@ namespace Assistant
             "/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation";
         private const string ObjCLibrary = "/usr/lib/libobjc.dylib";
 
-        internal static RazorEnhanced.ConfigFiles.KeyMap _keyMap = new();
+        private static RazorEnhanced.ConfigFiles.KeyMap m_KeyMap;
+
+        private static RazorEnhanced.ConfigFiles.KeyMap KeyMap
+        {
+            get
+            {
+                if (m_KeyMap == null)
+                {
+                    try
+                    {
+                        m_KeyMap = new RazorEnhanced.ConfigFiles.KeyMap();
+                    }
+                    catch (Exception e)
+                    {
+                        // A missing/corrupt key map must never take down the
+                        // client when the first hotkey is pressed.
+                        Utility.Logger.Debug($"Unable to load key map: {e}");
+                        m_KeyMap = new RazorEnhanced.ConfigFiles.KeyMap(false);
+                    }
+                }
+                return m_KeyMap;
+            }
+        }
 
         internal static int MapKey(int key)
         {
@@ -24,8 +46,14 @@ namespace Assistant
             // so the same mapping table as Linux is used (LinuxKeyMap.json).
             int keycode;
 
-            if (!_keyMap.Data.TryGetValue(key, out keycode))
+            try
             {
+                if (!KeyMap.Data.TryGetValue(key, out keycode))
+                    keycode = key;
+            }
+            catch (Exception e)
+            {
+                Utility.Logger.Debug($"MapKey failed: {e}");
                 keycode = key;
             }
             Utility.Logger.Debug($"MapKey: {key} to {keycode}");

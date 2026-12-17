@@ -56,5 +56,37 @@ if [ -n "${DYLD_FALLBACK_LIBRARY_PATH:-}" ]; then
 fi
 export DYLD_FALLBACK_LIBRARY_PATH="$FALLBACK"
 
+# XQuartz uses its own X11 keymap and does not follow macOS input source
+# switches. Configure US/Russian layouts with the usual toggle shortcuts and
+# keep the initial X11 group in sync with the current macOS input source.
+apply_x11_layout() {
+    local source="$1"
+    local layout="us,ru"
+    case "$source" in
+        *Russian*) layout="ru,us" ;;
+    esac
+    /opt/X11/bin/setxkbmap -rules evdev -model pc105 -layout "$layout" \
+        -option "" \
+        -option grp:ctrl_space_toggle \
+        -option grp:alt_shift_toggle \
+        -option grp:win_space_toggle >/dev/null 2>&1 || true
+}
+
+if [ -x /opt/X11/bin/setxkbmap ]; then
+    MACOS_LAYOUT="$(/usr/bin/defaults read com.apple.HIToolbox AppleCurrentKeyboardLayoutInputSourceID 2>/dev/null || true)"
+    apply_x11_layout "$MACOS_LAYOUT"
+    (
+        last="$MACOS_LAYOUT"
+        while kill -0 $$ 2>/dev/null; do
+            sleep 1
+            current="$(/usr/bin/defaults read com.apple.HIToolbox AppleCurrentKeyboardLayoutInputSourceID 2>/dev/null || true)"
+            if [ -n "$current" ] && [ "$current" != "$last" ]; then
+                last="$current"
+                apply_x11_layout "$current"
+            fi
+        done
+    ) &
+fi
+
 cd "$HERE"
 exec "$MONO" "$HERE/RazorEnhanced.exe" "$@"
