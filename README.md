@@ -35,7 +35,14 @@ Build and run:
 ```sh
 make            # restores NuGet packages and builds bin/x64/Debug
 make run        # launches the Razor Enhanced macOS launcher
+make app        # packages dist/Razor Enhanced.app
+make install-app # packages and installs /Applications/Razor Enhanced.app
 ```
+
+The `.app` bundle contains all managed binaries, configs, profiles, the
+X11-enabled `libgdiplus` and a native launcher script that starts the Mono
+WinForms UI through XQuartz. It can also be launched from Finder, Spotlight or
+`open -a "Razor Enhanced"`.
 
 If Mono is installed in a non-standard location, pass its prefix:
 

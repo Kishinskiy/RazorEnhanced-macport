@@ -14,6 +14,8 @@
 #   build   — same as all
 #   restore — restore NuGet packages only
 #   run     — build then launch the macOS Razor Enhanced launcher
+#   app     — package the build as dist/Razor Enhanced.app
+#   install-app — package and install to /Applications (override APP_INSTALL_DIR)
 #   clean   — remove build output for the current config
 #
 # Overrides:
@@ -74,7 +76,12 @@ POST_CMD        = cp macos/libgdiplus-x11.dylib $(OUT_DIR)/ && \
                       -e 's|<dllmap dll="libX11" target="libX11.dylib" os="!windows" />|<dllmap dll="libX11" target="/opt/X11/lib/libX11.6.dylib" os="!windows" />|' \
                       $(MONO_PREFIX)/etc/mono/config > $(OUT_DIR)/mono-machine.config
 
-.PHONY: all build run clean restore
+APP_NAME         = Razor Enhanced
+APP_OUT_DIR      = $(CURDIR)/dist
+APP_BUNDLE       = $(APP_OUT_DIR)/$(APP_NAME).app
+APP_INSTALL_DIR ?= /Applications
+
+.PHONY: all build run clean restore app install-app
 
 all: build
 
@@ -88,6 +95,15 @@ build: restore
 
 run: build
 	cd $(OUT_DIR) && $(RUN_ENV) $(RUN_CMD) $(EXE_NAME)
+
+app: build
+	CONFIG=$(CONFIG) MONO_PREFIX="$(MONO_PREFIX)" APP_OUT_DIR="$(APP_OUT_DIR)" \
+		$(CURDIR)/macos/package-app.sh
+
+install-app: app
+	rm -rf "$(APP_INSTALL_DIR)/$(APP_NAME).app"
+	/usr/bin/ditto "$(APP_BUNDLE)" "$(APP_INSTALL_DIR)/$(APP_NAME).app"
+	@echo "Installed: $(APP_INSTALL_DIR)/$(APP_NAME).app"
 
 clean:
 	$(MSBUILD) $(SLN) /t:Clean $(MSBUILD_FLAGS)
