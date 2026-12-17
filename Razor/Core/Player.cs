@@ -692,33 +692,11 @@ namespace Assistant
 
         internal static int GetZ(int x, int y, int z)
         {
-            unsafe
-            {
-                // Crypt.dll calibration only exists for the Windows OSI client.
-                if (Platform.IsWindows && DLLImport.Razor.IsCalibrated())
-                {
-                    if (DLLImport.Razor.GetPosition(null, null, &z))
-                        return z;
-                }
-            }
-
             return Facet.ZTop(World.Player.Map, x, y, z);
         }
 
         internal void FixZ()
         {
-            // I had to do this to recover from falling and similar Z changes that 
-            // the client doesn't calculate properly until it receives the packet
-            // Since we get the packet before the client, their Z value is old for a bit
-            if (m_ExternZ && Platform.IsWindows && DLLImport.Razor.IsCalibrated())
-            {
-                int z = 0;
-                unsafe
-                {
-                    DLLImport.Razor.GetPosition(null, null, &z);
-                }
-                entityPosition.Z = z;
-            }
         }
 
         public override Point3D Position
@@ -730,9 +708,6 @@ namespace Assistant
             set
             {
                 base.Position = value;
-                // IsCalibrated is always false on CUO and true on OSI client
-                if (m_ExternZ && Platform.IsWindows && DLLImport.Razor.IsCalibrated())
-                    entityPosition.Z = GetZ(value.X, value.Y, value.Z);
             }
         }
 

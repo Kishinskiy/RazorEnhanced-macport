@@ -13,6 +13,7 @@ Release/
 UltimaSDK/bin/
 UltimaSDK/obj/
 /.vs/
+bin/x64/
 bin/Win32/Debug/*.dll
 bin/Win32/Debug/*.xml
 bin/Win32/Debug/*.pdb
@@ -82,3 +83,5 @@ Loader/x64/Release/Loader.tlog/rc.command.1.tlog
 Loader/x64/Release/Loader.tlog/rc.read.1.tlog
 Loader/x64/Release/Loader.tlog/rc.write.1.tlog
 .idea/
+
+.DS_Store

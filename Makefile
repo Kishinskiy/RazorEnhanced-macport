@@ -1,51 +1,79 @@
 # =============================================================================
-# Makefile — RazorEnhanced cross-platform build
+# Makefile — Razor Enhanced (macOS only)
+#
+# Prerequisites:
+#   - Mono MDK (https://www.mono-project.com/download/stable/), which provides
+#     mono, msbuild and the .NET Framework 4.7.2 reference assemblies.
+#   - XQuartz (https://www.xquartz.org/) — Mono's WinForms backend on macOS
+#     renders through X11. Log out/in after installing XQuartz.
+#   - ClassicUO in /Applications/ClassicUO (or select its directory in the
+#     Razor Enhanced launcher).
 #
 # Targets:
 #   all     — build the solution in $(CONFIG) mode (default: Debug)
 #   build   — same as all
 #   restore — restore NuGet packages only
-#   run     — build then launch the binary
+#   run     — build then launch the macOS Razor Enhanced launcher
 #   clean   — remove build output for the current config
 #
-# Overrides (pass on command line):
+# Overrides:
 #   CONFIG=Release   make build
-#   MONO_PREFIX=/path/to/Mono.framework/Versions/Current   make build   (macOS)
+#   MONO_PREFIX=/path/to/Mono.framework/Versions/Current   make build
 # =============================================================================
 
-# Detect OS and pull in platform-specific variables.
-# On Windows, the environment variable OS is set to "Windows_NT".
-ifeq ($(OS),Windows_NT)
-    include Makefile.windows
-else ifeq ($(shell uname -s),Darwin)
-    include Makefile.macos
-else
-    include Makefile.linux
-endif
+# Where the Mono framework lives (standard installer location by default).
+MONO_PREFIX    ?= /Library/Frameworks/Mono.framework/Versions/Current
 
-# ---------------------------------------------------------------------------
-# Common variables (defined after include so OS files can be overridden via
-# recursive = assignment, which defers expansion to use time)
-# ---------------------------------------------------------------------------
+# Make mono/msbuild from that prefix win over anything else on PATH.
+export PATH := $(MONO_PREFIX)/bin:$(PATH)
+
+# Mono's fontconfig looks for its configuration in the install prefix.
+export FONTCONFIG_PATH := $(MONO_PREFIX)/etc/fonts
+
+# Managed solution (native C++ injection projects are Windows-only and removed).
+SLN            := Razor.sln
+MSBUILD        := msbuild
+BUILD_PLATFORM := x64
+
 CONFIG   ?= Debug
+OUT_DIR   = bin/$(BUILD_PLATFORM)/$(CONFIG)
 EXE_NAME := RazorEnhanced.exe
 EXE_PATH  = $(OUT_DIR)/$(EXE_NAME)
 
-# msbuild flags shared by build and clean targets
 MSBUILD_FLAGS = -p:Configuration=$(CONFIG) "-p:Platform=$(BUILD_PLATFORM)"
 
-# Optional package restore step (platform files may override; default: none)
-RESTORE_CMD ?= @true
+# Managed executables require the Mono runtime on macOS.
+# MONO_MWF_MAC_FORCE_X11 selects the X11 WinForms backend (the Carbon
+# backend was never ported to 64-bit).
+# MONO_CONFIG points at a generated machine config that maps gdiplus to
+# macos/libgdiplus-x11.dylib (the stock macOS libgdiplus has no X11 support)
+# and libX11 to the XQuartz installation.
+# DISPLAY: prefer the socket registered by XQuartz with launchd — the
+# usual :0 can fail authorization when the machine hostname changes.
+RUN_CMD        := mono
+LAUNCHD_DISPLAY := $(shell launchctl getenv DISPLAY 2>/dev/null)
+ifneq ($(LAUNCHD_DISPLAY),)
+RUN_ENV         = MONO_MWF_MAC_FORCE_X11=1 MONO_CONFIG=$(CURDIR)/$(OUT_DIR)/mono-machine.config DISPLAY=$(LAUNCHD_DISPLAY)
+else
+RUN_ENV         = MONO_MWF_MAC_FORCE_X11=1 MONO_CONFIG=$(CURDIR)/$(OUT_DIR)/mono-machine.config DISPLAY=$${DISPLAY:-:0}
+endif
 
-# Optional environment for the run target (platform files may override)
-RUN_ENV ?=
+RESTORE_CMD     = $(MSBUILD) $(SLN) -t:Restore -p:RestorePackagesConfig=true $(MSBUILD_FLAGS)
 
-# Optional post-build step (platform files may override; default: none)
-POST_CMD ?= @true
+# Mono's MSBuild does not create the intermediate output directory before
+# GenerateBindingRedirects runs, so we pre-create it here.
+PREP_CMD        = mkdir -p Razor/obj/x64/$(CONFIG)
 
-# ---------------------------------------------------------------------------
-# Targets
-# ---------------------------------------------------------------------------
+# Copy the X11-enabled libgdiplus and generate a Mono machine config that
+# uses it (plus XQuartz library paths). Symlinks match the names ClassicUO's
+# embedded Mono asks for (libgdiplus.0.dylib / libgdiplus.dylib).
+POST_CMD        = cp macos/libgdiplus-x11.dylib $(OUT_DIR)/ && \
+                  ln -sfn libgdiplus-x11.dylib $(OUT_DIR)/libgdiplus.0.dylib && \
+                  ln -sfn libgdiplus-x11.dylib $(OUT_DIR)/libgdiplus.dylib && \
+                  sed -e 's|target="[^"]*libgdiplus.dylib"|target="$(CURDIR)/$(OUT_DIR)/libgdiplus-x11.dylib"|g' \
+                      -e 's|<dllmap dll="libX11" target="libX11.dylib" os="!windows" />|<dllmap dll="libX11" target="/opt/X11/lib/libX11.6.dylib" os="!windows" />|' \
+                      $(MONO_PREFIX)/etc/mono/config > $(OUT_DIR)/mono-machine.config
+
 .PHONY: all build run clean restore
 
 all: build

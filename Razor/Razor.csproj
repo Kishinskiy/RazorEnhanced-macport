@@ -409,7 +409,6 @@
       <SubType>Code</SubType>
     </Compile>
     <Compile Include="Core\BuffInfo.cs" />
-    <Compile Include="Core\InjectedKey.cs" />
     <Compile Include="Enums\TargetFlags.cs" />
     <Compile Include="GlobalSuppressions.cs" />
     <Compile Include="Network\PacketLogger.cs" />
@@ -422,7 +421,6 @@
     <Compile Include="RazorEnhanced\CircularBuffer.cs" />
     <Compile Include="RazorEnhanced\Config.cs" />
     <Compile Include="Core\SkillIcon.cs" />
-    <Compile Include="Core\DLLImport.cs" />
     <Compile Include="Core\TitleBar.cs" />
     <Compile Include="Core\VideoCapture.cs" />
     <Compile Include="Core\Commands.cs">
@@ -459,8 +457,6 @@
     </Compile>
     <Compile Include="Network\Ping.cs" />
     <Compile Include="Network\PacketTable.cs" />
-    <Compile Include="Network\UoMod.cs" />
-    <Compile Include="Network\UoWarper.cs" />
     <Compile Include="Platform.cs" />
     <Compile Include="RazorEnhanced\AutoDoc.cs" />
     <Compile Include="RazorEnhanced\Constants.cs" />
@@ -558,9 +554,6 @@
     <Compile Include="Core\MsgQueue.cs">
       <SubType>Code</SubType>
     </Compile>
-    <Compile Include="Client\OSIClient.cs">
-      <SubType>Code</SubType>
-    </Compile>
     <Compile Include="Network\Handlers.cs">
       <SubType>Code</SubType>
     </Compile>
@@ -622,6 +615,8 @@
     <Compile Include="RazorEnhanced\Dress.cs" />
     <Compile Include="RazorEnhanced\GumpInspector.cs" />
     <Compile Include="RazorEnhanced\Gumps.cs" />
+    <Compile Include="Core\DLLImport.cs" />
+    <Compile Include="RazorEnhanced\MacDefaults.cs" />
     <Compile Include="RazorEnhanced\Shards.cs" />
     <Compile Include="RazorEnhanced\Trade.cs" />
     <Compile Include="RazorEnhanced\UI\RE_MessageBox.cs">

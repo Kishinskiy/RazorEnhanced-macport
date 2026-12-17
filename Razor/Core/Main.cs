@@ -5,7 +5,6 @@ using System.Collections.Generic;
 using System.IO;
 using System.Net;
 using System.Reflection;
-using System.Security.Principal;
 using System.Threading;
 using System.Windows.Forms;
 
@@ -245,32 +244,9 @@ namespace Assistant
             RazorEnhanced.Shard shardSelected = Client.SelectShard(args);
             if (shardSelected != null)
             {
-                if (shardSelected.StartTypeSelected == RazorEnhanced.Shard.StartType.CUO)
-                {
-                    Client.Instance = new ClassicUOClient();
-                    Client.Instance.SelectedShard(shardSelected);
-                    Client.Instance.Init(shardSelected);
-                }
-                else
-                {
-                    if (!Platform.IsWindows)
-                    {
-                        // The classic OSI client integration relies on native
-                        // Windows DLL injection (Loader.dll / Crypt.dll) and
-                        // cannot work on macOS/Linux. ClassicUO is supported.
-                        RazorEnhanced.UI.RE_MessageBox.Show("Unsupported client",
-                            "The classic OSI client is only supported on Windows.\r\nPlease use ClassicUO (CUO) on this platform.",
-                            ok: "Ok", no: null, cancel: null, backColor: null);
-                        return;
-                    }
-
-                    Client.Instance = new OSIClient();
-                    Client.Instance.SelectedShard(shardSelected);
-                    Client.Instance.Init(shardSelected);
-                    Client.Instance.RunUI();
-                    Client.Instance.Close();
-                }
-
+                Client.Instance = new ClassicUOClient();
+                Client.Instance.SelectedShard(shardSelected);
+                Client.Instance.Init(shardSelected);
             }
         }
 
@@ -304,13 +280,6 @@ namespace Assistant
             return ipAddr;
         }
 
-        internal static bool IsElevated
-        {
-            get
-            {
-                return new WindowsPrincipal(WindowsIdentity.GetCurrent()).IsInRole(WindowsBuiltInRole.Administrator);
-            }
-        }
         private static void CurrentDomainOnUnhandledException(object sender, UnhandledExceptionEventArgs unhandledExceptionEventArgs)
         {
             ReportCrash((Exception)unhandledExceptionEventArgs.ExceptionObject);

@@ -8,155 +8,6 @@ using System.Text;
 
 namespace Assistant
 {
-    internal static unsafe class Win32Platform
-    {
-
-        internal static RazorEnhanced.ConfigFiles.KeyMap _keyMap = new();
-        internal static int MapKey(int key)
-        {
-            int keycode;
-
-            if (!_keyMap.Data.TryGetValue(key, out keycode))
-            {
-                keycode = key;
-            }
-            Utility.Logger.Debug($"MapKey: {key} to {keycode}");
-            return keycode;
-        }
-
-        static readonly Dictionary<int, int> m_KeyModMap = new()
-        {
-            {3, 512},
-            {192, 1024},
-            {195, 1536},
-            {768, 2048},
-            {771, 2560},
-            {960, 3072},
-            {963, 3584},
-        };
-
-        [DllImport("Platform.dll")]
-        internal static unsafe extern IntPtr CaptureScreen(IntPtr handle, bool isFullScreen, string msgStr);
-
-        [DllImport("Platform.dll")]
-        internal static unsafe extern void BringToFront(IntPtr hWnd);
-
-        [DllImport("user32.dll")]
-        internal static extern ushort GetAsyncKeyState(int key);
-
-        [DllImport("user32.dll")]
-        internal static extern bool SetForegroundWindow(IntPtr hWnd);
-
-        [DllImport("user32.dll")]
-        internal static extern bool SetCursorPos(int x, int y);
-
-        [DllImport("user32.dll")]
-        internal static extern bool GetCursorPos(ref Point lpPoint);
-
-        [DllImport("user32.dll")]
-        internal static extern void mouse_event(int dwFlags, int dx, int dy, int cButtons, int dwExtraInfo);
-
-        [DllImport("user32.dll")]
-        internal static extern bool ClientToScreen(IntPtr hWnd, ref Point lpPoint);
-
-        [DllImport("user32.dll")]
-        internal static extern bool ShowWindow(IntPtr handle, int flags);
-
-        [DllImport("user32.dll")]
-        [return: MarshalAs(UnmanagedType.Bool)]
-        internal static extern bool IsIconic(IntPtr hWnd);
-    }
-
-    internal static unsafe class LinuxPlatform
-    {
-        internal static RazorEnhanced.ConfigFiles.KeyMap _keyMap = new();
-
-        internal static int MapKey(int key)
-        {
-            int keycode;
-
-            if (!_keyMap.Data.TryGetValue(key, out keycode))
-            {
-                keycode = key;
-            }
-            Utility.Logger.Debug($"MapKey: {key} to {keycode}");
-            return keycode;
-        }
-        [DllImport("libX11")]
-        private static extern IntPtr XOpenDisplay(IntPtr display);
-
-        [DllImport("libX11")]
-        private static extern IntPtr XCloseDisplay(IntPtr display);
-
-        [DllImport("libX11")]
-        private static extern int XRaiseWindow(IntPtr display, IntPtr window);
-
-        [DllImport("libX11")]
-        private static extern int XGetInputFocus(IntPtr display, IntPtr window, IntPtr focus_return);
-
-        [DllImport("libX11")]
-        private static extern int XQueryKeymap(IntPtr display, byte[] keys);
-
-        [DllImport("libX11")]
-        private static extern int XKeysymToKeycode(IntPtr display, int key);
-
-        private static IntPtr m_Display;
-
-        private static IntPtr Display
-        {
-            get
-            {
-                if (m_Display == IntPtr.Zero)
-                    m_Display = XOpenDisplay(IntPtr.Zero);
-                return m_Display;
-            }
-        }
-
-        internal static void BringToFront(IntPtr window)
-        {
-            XRaiseWindow(Display, window);
-        }
-
-        internal static ushort GetAsyncKeyState(int key)
-        {
-            try
-            {
-                var szKey = new byte[32];
-                int res = XQueryKeymap(Display, szKey);
-                //foreach(var xx in szKey)
-                //Utility.Logger.Debug(xx + "-");
-                int code = XKeysymToKeycode(Display, key);
-                bool pressed = (szKey[code >> 3] & (1 << (code & 7))) == 0;
-                var r = szKey[code / 8];
-                var s = (1 << (code % 8));
-                var x = r & s;
-                return r == s ? (ushort)0xFF00 : (ushort)0;
-            }
-            catch
-            {
-                return 0;
-            }
-        }
-
-        internal static bool SetForegroundWindow(IntPtr hWnd)
-        {
-            XRaiseWindow(Display, hWnd);
-            return true;
-        }
-    }
-
-    /// <summary>
-    /// macOS backend implemented on top of CoreGraphics / CoreFoundation /
-    /// Objective-C runtime. Used when running under Mono on macOS (the
-    /// Razor UI itself is rendered through XQuartz, while the ClassicUO
-    /// client is a native Cocoa/SDL application).
-    ///
-    /// Notes on permissions:
-    ///  - polling key state (CGEventSourceKeyState) works without extra grants;
-    ///  - posting mouse/keyboard events requires Accessibility permission
-    ///    (System Settings -> Privacy & Security -> Accessibility);
-    ///  - capturing window contents requires Screen Recording permission.
-    /// </summary>
     internal static unsafe class MacOSPlatform
     {
         private const string ApplicationServices =
@@ -867,40 +718,57 @@ namespace Assistant
         }
 
         #endregion
+
+        #region X11 window activation (Razor WinForms windows via XQuartz)
+
+        [DllImport("libX11")]
+        private static extern IntPtr XOpenDisplay(IntPtr display);
+
+        [DllImport("libX11")]
+        private static extern int XRaiseWindow(IntPtr display, IntPtr window);
+
+        private static IntPtr m_X11Display;
+
+        private static IntPtr X11Display
+        {
+            get
+            {
+                if (m_X11Display == IntPtr.Zero)
+                    m_X11Display = XOpenDisplay(IntPtr.Zero);
+                return m_X11Display;
+            }
+        }
+
+        internal static void BringToFrontWindow(IntPtr window)
+        {
+            try
+            {
+                if (window != IntPtr.Zero)
+                    XRaiseWindow(X11Display, window);
+            }
+            catch (Exception e)
+            {
+                Utility.Logger.Debug($"MacOSPlatform.BringToFrontWindow failed: {e.Message}");
+            }
+        }
+
+        #endregion
     }
 
     internal static unsafe class Platform
     {
-        // NOTE: on Mono/macOS Environment.OSVersion.Platform reports Unix,
-        // so RuntimeInformation must be used to tell macOS and Linux apart.
-        internal static readonly bool IsWindows = RuntimeInformation.IsOSPlatform(OSPlatform.Windows);
-        internal static readonly bool IsMacOS = RuntimeInformation.IsOSPlatform(OSPlatform.OSX);
-        internal static readonly bool IsLinux = RuntimeInformation.IsOSPlatform(OSPlatform.Linux);
-
         internal static int MapKey(int key)
         {
-            if (IsWindows)
-                return Win32Platform.MapKey(key);
-            if (IsMacOS)
-                return MacOSPlatform.MapKey(key);
-            return LinuxPlatform.MapKey(key);
+            return MacOSPlatform.MapKey(key);
         }
 
         internal static ushort GetAsyncKeyState(int key)
         {
-            if (IsWindows)
-                return Win32Platform.GetAsyncKeyState(key);
-            if (IsMacOS)
-                return MacOSPlatform.GetAsyncKeyState(key);
-            if (IsLinux)
-                return LinuxPlatform.GetAsyncKeyState(key);
-            return 0;
+            return MacOSPlatform.GetAsyncKeyState(key);
         }
 
         internal static IntPtr CaptureScreen(IntPtr handle, bool isFullScreen, string msgStr)
         {
-            if (IsWindows)
-                return Win32Platform.CaptureScreen(handle, isFullScreen, msgStr);
             return IntPtr.Zero;
         }
 
@@ -908,12 +776,10 @@ namespace Assistant
         {
             try
             {
-                if (IsWindows)
-                    Win32Platform.BringToFront(window);
-                else if (IsMacOS)
+                if (Assistant.Client.Instance != null && window == Assistant.Client.Instance.GetWindowHandle())
                     MacOSPlatform.ActivateClient();
                 else
-                    LinuxPlatform.BringToFront(window);
+                    MacOSPlatform.BringToFrontWindow(window);
             }
             catch
             {
@@ -922,21 +788,11 @@ namespace Assistant
 
         internal static bool SetForegroundWindow(IntPtr hWnd)
         {
-            if (IsWindows)
-                return Win32Platform.SetForegroundWindow(hWnd);
-            if (IsMacOS)
-                return MacOSPlatform.ActivateClient();
-            if (IsLinux)
-                return LinuxPlatform.SetForegroundWindow(hWnd);
-            return false;
+            return MacOSPlatform.ActivateClient();
         }
 
         internal static bool ShowWindow(IntPtr handle, int flags)
         {
-            if (IsWindows)
-                return Win32Platform.ShowWindow(handle, flags);
-            // On Unix, WinForms manages its own windows; only the native
-            // client window can be "shown" by activating the application.
             if (Assistant.Client.Instance != null && handle == Assistant.Client.Instance.GetWindowHandle())
                 return SetForegroundWindow(handle);
             return true;
@@ -944,48 +800,27 @@ namespace Assistant
 
         internal static bool IsIconic(IntPtr hWnd)
         {
-            if (IsWindows)
-                return Win32Platform.IsIconic(hWnd);
             return false;
         }
 
         internal static bool SetCursorPos(int x, int y)
         {
-            if (IsWindows)
-                return Win32Platform.SetCursorPos(x, y);
-            if (IsMacOS)
-                return MacOSPlatform.SetCursorPos(x, y);
-            return false;
+            return MacOSPlatform.SetCursorPos(x, y);
         }
 
         internal static Point GetCursorPos()
         {
-            if (IsWindows)
-            {
-                Point p = new();
-                Win32Platform.GetCursorPos(ref p);
-                return p;
-            }
-            if (IsMacOS)
-                return MacOSPlatform.GetCursorPos();
-            return Point.Empty;
+            return MacOSPlatform.GetCursorPos();
         }
 
         internal static void MouseEvent(int dwFlags, int dx, int dy, int cButtons, int dwExtraInfo)
         {
-            if (IsWindows)
-                Win32Platform.mouse_event(dwFlags, dx, dy, cButtons, dwExtraInfo);
-            else if (IsMacOS)
-                MacOSPlatform.MouseEvent(dwFlags);
+            MacOSPlatform.MouseEvent(dwFlags);
         }
 
         internal static bool ClientToScreen(IntPtr hWnd, ref Point point)
         {
-            if (IsWindows)
-                return Win32Platform.ClientToScreen(hWnd, ref point);
-            if (IsMacOS)
-                return MacOSPlatform.ClientToScreen(hWnd, ref point);
-            return false;
+            return MacOSPlatform.ClientToScreen(hWnd, ref point);
         }
 
         /// <summary>
@@ -993,30 +828,14 @@ namespace Assistant
         /// </summary>
         internal static Rectangle GetWindowRect(IntPtr hWnd)
         {
-            if (IsWindows)
-            {
-                if (DLLImport.Win.GetWindowRect(hWnd, out DLLImport.Win.RECT rect))
-                    return new Rectangle(rect.Left, rect.Top, rect.Right - rect.Left, rect.Bottom - rect.Top);
-                return Rectangle.Empty;
-            }
-            if (IsMacOS)
-                return MacOSPlatform.GetWindowRect(hWnd);
-            return Rectangle.Empty;
+            return MacOSPlatform.GetWindowRect(hWnd);
         }
 
-        /// <summary>
-        /// Opens a URL in the default browser on any platform.
-        /// </summary>
         internal static void LaunchBrowser(string url)
         {
             try
             {
-                if (IsWindows)
-                    Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
-                else if (IsMacOS)
-                    Process.Start("open", url);
-                else
-                    Process.Start("xdg-open", url);
+                Process.Start("open", url);
             }
             catch (Exception e)
             {
@@ -1024,50 +843,13 @@ namespace Assistant
             }
         }
 
-        [DllImport("User32.dll")]
-        private static extern IntPtr GetSystemMenu(IntPtr wnd, bool reset);
-
-        [DllImport("User32.dll")]
-        private static extern IntPtr EnableMenuItem(IntPtr menu, uint item, uint options);
-
-
-        [DllImport("msvcrt.dll")]
-        internal static unsafe extern void memcpy(void* to, void* from, int len);
-
-        [DllImport("user32.dll")]
-        internal static extern uint PostMessage(IntPtr hWnd, uint Msg, IntPtr wParam, IntPtr lParam);
-
-
-        [DllImport("kernel32.dll")]
-        internal static extern uint GlobalGetAtomName(ushort atom, StringBuilder buff, int bufLen);
-
-        [DllImport("Advapi32.dll")]
-        internal static extern int GetUserNameA(StringBuilder buff, int* len);
-
-        [DllImport("user32.dll")]
-        internal static extern IntPtr SendMessage(IntPtr hWnd, uint Msg, IntPtr wParam, IntPtr lParam);
-
-
         public static string GetWindowsUserName()
         {
-            if (!IsWindows)
-                return Environment.UserName;
-
-            int len = 1024;
-            StringBuilder sb = new(len);
-            if (GetUserNameA(sb, &len) != 0)
-                return sb.ToString();
-            else
-                return "";
+            return Environment.UserName;
         }
 
         internal static void DisableCloseButton(IntPtr handle)
         {
-            if (IsWindows)
-            {
-                IntPtr menu = GetSystemMenu(handle, false);
-                EnableMenuItem(menu, 0xF060, 0x00000002); //menu, SC_CLOSE, MF_BYCOMMAND|MF_GRAYED
-            }
         }
     }
 }

@@ -100,7 +100,7 @@ namespace RazorEnhanced.UI
         internal static bool Init(string filePath)
         {
             string envEditorName = Environment.GetEnvironmentVariable("EDITOR");
-            if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux) && string.IsNullOrEmpty(envEditorName))
+            if (string.IsNullOrEmpty(envEditorName))
             {
                 Utility.Logger.Debug("EDITOR environment variable is not set.");
                 return false;

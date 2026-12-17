@@ -429,9 +429,6 @@ namespace RazorEnhanced
             // Carico save profilo
             RazorEnhanced.Settings.Load(name);
 
-            // Abilito patch UOMod
-            UoMod.ProfileChange();
-
             // Refresh list
             Assistant.Engine.MainWindow.AutoLootListSelect.SelectedIndex = -1;
             Assistant.Engine.MainWindow.ScavengerListSelect.SelectedIndex = -1;

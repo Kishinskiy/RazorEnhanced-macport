@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.IO;
-using Microsoft.Win32;
 
 namespace Ultima
 {
@@ -176,7 +175,7 @@ namespace Ultima
         }
 
         /// <summary>
-        /// ReReads Registry Client dir
+        /// Re-reads the UO client directory
         /// </summary>
         public static void ReLoadDirectory()
         {
@@ -281,32 +280,6 @@ namespace Ultima
             return File.Exists(path) ? path : null;
         }
 
-        private static readonly string[] _knownRegKeys = {
-            @"Origin Worlds Online\Ultima Online\1.0",
-            @"Origin Worlds Online\Ultima Online Third Dawn\1.0",
-            @"EA GAMES\Ultima Online Samurai Empire",
-            @"EA GAMES\Ultima Online Samurai Empire\1.0",
-            @"EA GAMES\Ultima Online Samurai Empire\1.00.0000",
-            @"EA GAMES\Ultima Online: Samurai Empire\1.0",
-            @"EA GAMES\Ultima Online: Samurai Empire\1.00.0000",
-            @"EA Games\Ultima Online: Mondain's Legacy",
-            @"EA Games\Ultima Online: Mondain's Legacy\1.0",
-            @"EA Games\Ultima Online: Mondain's Legacy\1.00.0000",
-            @"Origin Worlds Online\Ultima Online Samurai Empire BETA\2d\1.0",
-            @"Origin Worlds Online\Ultima Online Samurai Empire BETA\3d\1.0",
-            @"Origin Worlds Online\Ultima Online Samurai Empire\2d\1.0",
-            @"Origin Worlds Online\Ultima Online Samurai Empire\3d\1.0",
-            @"Origin Worlds Online\Ultima Online\KR Legacy Beta",
-            @"Electronic Arts\EA Games\Ultima Online Stygian Abyss Classic",
-            @"Electronic Arts\EA Games\Ultima Online Classic"
-        };
-
-        private static readonly string[] _knownRegPathKeys = {
-            "ExePath",
-            "Install Dir",
-            "InstallDir"
-        };
-
         private static string LoadDirectory()
         {
             if (!string.IsNullOrEmpty(FilesDirectoryOverride.Directory))
@@ -314,58 +287,23 @@ namespace Ultima
                 return FilesDirectoryOverride.Directory;
             }
 
-            // The Windows registry does not exist on macOS/Linux; look for
-            // the UO data files in common installation locations instead.
-            if (!Platforms.PlatformHelper.IsWindows)
-            {
-                return FindUnixDirectory();
-            }
-
-            string dir = null;
-            foreach (var regKey in _knownRegKeys)
-            {
-                string exePath = GetPath(Environment.Is64BitOperatingSystem ? $@"Wow6432Node\{regKey}" : regKey);
-
-                if (exePath == null)
-                {
-                    continue;
-                }
-
-                dir = exePath;
-                break;
-            }
-
-            return dir;
+            return FindUnixDirectory();
         }
 
         private static string FindUnixDirectory()
         {
             string home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-            string[] candidates;
-            if (Platforms.PlatformHelper.IsOSX)
+            string[] candidates =
             {
-                candidates = new[]
-                {
-                    Path.Combine(home, "uo"),
-                    Path.Combine(home, "UO"),
-                    Path.Combine(home, "Ultima Online"),
-                    Path.Combine(home, "Applications", "Ultima Online"),
-                    "/Applications/Ultima Online",
-                    Path.Combine(home, "Library", "Application Support", "Ultima Online"),
-                    Path.Combine(home, "Library", "Application Support", "ClassicUO", "Data"),
-                };
-            }
-            else
-            {
-                candidates = new[]
-                {
-                    Path.Combine(home, "uo"),
-                    Path.Combine(home, "UO"),
-                    Path.Combine(home, ".local", "share", "Ultima Online"),
-                    "/opt/uo",
-                    "/usr/local/games/uo",
-                };
-            }
+                Path.Combine(home, "UOClassic"),
+                Path.Combine(home, "uo"),
+                Path.Combine(home, "UO"),
+                Path.Combine(home, "Ultima Online"),
+                Path.Combine(home, "Applications", "Ultima Online"),
+                "/Applications/Ultima Online",
+                Path.Combine(home, "Library", "Application Support", "Ultima Online"),
+                Path.Combine(home, "Library", "Application Support", "ClassicUO", "Data"),
+            };
 
             foreach (string dir in candidates)
             {
@@ -385,68 +323,6 @@ namespace Ultima
                 }
             }
             return null;
-        }
-
-        private static string GetPath(string regKey)
-        {
-            try
-            {
-                RegistryKey key = Registry.LocalMachine.OpenSubKey($@"SOFTWARE\{regKey}");
-
-                if (key == null)
-                {
-                    key = Registry.CurrentUser.OpenSubKey($@"SOFTWARE\{regKey}");
-
-                    if (key == null)
-                    {
-                        return null;
-                    }
-                }
-
-                string path = null;
-                foreach (string pathKey in _knownRegPathKeys)
-                {
-                    path = key.GetValue(pathKey) as string;
-
-                    if (string.IsNullOrEmpty(path))
-                    {
-                        continue;
-                    }
-
-                    if (pathKey == "InstallDir")
-                    {
-                        path += Path.DirectorySeparatorChar;
-                    }
-
-                    if (!System.IO.Directory.Exists(path) && !File.Exists(path))
-                    {
-                        continue;
-                    }
-
-                    break;
-                }
-
-                if (path == null)
-                {
-                    return null;
-                }
-
-                if (!System.IO.Directory.Exists(path))
-                {
-                    path = Path.GetDirectoryName(path);
-                }
-
-                if ((path == null) || (!System.IO.Directory.Exists(path)))
-                {
-                    return null;
-                }
-
-                return path;
-            }
-            catch
-            {
-                return null;
-            }
         }
     }
 }

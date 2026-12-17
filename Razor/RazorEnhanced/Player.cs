@@ -355,12 +355,7 @@ namespace RazorEnhanced
         /// </summary>
         public static void ToggleAlwaysRun()
         {
-            if (Client.IsOSI)
-            {
-                RazorEnhanced.UoWarper.UODLLHandleClass.ToggleAlwaysRun();
-            }
             //TODO: check how to set "always run" on CUO
-
         }
 
 

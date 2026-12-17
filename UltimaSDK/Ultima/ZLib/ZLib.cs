@@ -45,14 +45,7 @@ namespace Ultima
         {
             if (Environment.Is64BitProcess)
             {
-                if (Platforms.PlatformHelper.IsWindows)
-                {
-                    _compressor = new Compressor64();
-                }
-                else
-                {
-                    _compressor = new CompressorUnix64();
-                }
+                _compressor = new CompressorUnix64();
             }
             else
             {

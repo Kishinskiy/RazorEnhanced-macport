@@ -380,14 +380,9 @@ namespace RazorEnhanced
 
             internal KeyMap()
             {
-                string mapName = "WindowsKeyMap.json";
-                // ClassicUO reports SDL keycodes, which are identical on
-                // Linux and macOS, so both use the same mapping table.
-                if (!RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
-                {
-                    mapName = "LinuxKeyMap.json";
-                }
-                _filePath = ConfigPath(mapName);
+                // ClassicUO reports SDL keycodes, which map through the
+                // platform independent key map on macOS.
+                _filePath = ConfigPath("LinuxKeyMap.json");
 
                 LoadKeyMap();
 

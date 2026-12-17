@@ -122,12 +122,6 @@ namespace RazorEnhanced
 
         internal static bool KeyDown(Keys k)
         {
-            // A key this process injected to move the character is not user input:
-            // pass it on to the client without firing whatever is bound to it.
-            // Walking west injects Home, which is a common Dress binding.
-            if (InjectedKey.Matches(k))
-                return true;
-
             HotKeyEvent.AddEvent(k);
 
             Utility.Logger.Debug($"KeyDown {k:x}/{k}");

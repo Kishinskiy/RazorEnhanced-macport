@@ -42,19 +42,7 @@ namespace RazorEnhanced
         /// </summary>
         public static void CloseBackpack()
         {
-            if (!Assistant.Client.IsOSI)
-                return; // OSI client only; uo.dll does not exist on ClassicUO/Unix
-
-            RazorEnhanced.UoWarper.UODLLHandleClass = new RazorEnhanced.UoWarper.UO();
-
-            if (!RazorEnhanced.UoWarper.UODLLHandleClass.Open())
-            {
-                while (!RazorEnhanced.UoWarper.UODLLHandleClass.Open())
-                {
-                    Thread.Sleep(50);
-                }
-            }
-            RazorEnhanced.UoWarper.UODLLHandleClass.CloseBackpack();
+            // OSI client only; not available with ClassicUO on macOS.
         }
 
         internal static bool isSubDirectoryOf(string candidate, string other)
@@ -201,19 +189,7 @@ namespace RazorEnhanced
         /// </summary>
         public static void OpenPaperdoll()
         {
-            if (!Assistant.Client.IsOSI)
-                return; // OSI client only; uo.dll does not exist on ClassicUO/Unix
-
-            RazorEnhanced.UoWarper.UODLLHandleClass = new RazorEnhanced.UoWarper.UO();
-
-            if (!RazorEnhanced.UoWarper.UODLLHandleClass.Open())
-            {
-                while (!RazorEnhanced.UoWarper.UODLLHandleClass.Open())
-                {
-                    Thread.Sleep(50);
-                }
-            }
-            RazorEnhanced.UoWarper.UODLLHandleClass.OpenPaperdoll();
+            // OSI client only; not available with ClassicUO on macOS.
         }
 
 
@@ -227,19 +203,7 @@ namespace RazorEnhanced
         /// <param name="y">Y coordinate.</param>
         public static void NextContPosition(int x, int y)
         {
-            if (!Assistant.Client.IsOSI)
-                return; // OSI client only; uo.dll does not exist on ClassicUO/Unix
-
-            RazorEnhanced.UoWarper.UODLLHandleClass = new RazorEnhanced.UoWarper.UO();
-
-            if (!RazorEnhanced.UoWarper.UODLLHandleClass.Open())
-            {
-                while (!RazorEnhanced.UoWarper.UODLLHandleClass.Open())
-                {
-                    Thread.Sleep(50);
-                }
-            }
-            RazorEnhanced.UoWarper.UODLLHandleClass.NextContPos(x, y);
+            // OSI client only; not available with ClassicUO on macOS.
         }
         // p = Misc.GetContPosition()
         // Misc.SendMessage(p.X)
@@ -251,21 +215,8 @@ namespace RazorEnhanced
         /// <returns>Return X,Y coordinates as a Point2D</returns>
         public static Point GetContPosition()
         {
-            if (!Assistant.Client.IsOSI)
-                return new Point(-1, -1); // OSI client only; uo.dll does not exist on ClassicUO/Unix
-
-            RazorEnhanced.UoWarper.UODLLHandleClass = new RazorEnhanced.UoWarper.UO();
-
-            if (!RazorEnhanced.UoWarper.UODLLHandleClass.Open())
-            {
-                while (!RazorEnhanced.UoWarper.UODLLHandleClass.Open())
-                {
-                    Thread.Sleep(50);
-                }
-            }
-            Point p = RazorEnhanced.UoWarper.UODLLHandleClass.GetContPos();
-
-            return p;
+            // OSI client only; not available with ClassicUO on macOS.
+            return new Point(-1, -1);
         }
 
         // IsItem 
@@ -358,16 +309,9 @@ namespace RazorEnhanced
         public static void SendToClient(string keys)
         {
             Assistant.Platform.SetForegroundWindow(Assistant.Client.Instance.GetWindowHandle());
-            if (Assistant.Platform.IsMacOS)
-            {
-                // The CUO window is a native Cocoa window; X11 SendKeys
-                // cannot reach it, so synthesize CGEvents instead.
-                Assistant.MacOSPlatform.SendKeys(keys);
-            }
-            else
-            {
-                System.Windows.Forms.SendKeys.SendWait(keys);
-            }
+            // The CUO window is a native Cocoa window; X11 SendKeys cannot
+            // reach it, so synthesize CGEvents instead.
+            Assistant.MacOSPlatform.SendKeys(keys);
         }
 
         // Sysmessage
@@ -1396,8 +1340,6 @@ namespace RazorEnhanced
 
 
 
-        [System.Runtime.InteropServices.DllImport("user32.dll")]
-        public static extern bool SendMessage(IntPtr hWnd, uint Msg, int wParam, int lParam);
 
 
         var coords = ((ypos << 16) | xpos);
@@ -1408,20 +1350,10 @@ namespace RazorEnhanced
         internal const int WM_LBUTTONUP = 0x0202;
        */
 
-        [System.Runtime.InteropServices.DllImport("user32.dll")]
-        internal static extern bool GetWindowRect(IntPtr hWnd, ref Rectangle lpRect);
 
-        [System.Runtime.InteropServices.DllImport("user32.dll")]
-        internal static extern bool ClientToScreen(IntPtr hWnd, ref Point lpPoint);
 
-        [System.Runtime.InteropServices.DllImport("user32.dll")]
-        public static extern bool SetCursorPos(int x, int y);
 
-        [System.Runtime.InteropServices.DllImport("user32.dll")]
-        internal static extern bool GetCursorPos(ref Point lpPoint);
 
-        [System.Runtime.InteropServices.DllImport("user32.dll")]
-        internal static extern void mouse_event(int dwFlags, int dx, int dy, int cButtons, int dwExtraInfo);
 
 
         internal const int MOUSEEVENTF_ABSOLUTE = 0x8000;

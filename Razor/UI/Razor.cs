@@ -783,8 +783,7 @@ namespace Assistant
             // Required for Windows Form Designer support
             //
             InitializeComponent();
-            if (!RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
-                this.AutoScaleMode = AutoScaleMode.Font;
+            this.AutoScaleMode = AutoScaleMode.Font;
 
             this.MaximizeBox = false;
             this.MinimizeBox = true;
@@ -10673,7 +10672,6 @@ namespace Assistant
             }
             if (!Assistant.Client.Instance.AllowBit(FeatureBit.FPSOverride))
             {
-                UoMod.EnableDisable(false, (int)UoMod.PATCH_TYPE.PT_FPS);
                 uomodFPSCheckBox.Enabled = false;
                 uomodFPSCheckBox.Checked = false;
             }
@@ -10698,10 +10696,8 @@ namespace Assistant
                         RazorEnhanced.UI.RE_MessageBox.Show("Warning",
                             "Enabling this option can make client unstable",
                             ok: "Accept", no: null, cancel: null, backColor: null);
-                    UoMod.EnableDisable(true, (int)UoMod.PATCH_TYPE.PT_FPS);
                 }
                 else
-                    UoMod.EnableDisable(false, (int)UoMod.PATCH_TYPE.PT_FPS);
 
                 RazorEnhanced.Settings.General.WriteBool("UoModFPS", uomodFPSCheckBox.Checked);
             }
@@ -10734,10 +10730,8 @@ namespace Assistant
                         RazorEnhanced.UI.RE_MessageBox.Show("Warning",
                             "Enabling this option can make client unstable",
                             ok: "Accept", no: null, cancel: null, backColor: null);
-                    UoMod.EnableDisable(true, (int)UoMod.PATCH_TYPE.PT_PAPERDOLL_SLOTS);
                 }
                 else
-                    UoMod.EnableDisable(false, (int)UoMod.PATCH_TYPE.PT_PAPERDOLL_SLOTS);
 
                 RazorEnhanced.Settings.General.WriteBool("UoModPaperdoll", uomodpaperdollCheckBox.Checked);
             }
@@ -10753,10 +10747,8 @@ namespace Assistant
                         RazorEnhanced.UI.RE_MessageBox.Show("Warning",
                             "Enabling this option can make client unstable",
                             ok: "Accept", no: null, cancel: null, backColor: null);
-                    UoMod.EnableDisable(true, (int)UoMod.PATCH_TYPE.PT_GLOBAL_SOUND);
                 }
                 else
-                    UoMod.EnableDisable(false, (int)UoMod.PATCH_TYPE.PT_GLOBAL_SOUND);
 
                 RazorEnhanced.Settings.General.WriteBool("UoModSound", uomodglobalsoundCheckBox.Checked);
             }

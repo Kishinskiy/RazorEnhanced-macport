@@ -185,7 +185,7 @@ namespace RazorEnhanced.UI
                         Restock.AddList(newList);
                         break;
                     case 9:
-                        RazorEnhanced.Shard.Insert(newList, "Not set", "Not Set", "Optional", "0.0.0.0", 0, false, false);
+                        RazorEnhanced.Shard.Insert(newList);
                         break;
                     case 10:
                         AutoLoot.CloneList(newList);

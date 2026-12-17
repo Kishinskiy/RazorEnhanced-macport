@@ -98,46 +98,72 @@ namespace Assistant
 
         static ClassicUOClient()
         {
-            Client.IsOSI = false;
             string server = RazorEnhanced.CUO.GetSetting("IP");
-            IPAddress address = Dns.GetHostAddresses(server)[0];
-            m_LastConnection = address;
+            if (!string.IsNullOrWhiteSpace(server))
+            {
+                try
+                {
+                    IPAddress[] addresses = Dns.GetHostAddresses(server);
+                    if (addresses.Length > 0)
+                        m_LastConnection = addresses[0];
+                }
+                catch
+                {
+                }
+            }
         }
 
         internal override bool Init(RazorEnhanced.Shard selected)
         {
+            if (!base.Init(selected))
+                return false;
 
-            base.Init(selected);
+            string cuoBinary = MacDefaults.ResolveClassicUO(selected.CUOClient);
+            if (string.IsNullOrEmpty(cuoBinary) || !File.Exists(cuoBinary))
+            {
+                RazorEnhanced.UI.RE_MessageBox.Show("ClassicUO not found",
+                    "Unable to find ClassicUO.bin.osx.\r\nPlease select the ClassicUO directory in the launcher.\r\nSearched: " + (selected.CUOClient ?? ""),
+                    ok: "Ok", no: null, cancel: null, backColor: null);
+                Shards.ShowLauncher = true;
+                return false;
+            }
 
-            // Spin up CUO
+            MacDefaults.EnsureRuntimeLinks();
+
+            string cuoDirectory = Path.GetDirectoryName(cuoBinary);
+            string monoconfig = Path.Combine(cuoDirectory, "monoconfig");
+
+            // Spin up ClassicUO directly (no ClassicUOLauncher dependency),
+            // loading Razor Enhanced as a managed plugin.
             Process cuo = new();
-            cuo.StartInfo.FileName = selected.CUOClient;
-            cuo.StartInfo.WorkingDirectory = Path.GetDirectoryName(selected.CUOClient);
-            int osiEnc = 0;
-            if (selected.OSIEnc)
+            ProcessStartInfo startInfo = new()
             {
-                osiEnc = 5;
-            }
-            if (File.Exists(selected.ClientPath))
-            {
-                var clientVersion = FileVersionInfo.GetVersionInfo(selected.ClientPath);
-                string verString = String.Format("{0:00}.{1:0}.{2:0}.{3:D1}", clientVersion.FileMajorPart, clientVersion.FileMinorPart, clientVersion.FileBuildPart, clientVersion.FilePrivatePart);
-                cuo.StartInfo.Arguments = String.Format("-ip {0} -port {1} -uopath \"{2}\" -no_server_ping -encryption {3} -plugins \"{4}\" -clientversion \"{5}\"",
-                                            selected.Host, selected.Port, ShortFileName(selected.ClientFolder), osiEnc,
-                                            ShortFileName(System.Reflection.Assembly.GetExecutingAssembly().Location),
-                                            verString);
-            }
+                FileName = cuoBinary,
+                WorkingDirectory = cuoDirectory,
+                UseShellExecute = false
+            };
+
+            int osiEnc = selected.OSIEnc ? 5 : 0;
+            startInfo.Arguments = String.Format(
+                "-ip {0} -port {1} -uopath \"{2}\" -no_server_ping -encryption {3} -plugins \"{4}\"",
+                selected.Host, selected.Port, ShortFileName(selected.ClientFolder), osiEnc,
+                ShortFileName(System.Reflection.Assembly.GetExecutingAssembly().Location));
+
+            var env = startInfo.EnvironmentVariables;
+            env["MONO_MWF_MAC_FORCE_X11"] = "1";
+            // ClassicUO embeds its own Mono runtime; it must use its own
+            // monoconfig instead of Razor's generated machine config.
+            if (File.Exists(monoconfig))
+                env["MONO_CONFIG"] = monoconfig;
             else
-            {
-                cuo.StartInfo.Arguments = String.Format("-ip {0} -port {1} -uopath \"{2}\" -no_server_ping -encryption {3} -plugins \"{4}\"",
-                                            selected.Host, selected.Port, ShortFileName(selected.ClientFolder), osiEnc,
-                                            ShortFileName(System.Reflection.Assembly.GetExecutingAssembly().Location)
-                                            );
-            }
+                env.Remove("MONO_CONFIG");
+            env["DISPLAY"] = MacDefaults.GetLaunchDisplay();
+            env["DYLD_FALLBACK_LIBRARY_PATH"] = MacDefaults.BuildDyldFallbackPath();
+
+            cuo.StartInfo = startInfo;
             cuo.Start();
             m_Running = false;
             return false;
-
         }
 
 

@@ -14,24 +14,27 @@ This repository houses the Razor Enhanced project, a new advanced version derive
 
 Curently Requires: **.Net Framework 4.8**
 
-## macOS (experimental)
+## macOS (macOS-only)
 
-Razor Enhanced can be built and run on macOS through **Mono**. The Windows-only
-OSI client integration (native `Loader.dll` / `Crypt.dll` injection) is not
-available on macOS — use **ClassicUO** as the game client (the same path used
-on Linux). The Razor UI is rendered by Mono's WinForms through X11.
+This branch is focused exclusively on macOS. Windows/Linux platform backends,
+the Windows-only classic OSI client injection (`Loader.dll` / `Crypt.dll`) and
+their build files have been removed. Razor Enhanced runs its launcher UI under
+Mono/WinForms through XQuartz and starts **ClassicUO directly** with Razor
+loaded as a plugin — **ClassicUOLauncher is not required**.
 
 Requirements:
 
 - [Mono MDK](https://www.mono-project.com/download/stable/) (mono + msbuild)
 - [XQuartz](https://www.xquartz.org/) (log out and back in after installing)
-- [ClassicUO](https://www.classicuo.org/) with the RazorEnhanced plugin support
+- [ClassicUO](https://www.classicuo.org/) installed with its native
+  `ClassicUO.bin.osx` binary (for example in `/Applications/ClassicUO`)
+- Ultima Online data files (for example `~/UOClassic` containing `client.exe`)
 
 Build and run:
 
 ```sh
 make            # restores NuGet packages and builds bin/x64/Debug
-make run        # launches RazorEnhanced.exe under Mono (X11 backend)
+make run        # launches the Razor Enhanced macOS launcher
 ```
 
 If Mono is installed in a non-standard location, pass its prefix:
@@ -40,16 +43,40 @@ If Mono is installed in a non-standard location, pass its prefix:
 make MONO_PREFIX=$HOME/mono/Library/Frameworks/Mono.framework/Versions/Current
 ```
 
+### Standalone macOS launcher
+
+`make run` opens the Razor Enhanced Launcher. It auto-detects the UO folder
+(`~/UOClassic`, `~/uo`, ...) and the ClassicUO native binary
+(`/Applications/ClassicUO/ClassicUO.bin.osx`), and migrates old Windows-style
+shard entries to the macOS paths. If ClassicUO's own `settings_*.json` is
+present, its profile name, server, port and UO directory are used as defaults;
+existing shard values can still be edited in the launcher or via
+`Profiles/RazorEnhanced.shards`.
+
+Pressing **Launch ClassicUO** starts `ClassicUO.bin.osx` directly with
+`-plugins .../RazorEnhanced.exe`, without ClassicUOLauncher, using the required
+macOS environment:
+
+- `MONO_CONFIG` pointing at ClassicUO's own `monoconfig` (never the system
+  Mono machine config, which breaks ClassicUO's embedded runtime);
+- `MONO_MWF_MAC_FORCE_X11=1`, `DISPLAY` from XQuartz's launchd socket, and
+  `DYLD_FALLBACK_LIBRARY_PATH` including Razor's output directory, XQuartz and
+  the Mono framework libraries;
+- working directory set to the ClassicUO installation directory.
+
+ClassicUO then loads Razor Enhanced in-process and the Razor window opens.
+
 ### macOS specifics
 
 - The stock macOS `libgdiplus` shipped with Mono has **no X11 support**, so
   the repository carries `macos/libgdiplus-x11.dylib` (libgdiplus 6.1 rebuilt
   against Mono's bundled cairo/glib/etc. and XQuartz). `make` copies it into
-  the output and generates a Mono machine config (`MONO_CONFIG`) that maps
-  `gdiplus` to it and `libX11` to `/opt/X11/lib`. See `macos/README.md` for
-  rebuild instructions.
+  the output, creates the `libgdiplus.0.dylib` / `libgdiplus.dylib` symlinks
+  expected by ClassicUO's Mono dllmap, and generates a Mono machine config
+  (`MONO_CONFIG`) that maps `gdiplus` to it and `libX11` to `/opt/X11/lib`.
+  See `macos/README.md` for rebuild instructions.
 - `make run` forces the X11 WinForms backend (`MONO_MWF_MAC_FORCE_X11=1`)
-  and defaults `DISPLAY` to `:0` when unset.
+  and uses the socket registered by XQuartz with launchd.
 
 macOS permissions (System Settings → Privacy & Security):
 
@@ -60,7 +87,7 @@ macOS permissions (System Settings → Privacy & Security):
 Notes:
 
 - Hotkeys are delivered by ClassicUO itself (SDL keycodes), mapped through
-  `Config/LinuxKeyMap.json` (shared with Linux).
+  the platform-independent `Config/LinuxKeyMap.json`.
 - Screenshots use `CGWindowListCreateImage`; video recording (Accord FFMPEG,
   Windows x86 natives) is disabled on macOS.
 - `Misc.SendToClient` synthesizes CGEvents on macOS, since X11 `SendKeys`

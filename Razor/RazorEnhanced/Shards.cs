@@ -62,15 +62,7 @@ namespace RazorEnhanced
         [JsonProperty("Selected")]
         internal bool Selected { get; set; }
 
-        internal enum StartType
-        {
-            OSI,
-            CUO
-        }
-        [JsonProperty("StartClientType")]
-        internal StartType StartTypeSelected { get; set; }
-
-        public Shard(string description, string clientpath, string clientfolder, string cuoClient, string host, uint port, bool patchenc, bool osienc, bool selected, StartType startType = StartType.OSI)
+        public Shard(string description, string clientpath, string clientfolder, string cuoClient, string host, uint port, bool patchenc, bool osienc, bool selected)
         {
             Description = description;
             ClientPath = clientpath;
@@ -81,7 +73,6 @@ namespace RazorEnhanced
             PatchEnc = patchenc;
             OSIEnc = osienc;
             Selected = selected;
-            StartTypeSelected = startType;
         }
         internal static void Load(bool tryBackup = true)
         {
@@ -109,9 +100,14 @@ namespace RazorEnhanced
             if (Shards.allShards.m_Shards == null || Shards.allShards.m_Shards.Count == 0)
             {
                 Shards.allShards = new AllShards();
-                Insert("OSI Ultima Online", String.Empty, String.Empty, String.Empty, "login.ultimaonline.com", 7776, true, true);
-                Insert("UO Eventine", String.Empty, String.Empty, String.Empty, "shard.uoeventine.com", 2593, true, false);
+                Shard shard = MacDefaults.CreateDefaultShard();
+                Shards.allShards.m_Shards[shard.Description] = shard;
                 Shards.ShowLauncher = true;
+                Save();
+            }
+            else
+            {
+                MacDefaults.RepairAllShards(Read());
             }
         }
 
@@ -120,21 +116,31 @@ namespace RazorEnhanced
             return Shards.allShards.m_Shards.ContainsKey(description.ToLower());
         }
 
-        internal static void Insert(string description, string clientpath, string clientfolder, string cuoClient, string host, int port, bool patchenc, bool osienc)
+        internal static void Insert(string description)
+        {
+            Shard newEntry = MacDefaults.CreateDefaultShard(description);
+            Insert(newEntry);
+        }
+
+        internal static void Insert(Shard newEntry)
         {
             foreach (var entry in Shards.allShards.m_Shards)
             {
                 entry.Value.Selected = false;
             }
 
-            Shard newEntry = new(description, clientpath, clientfolder, cuoClient, host, (uint)port, patchenc, osienc, true);
             newEntry.Selected = true;
             Shards.allShards.m_Shards[newEntry.Description] = newEntry;
 
             Save();
         }
 
-        internal static void Update(string description, string clientpath, string clientfolder, string cuoClient, string host, uint port, bool patchenc, bool osienc, bool selected, StartType startType = StartType.OSI)
+        internal static void Insert(string description, string clientpath, string clientfolder, string cuoClient, string host, int port, bool patchenc, bool osienc)
+        {
+            Insert(new Shard(description, clientpath, clientfolder, cuoClient, host, (uint)port, patchenc, osienc, true));
+        }
+
+        internal static void Update(string description, string clientpath, string clientfolder, string cuoClient, string host, uint port, bool patchenc, bool osienc, bool selected)
         {
             if (Shards.allShards.m_Shards.ContainsKey(description))
             {
@@ -145,7 +151,7 @@ namespace RazorEnhanced
                         entry.Selected = false;
                     }
                 }
-                Shards.allShards.m_Shards[description] = new Shard(description, clientpath, clientfolder, cuoClient, host, port, patchenc, osienc, selected, startType);
+                Shards.allShards.m_Shards[description] = new Shard(description, clientpath, clientfolder, cuoClient, host, port, patchenc, osienc, selected);
                 Save();
             }
         }

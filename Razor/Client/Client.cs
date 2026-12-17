@@ -54,31 +54,17 @@ namespace Assistant
     public abstract class Client
     {
         public static Client Instance;
-        public static bool IsOSI;
+        // Razor Enhanced on macOS only supports ClassicUO. Kept as a
+        // read-only constant so existing script/API branches stay inert.
+        public static bool IsOSI => false;
 
 
         internal static bool m_Running;
         internal static bool Running { get { return m_Running; } }
 
-        // Define GetShortPathName API function.
-        [DllImport("kernel32.dll", CharSet = CharSet.Auto, SetLastError = true)]
-        static extern uint GetShortPathName(string lpszLongPath, char[] lpszShortPath, int cchBuffer);
-
-        // Return the short file name for a long file name.
         internal string ShortFileName(string long_name)
         {
-            // 8.3 short names only exist on Windows; elsewhere the long path
-            // is already safe to pass on the command line.
-            if (!Platform.IsWindows)
-                return long_name;
-
-            char[] name_chars = new char[1024];
-            long length = GetShortPathName(
-                long_name, name_chars,
-                name_chars.Length);
-
-            string short_name = new(name_chars);
-            return short_name.Substring(0, (int)length);
+            return long_name;
         }
 
         internal static RazorEnhanced.Shard SelectShard(string[] args)
@@ -93,7 +79,6 @@ namespace Assistant
                 ushort port = 0;
                 bool patchEncryption = true;
                 bool osiEncryption = false;
-                bool cuoClientUsed = false;
 
 
                 // these are the available options, note that they set the variables
@@ -105,7 +90,7 @@ namespace Assistant
                     { "p|port=", "the port number for the server. (often 2592)", p => port = Convert.ToUInt16(p) },
                     { "e|encryptPatch", "patch encryption (usually true)", e => patchEncryption = e != null },
                     { "o|osiEncryption", "use OSI encrytpion (usually only for paid UO server)", o => osiEncryption = o != null },
-                    { "s|startCuoClient", "use the cuopath to start CUO instead of OSI client", s => cuoClientUsed = s != null },
+                    { "s|startCuoClient", "kept for compatibility; ClassicUO is always used", s => { } },
                     };
 
                 List<string> extra;
@@ -124,15 +109,15 @@ namespace Assistant
                 }
                 if (!error)
                 {
-                    RazorEnhanced.Shard.StartType startType = Shard.StartType.OSI;
-                    if (cuoClientUsed)
-                    {
-                        startType = Shard.StartType.CUO;
-                    }
+                    string uoFolder = string.IsNullOrWhiteSpace(uoPath) ? MacDefaults.DefaultUOFolder() : uoPath;
+                    string cuo = MacDefaults.ResolveClassicUO(string.IsNullOrWhiteSpace(cuoPath) ? null : cuoPath) ?? cuoPath;
+                    string host = string.IsNullOrWhiteSpace(ip) ? "127.0.0.1" : ip;
+                    uint shardPort = port == 0 ? 2593 : (uint)port;
                     RazorEnhanced.Shard argsShard =
-                        new("Server", Path.Combine(uoPath, "client.exe"),
-                                    uoPath, cuoPath, ip, port,
-                                    patchEncryption, osiEncryption, true, startType);
+                        new(string.IsNullOrWhiteSpace(shardName) ? "Server" : shardName,
+                                    Path.Combine(uoFolder, "client.exe"),
+                                    uoFolder, cuo, host, shardPort,
+                                    patchEncryption, osiEncryption, true);
 
                     return argsShard;
                 }
@@ -149,7 +134,9 @@ namespace Assistant
             m_Running = true;
             RazorEnhanced.Shard selected = shards.FirstOrDefault(s => s.Selected);
 
-            if (((!Shards.ShowLauncher) && File.Exists(selected.ClientPath) && Directory.Exists(selected.ClientFolder) && selected != null))
+            if (selected != null && !Shards.ShowLauncher &&
+                Directory.Exists(selected.ClientFolder) &&
+                !string.IsNullOrEmpty(MacDefaults.ResolveClassicUO(selected.CUOClient)))
             {
                 return selected;
             }
@@ -263,29 +250,6 @@ namespace Assistant
             Initialize(typeof(Assistant.Engine).Assembly);
 
             Assistant.Client.Instance.SetConnectionInfo(IPAddress.None, -1);
-            if (IsOSI)
-            {
-                Assistant.Client.Loader_Error result = Assistant.Client.Loader_Error.UNKNOWN_ERROR;
-
-                if (clientPath != null && File.Exists(clientPath))
-                    result = Assistant.Client.Instance.LaunchClient(clientPath);
-
-                if (result != Assistant.Client.Loader_Error.SUCCESS)
-                {
-                    if (clientPath == null || File.Exists(clientPath))
-                        RazorEnhanced.UI.RE_MessageBox.Show("Unable to find the client",
-                            $"Unable to find the client:\r\n{clientPath}",
-                            ok: "Ok", no: null, cancel: null, backColor: null);
-                    else
-                        RazorEnhanced.UI.RE_MessageBox.Show("Unable to launch the client",
-                                                    $"Unable to launch the client:\r\n{clientPath}",
-                                                    ok: "Ok", no: null, cancel: null, backColor: null);
-                    Shards.ShowLauncher = true;
-                    return;
-                }
-                Assistant.MainForm.ForceSize();
-            }
-
 
             // if these are null then the registry entry does not exist (old razor version)
             Engine.IP = Resolve(addr);
@@ -306,34 +270,8 @@ namespace Assistant
             //Ultima.Multis.PostHSFormat = UsePostHSChanges; //new Ultima library takes care of this
 
         }
-        [DllImport("user32.dll")]
-        [return: MarshalAs(UnmanagedType.Bool)]
-        static extern bool SetForegroundWindow(IntPtr hWnd);
-
-        [DllImport("user32.dll", EntryPoint = "SetWindowPos")]
-        public static extern IntPtr SetWindowPos(IntPtr hWnd, int hWndInsertAfter, int x, int Y, int cx, int cy, int wFlags);
-
-        [DllImport("user32.dll", SetLastError = true)]
-        public static extern IntPtr ShowWindow(IntPtr hWnd, int nCmdShow);
-
-
-        [DllImport("user32.dll", SetLastError = true)]
-        public static extern IntPtr SetFocus(IntPtr hWnd);
         public static void BringToFront(IntPtr hWnd)
         {
-            if (Platform.IsWindows)
-            {
-                const int HWND_TOP = 0;
-                const int SWP_NOMOVE = 2;
-                const int SWP_NOSIZE = 1;
-                const int SW_SHOW = 5;
-                SetWindowPos(hWnd, HWND_TOP, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE);
-                ShowWindow(hWnd, SW_SHOW);
-                SetForegroundWindow(hWnd);
-                SetFocus(hWnd);
-                return;
-            }
-
             if (hWnd == Instance.GetWindowHandle())
             {
                 // Native client window (ClassicUO): activate the application.
@@ -341,46 +279,20 @@ namespace Assistant
             }
             else
             {
-                // Razor's own WinForms windows are X11 windows on Unix
-                // (rendered through XQuartz on macOS).
-                LinuxPlatform.BringToFront(hWnd);
+                // Razor's own WinForms windows are X11 windows on macOS
+                // (rendered through XQuartz).
+                MacOSPlatform.BringToFrontWindow(hWnd);
             }
-        }
-
-        [DllImport("user32.dll")]
-        [return: MarshalAs(UnmanagedType.Bool)]
-        static extern bool GetWindowRect(HandleRef hWnd, out RECT lpRect);
-        [StructLayout(LayoutKind.Sequential)]
-        public struct RECT
-        {
-            public int Left;        // x position of upper-left corner
-            public int Top;         // y position of upper-left corner
-            public int Right;       // x position of lower-right corner
-            public int Bottom;      // y position of lower-right corner
         }
 
         public System.Drawing.Rectangle GetUoWindowPos()
         {
-            if (!Platform.IsWindows)
-            {
-                System.Drawing.Rectangle macRect = Platform.GetWindowRect(Assistant.Client.Instance.GetWindowHandle());
-                if (!macRect.IsEmpty)
-                    return macRect;
-                // Unknown client window position: keep Razor on the primary screen.
-                var bounds = System.Windows.Forms.Screen.PrimaryScreen.Bounds;
-                return new System.Drawing.Rectangle(bounds.X, bounds.Y, 0, 0);
-            }
-
-            RECT rect;
-            System.Drawing.Rectangle outRect = new(-1, -1, 0, 0);
-            if (GetWindowRect(new HandleRef(this, Assistant.Client.Instance.GetWindowHandle()), out rect))
-            {
-                outRect.X = rect.Left;
-                outRect.Y = rect.Top;
-                outRect.Width = rect.Right - rect.Left;
-                outRect.Height = rect.Bottom - rect.Top;
-            }
-            return outRect;
+            System.Drawing.Rectangle macRect = Platform.GetWindowRect(Assistant.Client.Instance.GetWindowHandle());
+            if (!macRect.IsEmpty)
+                return macRect;
+            // Unknown client window position: keep Razor on the primary screen.
+            var bounds = System.Windows.Forms.Screen.PrimaryScreen.Bounds;
+            return new System.Drawing.Rectangle(bounds.X, bounds.Y, 0, 0);
         }
 
         private static void Initialize(System.Reflection.Assembly a)
