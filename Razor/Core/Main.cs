@@ -1,4 +1,3 @@
-using CrashReporterDotNET;
 using Mono.Options;
 using System;
 using System.Collections.Generic;
@@ -30,14 +29,21 @@ namespace Assistant
             if (exception == null || (exception is ThreadAbortException))
                 return;
 
-            ReportCrash((Exception)exception);
+            try
+            {
+                string crashLog = Path.Combine(RootPath, "Crash.log");
+                using StreamWriter txt = new(crashLog, true);
+                txt.AutoFlush = true;
+                txt.WriteLine("Exception @ {0}", DateTime.Now.ToString("MM-dd-yy HH:mm:ss.ffff"));
+                txt.WriteLine(exception.ToString());
+                txt.WriteLine("");
+                txt.WriteLine("");
+            }
+            catch
+            {
+                // Crash logging must never take down the client.
+            }
 
-            using StreamWriter txt = new("Crash.log", true);
-            txt.AutoFlush = true;
-            txt.WriteLine("Exception @ {0}", DateTime.Now.ToString("MM-dd-yy HH:mm:ss.ffff"));
-            txt.WriteLine(exception.ToString());
-            txt.WriteLine("");
-            txt.WriteLine("");
         }
 
         private static Version m_ClientVersion = null;
@@ -282,7 +288,7 @@ namespace Assistant
 
         private static void CurrentDomainOnUnhandledException(object sender, UnhandledExceptionEventArgs unhandledExceptionEventArgs)
         {
-            ReportCrash((Exception)unhandledExceptionEventArgs.ExceptionObject);
+            LogCrash(unhandledExceptionEventArgs.ExceptionObject);
             Environment.Exit(0);
         }
 
@@ -292,19 +298,7 @@ namespace Assistant
                 if (Assistant.Engine.MainWindow != null)
                     Assistant.Engine.MainWindow.DisableRecorder();
             else
-                ReportCrash(e.Exception);
-        }
-
-        internal static void ReportCrash(Exception exception)
-        {
-            ReportCrash reportCrash = new("razorenhanced@gmail.com");
-            reportCrash.CaptureScreen = true;
-            reportCrash.IncludeScreenshot = true;
-            reportCrash.DoctorDumpSettings = new DoctorDumpSettings
-            {
-                ApplicationID = new Guid("87af7b0b-2407-4944-b572-caee9d031325"),
-            };
-            reportCrash.Send(exception);
+                LogCrash(e.Exception);
         }
     }
 }
