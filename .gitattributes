@@ -8,5 +8,7 @@
 *.resx text eol=crlf
 *.datasource text eol=crlf
 *.dll binary
+*.dylib binary
+*.so binary
 *.ico binary
 *.png binary
