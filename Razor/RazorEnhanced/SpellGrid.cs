@@ -227,7 +227,7 @@ namespace RazorEnhanced
 
                 UpdatePanelImage();
                 Engine.MainWindow.SafeAction(s => { s.GridLocationLabel.Text = "X: " + Engine.GridX + " - Y:" + Engine.GridY; });
-                DLLImport.Win.ShowWindow(m_form.Handle, 8);
+                Assistant.Platform.ShowWindow(m_form.Handle, 8);
                 m_form.Location = new System.Drawing.Point(Settings.General.ReadInt("PosXGrid"), Settings.General.ReadInt("PosYGrid"));
                 m_form.Opacity = RazorEnhanced.Settings.General.ReadInt("GridOpacity") / 100.0;
                 m_form.Refresh();
@@ -513,12 +513,12 @@ namespace RazorEnhanced
                     break;
             }
 
-            DLLImport.Win.SetForegroundWindow(Assistant.Client.Instance.GetWindowHandle());
+            Assistant.Platform.SetForegroundWindow(Assistant.Client.Instance.GetWindowHandle());
         }
 
         internal static void SpellGrid_MouseClick(object sender, MouseEventArgs e)
         {
-            DLLImport.Win.SetForegroundWindow(Assistant.Client.Instance.GetWindowHandle());
+            Assistant.Platform.SetForegroundWindow(Assistant.Client.Instance.GetWindowHandle());
         }
 
 

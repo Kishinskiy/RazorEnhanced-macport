@@ -14,6 +14,47 @@ This repository houses the Razor Enhanced project, a new advanced version derive
 
 Curently Requires: **.Net Framework 4.8**
 
+## macOS (experimental)
+
+Razor Enhanced can be built and run on macOS through **Mono**. The Windows-only
+OSI client integration (native `Loader.dll` / `Crypt.dll` injection) is not
+available on macOS — use **ClassicUO** as the game client (the same path used
+on Linux). The Razor UI is rendered by Mono's WinForms through X11.
+
+Requirements:
+
+- [Mono MDK](https://www.mono-project.com/download/stable/) (mono + msbuild)
+- [XQuartz](https://www.xquartz.org/) (log out and back in after installing)
+- [ClassicUO](https://www.classicuo.org/) with the RazorEnhanced plugin support
+
+Build and run:
+
+```sh
+make            # restores NuGet packages and builds bin/x64/Debug
+make run        # launches RazorEnhanced.exe under Mono
+```
+
+If Mono is installed in a non-standard location, pass its prefix:
+
+```sh
+make MONO_PREFIX=$HOME/mono/Library/Frameworks/Mono.framework/Versions/Current
+```
+
+macOS permissions (System Settings → Privacy & Security):
+
+- **Accessibility** — required for synthesized mouse/keyboard input
+  (`Misc.LeftMouseClick`, `Misc.SendToClient`, UOS `clickscreen`, …)
+- **Screen Recording** — required for the screenshot hotkey
+
+Notes:
+
+- Hotkeys are delivered by ClassicUO itself (SDL keycodes), mapped through
+  `Config/LinuxKeyMap.json` (shared with Linux).
+- Screenshots use `CGWindowListCreateImage`; video recording (Accord FFMPEG,
+  Windows x86 natives) is disabled on macOS.
+- `Misc.SendToClient` synthesizes CGEvents on macOS, since X11 `SendKeys`
+  cannot reach the native Cocoa client window.
+
 Performance profiling provided by NProfiler .. many thank for their support of open source developement
 
 ## Reference

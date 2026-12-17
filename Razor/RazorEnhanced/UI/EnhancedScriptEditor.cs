@@ -1042,12 +1042,7 @@ namespace RazorEnhanced.UI
         }
         private void ToolStripButtonWiki_Click(object sender, EventArgs e)
         {
-            System.Diagnostics.ProcessStartInfo p = new("http://www.razorenhanced.net/dokuwiki");
-            try
-            {
-                System.Diagnostics.Process.Start(p);
-            }
-            catch { }
+            Assistant.Platform.LaunchBrowser("http://www.razorenhanced.net/dokuwiki");
         }
         private void Open()
         {

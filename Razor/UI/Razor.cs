@@ -783,7 +783,7 @@ namespace Assistant
             // Required for Windows Form Designer support
             //
             InitializeComponent();
-            if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
+            if (!RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
                 this.AutoScaleMode = AutoScaleMode.Font;
 
             this.MaximizeBox = false;
@@ -10465,64 +10465,33 @@ namespace Assistant
 
         private void razorButtonWebsite_Click(object sender, EventArgs e)
         {
-            ProcessStartInfo p = new("https://ultimatools.github.io/razorenhanced.github.io/");
-            try
-            {
-                Process.Start(p);
-            }
-            catch { }
+            Platform.LaunchBrowser("https://ultimatools.github.io/razorenhanced.github.io/");
         }
         private void razorButtonWiki_Click(object sender, EventArgs e)
         {
-            ProcessStartInfo p = new("https://razorenhanced.net/dokuwiki/");
-            try
-            {
-                Process.Start(p);
-            }
-            catch { }
+            Platform.LaunchBrowser("https://razorenhanced.net/dokuwiki/");
         }
 
         private void razorButtonSource_Click(object sender, EventArgs e)
         {
-            ProcessStartInfo p = new("https://github.com/RazorEnhanced/RazorEnhanced");
-            try
-            {
-                Process.Start(p);
-            }
-            catch { }
+            Platform.LaunchBrowser("https://github.com/RazorEnhanced/RazorEnhanced");
         }
 
 
         private void advertisement_Click(object sender, EventArgs e)
         {
-            ProcessStartInfo p = new("https://www.uoeventine.com/");
-            try
-            {
-                Process.Start(p);
-            }
-            catch { }
+            Platform.LaunchBrowser("https://www.uoeventine.com/");
         }
 
         private void advertisementDiscord_Click(object sender, EventArgs e)
         {
-            ProcessStartInfo p = new("https://discord.com/invite/vF9TXZW");
-            try
-            {
-                Process.Start(p);
-            }
-            catch { }
+            Platform.LaunchBrowser("https://discord.com/invite/vF9TXZW");
         }
 
 
         private void discordrazorButton_Click(object sender, EventArgs e)
         {
-            //ProcessStartInfo p = new ProcessStartInfo("https://discord.gg/P3Q7mKT");
-            ProcessStartInfo p = new("https://discord.com/invite/ukQUK7cSPd");
-            try
-            {
-                Process.Start(p);
-            }
-            catch { }
+            Platform.LaunchBrowser("https://discord.com/invite/ukQUK7cSPd");
         }
 
         private void chkForUpdate_Click(object sender, EventArgs e)
@@ -10795,8 +10764,7 @@ namespace Assistant
 
         private void paypalButton_Click(object sender, EventArgs e)
         {
-            ProcessStartInfo p = new("https://github.com/sponsors/credzba");
-            Process.Start(p);
+            Platform.LaunchBrowser("https://github.com/sponsors/credzba");
         }
 
 

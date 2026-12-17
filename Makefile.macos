@@ -1,0 +1,51 @@
+# =============================================================================
+# Makefile.macos — macOS / Mono platform variables
+# Included by the root Makefile; do not invoke directly.
+#
+# Prerequisites:
+#   - Mono MDK (https://www.mono-project.com/download/stable/), which provides
+#     mono, msbuild and the .NET Framework 4.7.2 reference assemblies.
+#   - XQuartz (https://www.xquartz.org/) — Mono's WinForms backend on macOS
+#     renders through X11. Log out/in after installing XQuartz.
+#
+# If Mono is installed in a non-standard location (e.g. extracted without
+# admin rights), pass its prefix on the command line:
+#   make MONO_PREFIX=$(HOME)/mono/Library/Frameworks/Mono.framework/Versions/Current
+# =============================================================================
+
+# Where the Mono framework lives (standard installer location by default).
+MONO_PREFIX    ?= /Library/Frameworks/Mono.framework/Versions/Current
+
+# Make mono/msbuild from that prefix win over anything else on PATH.
+export PATH := $(MONO_PREFIX)/bin:$(PATH)
+
+# Mono's fontconfig looks for its configuration in the install prefix.
+export FONTCONFIG_PATH := $(MONO_PREFIX)/etc/fonts
+
+# Solution that excludes native C++ projects (Crypt, Loader).
+# The Windows-only client injection (Crypt.dll / Loader.dll) cannot work on
+# macOS; the ClassicUO plugin path is used instead (same as on Linux).
+SLN            := Razor.Linux.sln
+
+# msbuild shipped with Mono
+MSBUILD        := msbuild
+
+# Solution-level platform used when building Razor.Linux.sln
+BUILD_PLATFORM := x64
+
+# Output directory produced by the x64 project configuration
+OUT_DIR         = bin/x64/$(CONFIG)
+
+# Managed executables require the Mono runtime on macOS.
+# MONO_MWF_MAC_FORCE_X11 selects the X11 WinForms backend (the Carbon
+# backend was never ported to 64-bit).
+RUN_CMD        := mono
+RUN_ENV        := MONO_MWF_MAC_FORCE_X11=1
+
+# Restore packages.config-style NuGet references before building.
+# Mono's msbuild (>= 16.5) can restore packages.config with this property.
+RESTORE_CMD     = $(MSBUILD) $(SLN) -t:Restore -p:RestorePackagesConfig=true $(MSBUILD_FLAGS)
+
+# Mono's MSBuild does not create the intermediate output directory before
+# GenerateBindingRedirects runs, so we pre-create it here.
+PREP_CMD        = mkdir -p Razor/obj/x64/$(CONFIG)

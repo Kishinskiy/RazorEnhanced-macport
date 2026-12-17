@@ -329,7 +329,7 @@ namespace RazorEnhanced
             UpdateAll();
             UpdatePanelImage();
             UpdateCount();
-            DLLImport.Win.ShowWindow(m_form.Handle, 8);
+            Assistant.Platform.ShowWindow(m_form.Handle, 8);
             m_form.Location = new Point(Settings.General.ReadInt("PosXToolBar"), Settings.General.ReadInt("PosYToolBar"));
             m_form.Opacity = Settings.General.ReadInt("ToolBarOpacity") / 100.0; ;
         }
@@ -624,7 +624,7 @@ namespace RazorEnhanced
 
         internal static void ToolbarForm_MouseClick(object sender, MouseEventArgs e)
         {
-            DLLImport.Win.SetForegroundWindow(Assistant.Client.Instance.GetWindowHandle());
+            Assistant.Platform.SetForegroundWindow(Assistant.Client.Instance.GetWindowHandle());
         }
 
         internal static void InitEvent()

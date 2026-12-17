@@ -3928,15 +3928,15 @@ namespace RazorEnhanced.UOS
         //This simulates a left mouse click
         internal static void LeftMouseClick(int xpos, int ypos)
         {
-            SetCursorPos(xpos, ypos);
-            mouse_event(MOUSEEVENTF_RIGHTDOWN, xpos, ypos, 0, 0);
-            mouse_event(MOUSEEVENTF_RIGHTUP, xpos, ypos, 0, 0);
+            Assistant.Platform.SetCursorPos(xpos, ypos);
+            Assistant.Platform.MouseEvent(MOUSEEVENTF_RIGHTDOWN, xpos, ypos, 0, 0);
+            Assistant.Platform.MouseEvent(MOUSEEVENTF_RIGHTUP, xpos, ypos, 0, 0);
         }
         internal static void RightMouseClick(int xpos, int ypos)
         {
-            SetCursorPos(xpos, ypos);
-            mouse_event(MOUSEEVENTF_LEFTDOWN, xpos, ypos, 0, 0);
-            mouse_event(MOUSEEVENTF_LEFTUP, xpos, ypos, 0, 0);
+            Assistant.Platform.SetCursorPos(xpos, ypos);
+            Assistant.Platform.MouseEvent(MOUSEEVENTF_LEFTDOWN, xpos, ypos, 0, 0);
+            Assistant.Platform.MouseEvent(MOUSEEVENTF_LEFTUP, xpos, ypos, 0, 0);
         }
 
         /// <summary>

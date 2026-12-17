@@ -124,12 +124,8 @@ namespace RazorEnhanced.UI
         }
         private void showLink(object sender, LinkLabelLinkClickedEventArgs e)
         {
-            // Open the URL in the default web browser
-            Process.Start(new ProcessStartInfo
-            {
-                FileName = e.Link.LinkData.ToString(),
-                UseShellExecute = true
-            });
+            // Open the URL in the default web browser (cross-platform)
+            Assistant.Platform.LaunchBrowser(e.Link.LinkData.ToString());
         }
 
     }

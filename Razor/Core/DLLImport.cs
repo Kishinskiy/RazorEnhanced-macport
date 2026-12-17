@@ -243,6 +243,68 @@ namespace Assistant
             internal static extern ZLibError uncompress(byte[] dest, ref int destLen, byte[] source, int sourceLen);
         }
 
+        internal class ZLib_macos
+        {
+            // Mono resolves "libz" against the system zlib (dyld shared cache).
+            private const string ZLibLibrary = "libz";
+
+            [DllImport(ZLibLibrary)]
+            internal static extern string zlibVersion();
+
+            [DllImport(ZLibLibrary)]
+            internal static extern ZLibError compress(byte[] dest, ref int destLength, byte[] source, int sourceLength);
+
+            [DllImport(ZLibLibrary)]
+            internal static extern ZLibError compress2(byte[] dest, ref int destLength, byte[] source, int sourceLength, ZLibCompressionLevel level);
+
+            [DllImport(ZLibLibrary)]
+            internal static extern ZLibError uncompress(byte[] dest, ref int destLen, byte[] source, int sourceLen);
+        }
+
+        /// <summary>
+        /// Platform-dispatching zlib facade. Use this instead of calling the
+        /// ZLib_* classes directly so macOS/Linux/Windows all resolve the
+        /// correct native library.
+        /// </summary>
+        internal static class ZLibNative
+        {
+            internal static string zlibVersion()
+            {
+                if (Platform.IsWindows)
+                    return ZLib_windows.zlibVersion();
+                if (Platform.IsMacOS)
+                    return ZLib_macos.zlibVersion();
+                return ZLib_linux.zlibVersion();
+            }
+
+            internal static ZLibError compress(byte[] dest, ref int destLength, byte[] source, int sourceLength)
+            {
+                if (Platform.IsWindows)
+                    return ZLib_windows.compress(dest, ref destLength, source, sourceLength);
+                if (Platform.IsMacOS)
+                    return ZLib_macos.compress(dest, ref destLength, source, sourceLength);
+                return ZLib_linux.compress(dest, ref destLength, source, sourceLength);
+            }
+
+            internal static ZLibError compress2(byte[] dest, ref int destLength, byte[] source, int sourceLength, ZLibCompressionLevel level)
+            {
+                if (Platform.IsWindows)
+                    return ZLib_windows.compress2(dest, ref destLength, source, sourceLength, level);
+                if (Platform.IsMacOS)
+                    return ZLib_macos.compress2(dest, ref destLength, source, sourceLength, level);
+                return ZLib_linux.compress2(dest, ref destLength, source, sourceLength, level);
+            }
+
+            internal static ZLibError uncompress(byte[] dest, ref int destLen, byte[] source, int sourceLen)
+            {
+                if (Platform.IsWindows)
+                    return ZLib_windows.uncompress(dest, ref destLen, source, sourceLen);
+                if (Platform.IsMacOS)
+                    return ZLib_macos.uncompress(dest, ref destLen, source, sourceLen);
+                return ZLib_linux.uncompress(dest, ref destLen, source, sourceLen);
+            }
+        }
+
         internal class Uo
         {
             [DllImport("uo.dll")]

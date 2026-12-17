@@ -67,6 +67,11 @@ namespace Assistant
         // Return the short file name for a long file name.
         internal string ShortFileName(string long_name)
         {
+            // 8.3 short names only exist on Windows; elsewhere the long path
+            // is already safe to pass on the command line.
+            if (!Platform.IsWindows)
+                return long_name;
+
             char[] name_chars = new char[1024];
             long length = GetShortPathName(
                 long_name, name_chars,
@@ -316,14 +321,30 @@ namespace Assistant
         public static extern IntPtr SetFocus(IntPtr hWnd);
         public static void BringToFront(IntPtr hWnd)
         {
-            const int HWND_TOP = 0;
-            const int SWP_NOMOVE = 2;
-            const int SWP_NOSIZE = 1;
-            const int SW_SHOW = 5;
-            SetWindowPos(hWnd, HWND_TOP, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE);
-            ShowWindow(hWnd, SW_SHOW);
-            SetForegroundWindow(hWnd);
-            SetFocus(hWnd);
+            if (Platform.IsWindows)
+            {
+                const int HWND_TOP = 0;
+                const int SWP_NOMOVE = 2;
+                const int SWP_NOSIZE = 1;
+                const int SW_SHOW = 5;
+                SetWindowPos(hWnd, HWND_TOP, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE);
+                ShowWindow(hWnd, SW_SHOW);
+                SetForegroundWindow(hWnd);
+                SetFocus(hWnd);
+                return;
+            }
+
+            if (hWnd == Instance.GetWindowHandle())
+            {
+                // Native client window (ClassicUO): activate the application.
+                Platform.SetForegroundWindow(hWnd);
+            }
+            else
+            {
+                // Razor's own WinForms windows are X11 windows on Unix
+                // (rendered through XQuartz on macOS).
+                LinuxPlatform.BringToFront(hWnd);
+            }
         }
 
         [DllImport("user32.dll")]
@@ -340,6 +361,16 @@ namespace Assistant
 
         public System.Drawing.Rectangle GetUoWindowPos()
         {
+            if (!Platform.IsWindows)
+            {
+                System.Drawing.Rectangle macRect = Platform.GetWindowRect(Assistant.Client.Instance.GetWindowHandle());
+                if (!macRect.IsEmpty)
+                    return macRect;
+                // Unknown client window position: keep Razor on the primary screen.
+                var bounds = System.Windows.Forms.Screen.PrimaryScreen.Bounds;
+                return new System.Drawing.Rectangle(bounds.X, bounds.Y, 0, 0);
+            }
+
             RECT rect;
             System.Drawing.Rectangle outRect = new(-1, -1, 0, 0);
             if (GetWindowRect(new HandleRef(this, Assistant.Client.Instance.GetWindowHandle()), out rect))

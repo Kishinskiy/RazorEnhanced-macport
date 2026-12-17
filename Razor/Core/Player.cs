@@ -694,7 +694,8 @@ namespace Assistant
         {
             unsafe
             {
-                if (DLLImport.Razor.IsCalibrated())
+                // Crypt.dll calibration only exists for the Windows OSI client.
+                if (Platform.IsWindows && DLLImport.Razor.IsCalibrated())
                 {
                     if (DLLImport.Razor.GetPosition(null, null, &z))
                         return z;
@@ -709,7 +710,7 @@ namespace Assistant
             // I had to do this to recover from falling and similar Z changes that 
             // the client doesn't calculate properly until it receives the packet
             // Since we get the packet before the client, their Z value is old for a bit
-            if (m_ExternZ && DLLImport.Razor.IsCalibrated())
+            if (m_ExternZ && Platform.IsWindows && DLLImport.Razor.IsCalibrated())
             {
                 int z = 0;
                 unsafe
@@ -730,7 +731,7 @@ namespace Assistant
             {
                 base.Position = value;
                 // IsCalibrated is always false on CUO and true on OSI client
-                if (m_ExternZ && DLLImport.Razor.IsCalibrated())
+                if (m_ExternZ && Platform.IsWindows && DLLImport.Razor.IsCalibrated())
                     entityPosition.Z = GetZ(value.X, value.Y, value.Z);
             }
         }

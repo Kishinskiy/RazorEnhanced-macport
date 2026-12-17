@@ -10,7 +10,7 @@ namespace RazorEnhanced
     {
         internal static UO UODLLHandleClass = null;
 
-        private static IntPtr _UOHandle = DLLImport.Uo.Open();
+        private static IntPtr _UOHandle = IntPtr.Zero;
 
         internal class UO
         {
@@ -97,7 +97,7 @@ namespace RazorEnhanced
             internal Point GetContPos()
             {
                 if (!Client.IsOSI)
-                    new Point(-1, -1);
+                    return new Point(-1, -1);
                 int x = -1;
                 DLLImport.Uo.SetTop(_UOHandle, 0);
                 DLLImport.Uo.PushStrVal(_UOHandle, "Get");

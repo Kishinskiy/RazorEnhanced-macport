@@ -44,6 +44,10 @@ namespace Assistant
             if (!Assistant.Engine.CDepPresent)
                 return false;
 
+            // Accord.Video.FFMPEG ships Windows x86 natives only.
+            if (!Platform.IsWindows)
+                return false;
+
             IntPtr uowindow = Client.Instance.GetWindowHandle();
 
             if (uowindow == IntPtr.Zero)

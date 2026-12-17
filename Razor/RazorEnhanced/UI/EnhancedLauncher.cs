@@ -14,7 +14,7 @@ namespace RazorEnhanced.UI
         public EnhancedLauncher()
         {
             InitializeComponent();
-            if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
+            if (!RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
                 this.AutoScaleMode = AutoScaleMode.Font;
             MaximizeBox = false;
             this.Text = m_Title;

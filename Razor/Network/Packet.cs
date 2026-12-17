@@ -779,16 +779,7 @@ namespace Assistant
 
                 if (fullLen > 4 && destLen > 0)
                 {
-                    ZLibError result = ZLibError.Z_ERRNO;
-                    if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
-                    {
-                        result = DLLImport.ZLib_linux.uncompress(buff, ref destLen, CopyBytes(this.Position, fullLen - 4), fullLen - 4);
-
-                    }
-                    else
-                    {
-                        result = DLLImport.ZLib_windows.uncompress(buff, ref destLen, CopyBytes(this.Position, fullLen - 4), fullLen - 4);
-                    }
+                    ZLibError result = DLLImport.ZLibNative.uncompress(buff, ref destLen, CopyBytes(this.Position, fullLen - 4), fullLen - 4);
 
                     if (result != ZLibError.Z_OK)
                     {

@@ -2587,9 +2587,9 @@ namespace FastColoredTextBoxNS
         public virtual void Paste()
         {
             string text = null;
-            if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
+            // Clipboard access works on all platforms (X11 clipboard under
+            // Mono on Linux/macOS); keep the dedicated STA thread.
             {
-
                 var thread = new Thread(() =>
                                         {
                                             if (Clipboard.ContainsText())

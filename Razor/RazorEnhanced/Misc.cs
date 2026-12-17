@@ -42,6 +42,9 @@ namespace RazorEnhanced
         /// </summary>
         public static void CloseBackpack()
         {
+            if (!Assistant.Client.IsOSI)
+                return; // OSI client only; uo.dll does not exist on ClassicUO/Unix
+
             RazorEnhanced.UoWarper.UODLLHandleClass = new RazorEnhanced.UoWarper.UO();
 
             if (!RazorEnhanced.UoWarper.UODLLHandleClass.Open())
@@ -198,6 +201,9 @@ namespace RazorEnhanced
         /// </summary>
         public static void OpenPaperdoll()
         {
+            if (!Assistant.Client.IsOSI)
+                return; // OSI client only; uo.dll does not exist on ClassicUO/Unix
+
             RazorEnhanced.UoWarper.UODLLHandleClass = new RazorEnhanced.UoWarper.UO();
 
             if (!RazorEnhanced.UoWarper.UODLLHandleClass.Open())
@@ -221,6 +227,9 @@ namespace RazorEnhanced
         /// <param name="y">Y coordinate.</param>
         public static void NextContPosition(int x, int y)
         {
+            if (!Assistant.Client.IsOSI)
+                return; // OSI client only; uo.dll does not exist on ClassicUO/Unix
+
             RazorEnhanced.UoWarper.UODLLHandleClass = new RazorEnhanced.UoWarper.UO();
 
             if (!RazorEnhanced.UoWarper.UODLLHandleClass.Open())
@@ -242,6 +251,9 @@ namespace RazorEnhanced
         /// <returns>Return X,Y coordinates as a Point2D</returns>
         public static Point GetContPosition()
         {
+            if (!Assistant.Client.IsOSI)
+                return new Point(-1, -1); // OSI client only; uo.dll does not exist on ClassicUO/Unix
+
             RazorEnhanced.UoWarper.UODLLHandleClass = new RazorEnhanced.UoWarper.UO();
 
             if (!RazorEnhanced.UoWarper.UODLLHandleClass.Open())
@@ -345,8 +357,17 @@ namespace RazorEnhanced
         /// <param name="keys">List of keys.</param>
         public static void SendToClient(string keys)
         {
-            DLLImport.Win.SetForegroundWindow(Assistant.Client.Instance.GetWindowHandle());
-            System.Windows.Forms.SendKeys.SendWait(keys);
+            Assistant.Platform.SetForegroundWindow(Assistant.Client.Instance.GetWindowHandle());
+            if (Assistant.Platform.IsMacOS)
+            {
+                // The CUO window is a native Cocoa window; X11 SendKeys
+                // cannot reach it, so synthesize CGEvents instead.
+                Assistant.MacOSPlatform.SendKeys(keys);
+            }
+            else
+            {
+                System.Windows.Forms.SendKeys.SendWait(keys);
+            }
         }
 
         // Sysmessage
@@ -1295,12 +1316,12 @@ namespace RazorEnhanced
              * SW_SHOWDEFAULT = 10    //Sets the show state based on the SW_ value specified in the STARTUPINFO structure passed to the CreateProcess function by the program that started the application.
              */
 
-            if (DLLImport.Win.IsIconic(Assistant.Client.Instance.GetWindowHandle()))
+            if (Assistant.Platform.IsIconic(Assistant.Client.Instance.GetWindowHandle()))
             { // Minimized
-                DLLImport.Win.ShowWindow(Assistant.Client.Instance.GetWindowHandle(), 9); // 9 -> restore
+                Assistant.Platform.ShowWindow(Assistant.Client.Instance.GetWindowHandle(), 9); // 9 -> restore
             }
 
-            DLLImport.Win.SetForegroundWindow(Assistant.Client.Instance.GetWindowHandle());
+            Assistant.Platform.SetForegroundWindow(Assistant.Client.Instance.GetWindowHandle());
         }
 
         /// <summary>
@@ -1420,21 +1441,20 @@ namespace RazorEnhanced
         public static void LeftMouseClick(int xpos, int ypos, bool clientCoords = true)
         {
             var window = Assistant.Client.Instance.GetWindowHandle();
-            Point old_point = new();
-            GetCursorPos(ref old_point);
+            Point old_point = Assistant.Platform.GetCursorPos();
 
             if (clientCoords)
             {
                 Point pnt = new() { X = xpos, Y = ypos };
-                ClientToScreen(window, ref pnt);
+                Assistant.Platform.ClientToScreen(window, ref pnt);
                 xpos = pnt.X;
                 ypos = pnt.Y;
             }
 
-            SetCursorPos(xpos, ypos);
-            mouse_event(MOUSEEVENTF_LEFTDOWN, xpos, ypos, 0, 0);
-            mouse_event(MOUSEEVENTF_LEFTUP, xpos, ypos, 0, 0);
-            SetCursorPos(old_point.X, old_point.Y);
+            Assistant.Platform.SetCursorPos(xpos, ypos);
+            Assistant.Platform.MouseEvent(MOUSEEVENTF_LEFTDOWN, xpos, ypos, 0, 0);
+            Assistant.Platform.MouseEvent(MOUSEEVENTF_LEFTUP, xpos, ypos, 0, 0);
+            Assistant.Platform.SetCursorPos(old_point.X, old_point.Y);
 
 
         }
@@ -1447,21 +1467,20 @@ namespace RazorEnhanced
         /// <param name="clientCoords">True: Client coordinates - False: Screen coordinates (default: True, client).</param>
         public static void RightMouseClick(int xpos, int ypos, bool clientCoords = true)
         {
-            Point old_point = new();
-            GetCursorPos(ref old_point);
+            Point old_point = Assistant.Platform.GetCursorPos();
 
             if (clientCoords)
             {
                 Point pnt = new() { X = xpos, Y = ypos };
                 var window = Assistant.Client.Instance.GetWindowHandle();
-                ClientToScreen(window, ref pnt);
+                Assistant.Platform.ClientToScreen(window, ref pnt);
                 xpos = pnt.X;
                 ypos = pnt.Y;
             }
-            SetCursorPos(xpos, ypos);
-            mouse_event(MOUSEEVENTF_RIGHTDOWN, xpos, ypos, 0, 0);
-            mouse_event(MOUSEEVENTF_RIGHTUP, xpos, ypos, 0, 0);
-            SetCursorPos(old_point.X, old_point.Y);
+            Assistant.Platform.SetCursorPos(xpos, ypos);
+            Assistant.Platform.MouseEvent(MOUSEEVENTF_RIGHTDOWN, xpos, ypos, 0, 0);
+            Assistant.Platform.MouseEvent(MOUSEEVENTF_RIGHTUP, xpos, ypos, 0, 0);
+            Assistant.Platform.SetCursorPos(old_point.X, old_point.Y);
         }
 
         /// <summary>

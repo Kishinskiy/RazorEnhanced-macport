@@ -24,6 +24,11 @@ namespace Assistant
 
         public static Image CaptureWindow(IntPtr handle)
         {
+            if (Platform.IsMacOS)
+                return MacOSPlatform.CaptureWindowImage(handle);
+            if (!Platform.IsWindows)
+                return null; // GDI window capture is Windows-only
+
             // get te hDC of the target window
             IntPtr hdcSrc = User32.GetWindowDC(handle);
             // get the size

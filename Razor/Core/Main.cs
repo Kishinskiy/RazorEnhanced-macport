@@ -253,6 +253,17 @@ namespace Assistant
                 }
                 else
                 {
+                    if (!Platform.IsWindows)
+                    {
+                        // The classic OSI client integration relies on native
+                        // Windows DLL injection (Loader.dll / Crypt.dll) and
+                        // cannot work on macOS/Linux. ClassicUO is supported.
+                        RazorEnhanced.UI.RE_MessageBox.Show("Unsupported client",
+                            "The classic OSI client is only supported on Windows.\r\nPlease use ClassicUO (CUO) on this platform.",
+                            ok: "Ok", no: null, cancel: null, backColor: null);
+                        return;
+                    }
+
                     Client.Instance = new OSIClient();
                     Client.Instance.SelectedShard(shardSelected);
                     Client.Instance.Init(shardSelected);

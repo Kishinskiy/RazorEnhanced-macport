@@ -32,9 +32,9 @@ namespace FastColoredTextBoxNS
         public static Platform GetOperationSystemPlatform()
         {
 
-            if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
+            if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux) || RuntimeInformation.IsOSPlatform(OSPlatform.OSX))
             {
-                return Platform.X64;  // we'll only support 64 bit on linux
+                return IntPtr.Size == 8 ? Platform.X64 : Platform.X86;
             }
             if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
             {

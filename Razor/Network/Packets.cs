@@ -938,17 +938,8 @@ namespace Assistant
             int destLen = dest.Length;
 
             bool worked = false;
-            if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
-            {
-                Utility.Logger.Debug($"compressing gump information for linux");
-                worked = (DLLImport.ZLib_linux.compress(dest, ref destLen, System.Text.Encoding.ASCII.GetBytes(gumpDefinition), gumpDefinition.Length) == ZLibError.Z_OK);
-
-            }
-            else
-            {
-                Utility.Logger.Debug($"compressing gump information for windows");
-                worked = (DLLImport.ZLib_windows.compress(dest, ref destLen, System.Text.Encoding.ASCII.GetBytes(gumpDefinition), gumpDefinition.Length) == ZLibError.Z_OK);
-            }
+            Utility.Logger.Debug($"compressing gump information");
+            worked = (DLLImport.ZLibNative.compress(dest, ref destLen, System.Text.Encoding.ASCII.GetBytes(gumpDefinition), gumpDefinition.Length) == ZLibError.Z_OK);
 
             Write((uint)destLen + 4);
             Write((uint)gumpDefinition.Length);
@@ -973,15 +964,7 @@ namespace Assistant
             byte[] compressedData = new byte[compressedSize + 10]; // compressed SHOULD be smalled than uncompressed
 
 
-            ZLibError compResult2 = ZLibError.Z_ERRNO;
-            if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
-            {
-                compResult2 = DLLImport.ZLib_linux.compress(compressedData, ref compressedSize, textBuffer, textBuffer.Length);
-            }
-            else
-            {
-                compResult2 = DLLImport.ZLib_windows.compress(compressedData, ref compressedSize, textBuffer, textBuffer.Length);
-            }
+            ZLibError compResult2 = DLLImport.ZLibNative.compress(compressedData, ref compressedSize, textBuffer, textBuffer.Length);
             bool worked2 = (compResult2 == ZLibError.Z_OK);
 
             Write((uint)compressedSize + 4);

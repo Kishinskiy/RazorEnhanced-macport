@@ -313,6 +313,14 @@ namespace Ultima
             {
                 return FilesDirectoryOverride.Directory;
             }
+
+            // The Windows registry does not exist on macOS/Linux; look for
+            // the UO data files in common installation locations instead.
+            if (!Platforms.PlatformHelper.IsWindows)
+            {
+                return FindUnixDirectory();
+            }
+
             string dir = null;
             foreach (var regKey in _knownRegKeys)
             {
@@ -328,6 +336,55 @@ namespace Ultima
             }
 
             return dir;
+        }
+
+        private static string FindUnixDirectory()
+        {
+            string home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+            string[] candidates;
+            if (Platforms.PlatformHelper.IsOSX)
+            {
+                candidates = new[]
+                {
+                    Path.Combine(home, "uo"),
+                    Path.Combine(home, "UO"),
+                    Path.Combine(home, "Ultima Online"),
+                    Path.Combine(home, "Applications", "Ultima Online"),
+                    "/Applications/Ultima Online",
+                    Path.Combine(home, "Library", "Application Support", "Ultima Online"),
+                    Path.Combine(home, "Library", "Application Support", "ClassicUO", "Data"),
+                };
+            }
+            else
+            {
+                candidates = new[]
+                {
+                    Path.Combine(home, "uo"),
+                    Path.Combine(home, "UO"),
+                    Path.Combine(home, ".local", "share", "Ultima Online"),
+                    "/opt/uo",
+                    "/usr/local/games/uo",
+                };
+            }
+
+            foreach (string dir in candidates)
+            {
+                try
+                {
+                    if (!System.IO.Directory.Exists(dir))
+                        continue;
+                    if (File.Exists(Path.Combine(dir, "art.mul")) ||
+                        File.Exists(Path.Combine(dir, "artidx.mul")) ||
+                        File.Exists(Path.Combine(dir, "tiledata.mul")))
+                    {
+                        return dir;
+                    }
+                }
+                catch
+                {
+                }
+            }
+            return null;
         }
 
         private static string GetPath(string regKey)
@@ -358,7 +415,7 @@ namespace Ultima
 
                     if (pathKey == "InstallDir")
                     {
-                        path += @"\";
+                        path += Path.DirectorySeparatorChar;
                     }
 
                     if (!System.IO.Directory.Exists(path) && !File.Exists(path))

@@ -1,5 +1,10 @@
 <Project>
-  <PropertyGroup>
+  <!--
+    Redirect intermediate output to %TEMP% on Windows only (short paths avoid
+    MAX_PATH issues with the deep IronPython StdLib content tree).
+    On macOS/Linux $(TEMP) is not set, so keep the default obj/ directory.
+  -->
+  <PropertyGroup Condition="'$(OS)' == 'Windows_NT' And '$(TEMP)' != ''">
     <BaseIntermediateOutputPath>$(TEMP)/$(SolutionName)/$(ProjectName)/$(Configuration)/</BaseIntermediateOutputPath>
     <IntermediateOutputPath>$(BaseIntermediateOutputPath)</IntermediateOutputPath>
   </PropertyGroup>
