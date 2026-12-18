@@ -6,7 +6,7 @@ using System.Windows.Forms;
 
 namespace RazorEnhanced.UI
 {
-    public partial class EnhancedItemInspector : Form
+    public partial class EnhancedItemInspector : NativeForm
     {
         private Thread m_ProcessInfo;
         private readonly Assistant.Item m_itemTarg;
@@ -215,17 +215,17 @@ namespace RazorEnhanced.UI
                         Assistant.ObjectPropertyList.OPLEntry ent = m_itemTarg.ObjPropList.Content[i];
                         if (i == 0)
                             if (ent.ToString() == null)
-                                lName.Invoke(new Action(() => lName.Text = m_itemTarg.Name.ToString()));
+                                Assistant.NativeUI.Invoke(new Action(() => lName.Text = m_itemTarg.Name.ToString()));
                             else
-                                lName.Invoke(new Action(() => lName.Text = ent.ToString()));
+                                Assistant.NativeUI.Invoke(new Action(() => lName.Text = ent.ToString()));
                         string content = ent.ToString();
-                        listBoxAttributes.Invoke(new Action(() => listBoxAttributes.Items.Add(Assistant.Utility.CapitalizeAllWords(content))));
+                        Assistant.NativeUI.Invoke(new Action(() => listBoxAttributes.Items.Add(Assistant.Utility.CapitalizeAllWords(content))));
                     }
                 }
                 else
                 {
-                    lName.Invoke(new Action(() => lName.Text = m_itemTarg.Name.ToString()));
-                    listBoxAttributes.Invoke(new Action(() => listBoxAttributes.Items.Add("No Props Readed!")));
+                    Assistant.NativeUI.Invoke(new Action(() => lName.Text = m_itemTarg.Name.ToString()));
+                    Assistant.NativeUI.Invoke(new Action(() => listBoxAttributes.Items.Add("No Props Readed!")));
                 }
             }
         }

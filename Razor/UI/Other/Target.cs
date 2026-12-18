@@ -6,7 +6,7 @@ using System.Windows.Forms;
 
 namespace Assistant
 {
-    public partial class MainForm : System.Windows.Forms.Form
+    public partial class MainForm : NativeForm
     {
         string lasttargetselected = string.Empty;
 
@@ -405,7 +405,7 @@ namespace Assistant
         {
             Assistant.Mobile mob = Assistant.World.FindMobile(serial);
             if (mob != null)
-                targetbodydataGridView.Invoke((MethodInvoker)delegate { targetbodydataGridView.Rows.Add(new object[] { "0x" + mob.TypeID.ToString() }); });
+                Assistant.NativeUI.Invoke((MethodInvoker)delegate { targetbodydataGridView.Rows.Add(new object[] { "0x" + mob.TypeID.ToString() }); });
         }
 
         private void targetChoseHue_Click(object sender, EventArgs e)
@@ -418,7 +418,7 @@ namespace Assistant
         {
             Assistant.Mobile mob = Assistant.World.FindMobile(serial);
             if (mob != null)
-                targethueGridView.Invoke((MethodInvoker)delegate { targethueGridView.Rows.Add(new object[] { "0x" + mob.Hue.ToString("X4") }); });
+                Assistant.NativeUI.Invoke((MethodInvoker)delegate { targethueGridView.Rows.Add(new object[] { "0x" + mob.Hue.ToString("X4") }); });
 
         }
     }

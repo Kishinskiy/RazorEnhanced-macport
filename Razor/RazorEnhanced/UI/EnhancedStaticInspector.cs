@@ -8,7 +8,7 @@ using Ultima;
 
 namespace RazorEnhanced.UI
 {
-    internal partial class EnhancedStaticInspector : Form
+    internal partial class EnhancedStaticInspector : NativeForm
     {
         private Assistant.Point3D m_loc;
 

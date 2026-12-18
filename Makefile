@@ -3,9 +3,8 @@
 #
 # Prerequisites:
 #   - Mono MDK (https://www.mono-project.com/download/stable/), which provides
-#     mono, msbuild and the .NET Framework 4.7.2 reference assemblies.
-#   - XQuartz (https://www.xquartz.org/) — Mono's WinForms backend on macOS
-#     renders through X11. Log out/in after installing XQuartz.
+#     the .NET Framework 4.7.2 reference assemblies and runtime libraries.
+#   - Xcode command line tools (swiftc, SwiftUI/AppKit) for the native macOS UI.
 #   - ClassicUO in /Applications/ClassicUO (or select its directory in the
 #     Razor Enhanced launcher).
 #
@@ -13,7 +12,7 @@
 #   all     — build the solution in $(CONFIG) mode (default: Debug)
 #   build   — same as all
 #   restore — restore NuGet packages only
-#   run     — build then launch the macOS Razor Enhanced launcher
+#   run     — build the native macOS app and open the launcher
 #   app     — package the build as dist/Razor Enhanced.app
 #   install-app — package and install to /Applications (override APP_INSTALL_DIR)
 #   clean   — remove build output for the current config
@@ -44,21 +43,8 @@ EXE_PATH  = $(OUT_DIR)/$(EXE_NAME)
 
 MSBUILD_FLAGS = -p:Configuration=$(CONFIG) "-p:Platform=$(BUILD_PLATFORM)"
 
-# Managed executables require the Mono runtime on macOS.
-# MONO_MWF_MAC_FORCE_X11 selects the X11 WinForms backend (the Carbon
-# backend was never ported to 64-bit).
-# MONO_CONFIG points at a generated machine config that maps gdiplus to
-# macos/libgdiplus-x11.dylib (the stock macOS libgdiplus has no X11 support)
-# and libX11 to the XQuartz installation.
-# DISPLAY: prefer the socket registered by XQuartz with launchd — the
-# usual :0 can fail authorization when the machine hostname changes.
-RUN_CMD        := mono
-LAUNCHD_DISPLAY := $(shell launchctl getenv DISPLAY 2>/dev/null)
-ifneq ($(LAUNCHD_DISPLAY),)
-RUN_ENV         = MONO_MWF_MAC_FORCE_X11=1 MONO_CONFIG=$(CURDIR)/$(OUT_DIR)/mono-machine.config DISPLAY=$(LAUNCHD_DISPLAY)
-else
-RUN_ENV         = MONO_MWF_MAC_FORCE_X11=1 MONO_CONFIG=$(CURDIR)/$(OUT_DIR)/mono-machine.config DISPLAY=$${DISPLAY:-:0}
-endif
+# The macOS UI is hosted by the native SwiftUI/AppKit helper app. The plugin
+# keeps WinForms as a headless object model and needs no X11/XQuartz.
 
 RESTORE_CMD     = $(MSBUILD) $(SLN) -t:Restore -p:RestorePackagesConfig=true $(MSBUILD_FLAGS)
 
@@ -66,15 +52,11 @@ RESTORE_CMD     = $(MSBUILD) $(SLN) -t:Restore -p:RestorePackagesConfig=true $(M
 # GenerateBindingRedirects runs, so we pre-create it here.
 PREP_CMD        = mkdir -p Razor/obj/x64/$(CONFIG)
 
-# Copy the X11-enabled libgdiplus and generate a Mono machine config that
-# uses it (plus XQuartz library paths). Symlinks match the names ClassicUO's
-# embedded Mono asks for (libgdiplus.0.dylib / libgdiplus.dylib).
-POST_CMD        = cp macos/libgdiplus-x11.dylib $(OUT_DIR)/ && \
-                  ln -sfn libgdiplus-x11.dylib $(OUT_DIR)/libgdiplus.0.dylib && \
-                  ln -sfn libgdiplus-x11.dylib $(OUT_DIR)/libgdiplus.dylib && \
-                  sed -e 's|target="[^"]*libgdiplus.dylib"|target="$(CURDIR)/$(OUT_DIR)/libgdiplus-x11.dylib"|g' \
-                      -e 's|<dllmap dll="libX11" target="libX11.dylib" os="!windows" />|<dllmap dll="libX11" target="/opt/X11/lib/libX11.6.dylib" os="!windows" />|' \
-                      $(MONO_PREFIX)/etc/mono/config > $(OUT_DIR)/mono-machine.config
+# Copy Mono's stock CoreGraphics libgdiplus. Symlinks match the names
+# ClassicUO's embedded Mono asks for (libgdiplus.0.dylib / libgdiplus.dylib).
+POST_CMD        = rm -f $(OUT_DIR)/mono-machine.config $(OUT_DIR)/libgdiplus-x11.dylib $(OUT_DIR)/libgdiplus.0.dylib $(OUT_DIR)/libgdiplus.dylib && \
+                  cp -L "$(MONO_PREFIX)/lib/libgdiplus.0.dylib" $(OUT_DIR)/libgdiplus.0.dylib && \
+                  ln -sfn libgdiplus.0.dylib $(OUT_DIR)/libgdiplus.dylib
 
 APP_NAME         = Razor Enhanced
 APP_OUT_DIR      = $(CURDIR)/dist
@@ -93,8 +75,8 @@ build: restore
 	$(MSBUILD) $(SLN) $(MSBUILD_FLAGS)
 	$(POST_CMD)
 
-run: build
-	cd $(OUT_DIR) && $(RUN_ENV) $(RUN_CMD) $(EXE_NAME)
+run: app
+	open "$(APP_BUNDLE)"
 
 app: build
 	CONFIG=$(CONFIG) MONO_PREFIX="$(MONO_PREFIX)" APP_OUT_DIR="$(APP_OUT_DIR)" \

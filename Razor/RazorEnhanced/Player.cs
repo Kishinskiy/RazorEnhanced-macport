@@ -1827,7 +1827,7 @@ namespace RazorEnhanced
             Assistant.Client.Instance.SendToServer(new SetSkillLock(World.Player.Skills[guessedSkillId].Index, t));
 
             World.Player.Skills[guessedSkillId].Lock = t;
-            Engine.MainWindow.SafeAction(s => s.UpdateSkill(World.Player.Skills[guessedSkillId]));
+            global::Assistant.EngineUI.MainWindow.SafeAction(s => s.UpdateSkill(World.Player.Skills[guessedSkillId]));
 
             Assistant.Client.Instance.SendToClient(new SkillUpdate(World.Player.Skills[guessedSkillId]));
         }
@@ -1891,7 +1891,7 @@ namespace RazorEnhanced
             Assistant.Client.Instance.SendToServer(new SetStatLock((int)skill, type));
 
             //World.Player.Skills[(int)skill].Lock = t;
-            //Engine.MainWindow.SafeAction(s => s.UpdateSkill(World.Player.Skills[(int)skill]));
+            //global::Assistant.EngineUI.MainWindow.SafeAction(s => s.UpdateSkill(World.Player.Skills[(int)skill]));
 
             // Assistant.Client.Instance.SendToClient(new SkillUpdate(World.Player.Skills[(int)skill]));
         }

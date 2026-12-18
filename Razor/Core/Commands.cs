@@ -49,7 +49,7 @@ namespace Assistant
 
         private static void InspectAlias(string[] param)
         {
-            foreach (Form f in Application.OpenForms)
+            foreach (Form f in Assistant.NativeUI.OpenForms)
             {
                 if (f is EnhancedObjectInspector af)
                 {
@@ -69,7 +69,7 @@ namespace Assistant
         {
             if (loc) // Target on ground or static
             {
-                Engine.MainWindow.SafeAction(s =>
+                global::Assistant.EngineUI.MainWindow.SafeAction(s =>
                 {
                     RazorEnhanced.UI.EnhancedStaticInspector inspector = new(pt);
                     inspector.TopMost = true;
@@ -81,7 +81,7 @@ namespace Assistant
                 Assistant.Item assistantItem = Assistant.World.FindItem(serial);
                 if (assistantItem != null && assistantItem.Serial.IsItem)
                 {
-                    Engine.MainWindow.SafeAction(s =>
+                    global::Assistant.EngineUI.MainWindow.SafeAction(s =>
                     {
                         RazorEnhanced.UI.EnhancedItemInspector inspector = new(assistantItem);
                         inspector.TopMost = true;
@@ -93,7 +93,7 @@ namespace Assistant
                     Assistant.Mobile assistantMobile = Assistant.World.FindMobile(serial);
                     if (assistantMobile != null && assistantMobile.Serial.IsMobile)
                     {
-                        Assistant.Engine.MainWindow.SafeAction(s =>
+                        global::Assistant.EngineUI.MainWindow.SafeAction(s =>
                         {
                             RazorEnhanced.UI.EnhancedMobileInspector inspector = new(assistantMobile);
                             inspector.TopMost = true;

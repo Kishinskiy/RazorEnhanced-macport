@@ -425,7 +425,7 @@ namespace RazorEnhanced
             set
             {
                 m_sellbag = value;
-                Assistant.Engine.MainWindow.SafeAction(s => s.SellBagLabel.Text = "0x" + value.ToString("X8"));
+                global::Assistant.EngineUI.MainWindow.SafeAction(s => s.SellBagLabel.Text = "0x" + value.ToString("X8"));
             }
         }
 
@@ -433,10 +433,10 @@ namespace RazorEnhanced
         {
             if (Assistant.Client.Running)
             {
-                Engine.MainWindow.SafeAction(s => s.SellLogBox.Items.Add(addlog));
-                Engine.MainWindow.SafeAction(s => s.SellLogBox.SelectedIndex = s.SellLogBox.Items.Count - 1);
-                if (Engine.MainWindow.SellLogBox.Items.Count > 300)
-                    Engine.MainWindow.SafeAction(s => s.SellLogBox.Items.Clear());
+                global::Assistant.EngineUI.MainWindow.SafeAction(s => s.SellLogBox.Items.Add(addlog));
+                global::Assistant.EngineUI.MainWindow.SafeAction(s => s.SellLogBox.SelectedIndex = s.SellLogBox.Items.Count - 1);
+                if (global::Assistant.EngineUI.MainWindow.SellLogBox.Items.Count > 300)
+                    global::Assistant.EngineUI.MainWindow.SafeAction(s => s.SellLogBox.Items.Clear());
             }
         }
 
@@ -445,17 +445,17 @@ namespace RazorEnhanced
             List<SellAgentList> lists = Settings.SellAgent.ListsRead();
 
             SellAgentList selectedList = lists.FirstOrDefault(l => l.Selected);
-            if (selectedList != null && selectedList.Description == Engine.MainWindow.SellListSelect.Text)
+            if (selectedList != null && selectedList.Description == global::Assistant.EngineUI.MainWindow.SellListSelect.Text)
                 return;
 
-            Engine.MainWindow.SellListSelect.Items.Clear();
+            global::Assistant.EngineUI.MainWindow.SellListSelect.Items.Clear();
             foreach (SellAgentList l in lists)
             {
-                Engine.MainWindow.SellListSelect.Items.Add(l.Description);
+                global::Assistant.EngineUI.MainWindow.SellListSelect.Items.Add(l.Description);
 
                 if (l.Selected)
                 {
-                    Engine.MainWindow.SellListSelect.SelectedIndex = Engine.MainWindow.SellListSelect.Items.IndexOf(l.Description);
+                    global::Assistant.EngineUI.MainWindow.SellListSelect.SelectedIndex = global::Assistant.EngineUI.MainWindow.SellListSelect.Items.IndexOf(l.Description);
                     SellBag = l.Bag;
                     m_listname = l.Description;
                 }
@@ -464,9 +464,9 @@ namespace RazorEnhanced
 
         internal static void CopyTable()
         {
-            Settings.SellAgent.ClearList(Engine.MainWindow.SellListSelect.Text); // Rimuove vecchi dati dal save
+            Settings.SellAgent.ClearList(global::Assistant.EngineUI.MainWindow.SellListSelect.Text); // Rimuove vecchi dati dal save
 
-            foreach (DataGridViewRow row in Engine.MainWindow.VendorSellGridView.Rows)
+            foreach (DataGridViewRow row in global::Assistant.EngineUI.MainWindow.VendorSellGridView.Rows)
             {
                 if (row.IsNewRow)
                     continue;
@@ -479,7 +479,7 @@ namespace RazorEnhanced
 
                 bool.TryParse(row.Cells[0].Value.ToString(), out bool check);
 
-                Settings.SellAgent.ItemInsert(Engine.MainWindow.SellListSelect.Text, new SellAgentItem((string)row.Cells[1].Value, Convert.ToInt32((string)row.Cells[2].Value, 16), Convert.ToInt32(row.Cells[3].Value), color, check));
+                Settings.SellAgent.ItemInsert(global::Assistant.EngineUI.MainWindow.SellListSelect.Text, new SellAgentItem((string)row.Cells[1].Value, Convert.ToInt32((string)row.Cells[2].Value, 16), Convert.ToInt32(row.Cells[3].Value), color, check));
             }
 
             Settings.Save(); // Salvo dati
@@ -500,7 +500,7 @@ namespace RazorEnhanced
         }
         internal static void InitGrid(string listname)
         {
-            Engine.MainWindow.VendorSellGridView.Rows.Clear();
+            global::Assistant.EngineUI.MainWindow.VendorSellGridView.Rows.Clear();
             List<SellAgent.SellAgentItem> items = Settings.SellAgent.ItemsRead(listname);
 
             foreach (SellAgentItem item in items)
@@ -509,7 +509,7 @@ namespace RazorEnhanced
                 if (item.Color != -1)
                     color = "0x" + item.Color.ToString("X4");
 
-                Engine.MainWindow.VendorSellGridView.Rows.Add(new object[] { item.Selected.ToString(), item.Name, "0x" + item.Graphics.ToString("X4"), item.Amount, color });
+                global::Assistant.EngineUI.MainWindow.VendorSellGridView.Rows.Add(new object[] { item.Selected.ToString(), item.Name, "0x" + item.Graphics.ToString("X4"), item.Amount, color });
             }
         }
 
@@ -517,7 +517,7 @@ namespace RazorEnhanced
         {
             RazorEnhanced.Settings.SellAgent.ListInsert(newList, SellBag);
 
-            foreach (DataGridViewRow row in Engine.MainWindow.VendorSellGridView.Rows)
+            foreach (DataGridViewRow row in global::Assistant.EngineUI.MainWindow.VendorSellGridView.Rows)
             {
                 if (row.IsNewRow)
                     continue;
@@ -560,7 +560,7 @@ namespace RazorEnhanced
 
         internal static void AddItemToList(string name, int graphics, int amount, int color)
         {
-            Engine.MainWindow.VendorSellGridView.Rows.Add(new object[] { "True", name, "0x" + graphics.ToString("X4"), amount, "0x" + color.ToString("X4") });
+            global::Assistant.EngineUI.MainWindow.VendorSellGridView.Rows.Add(new object[] { "True", name, "0x" + graphics.ToString("X4"), amount, "0x" + color.ToString("X4") });
             CopyTable();
         }
 
@@ -580,7 +580,7 @@ namespace RazorEnhanced
 
         private static void OnVendorSell(PacketReader pvSrc, PacketHandlerEventArgs args)
         {
-            if (!Engine.MainWindow.SellCheckBox.Checked) // Filtro disabilitato
+            if (!global::Assistant.EngineUI.MainWindow.SellCheckBox.Checked) // Filtro disabilitato
                 return;
 
             Assistant.Item bag = Assistant.Item.Factory(SellBag, 0);
@@ -706,27 +706,27 @@ namespace RazorEnhanced
         // Funzioni da script
         public static void Enable()
         {
-            if (Engine.MainWindow.SellCheckBox.Checked == true)
+            if (global::Assistant.EngineUI.MainWindow.SellCheckBox.Checked == true)
             {
                 Scripts.SendMessageScriptError("Script Error: Sell.Enable: Filter alredy enabled");
             }
             else
-                Assistant.Engine.MainWindow.SafeAction(s => s.SellCheckBox.Checked = true);
+                global::Assistant.EngineUI.MainWindow.SafeAction(s => s.SellCheckBox.Checked = true);
         }
 
         public static void Disable()
         {
-            if (Engine.MainWindow.SellCheckBox.Checked == false)
+            if (global::Assistant.EngineUI.MainWindow.SellCheckBox.Checked == false)
             {
                 Scripts.SendMessageScriptError("Script Error: Sell.Disable: Filter alredy disabled");
             }
             else
-                Assistant.Engine.MainWindow.SafeAction(s => s.SellCheckBox.Checked = false);
+                global::Assistant.EngineUI.MainWindow.SafeAction(s => s.SellCheckBox.Checked = false);
         }
 
         public static bool Status()
         {
-            return Engine.MainWindow.SellCheckBox.Checked;
+            return global::Assistant.EngineUI.MainWindow.SellCheckBox.Checked;
         }
 
         public static void ChangeList(string listName)
@@ -737,15 +737,15 @@ namespace RazorEnhanced
             }
             else
             {
-                if (Engine.MainWindow.SellCheckBox.Checked == true) // Se è in esecuzione forza stop change list e restart
+                if (global::Assistant.EngineUI.MainWindow.SellCheckBox.Checked == true) // Se è in esecuzione forza stop change list e restart
                 {
-                    Assistant.Engine.MainWindow.SafeAction(s => s.SellCheckBox.Checked = false);
-                    Assistant.Engine.MainWindow.SafeAction(s => { s.SellListSelect.SelectedIndex = Engine.MainWindow.SellListSelect.Items.IndexOf(listName); InitGrid(listName); });  // change list
-                    Assistant.Engine.MainWindow.SafeAction(s => s.SellCheckBox.Checked = true);
+                    global::Assistant.EngineUI.MainWindow.SafeAction(s => s.SellCheckBox.Checked = false);
+                    global::Assistant.EngineUI.MainWindow.SafeAction(s => { s.SellListSelect.SelectedIndex = global::Assistant.EngineUI.MainWindow.SellListSelect.Items.IndexOf(listName); InitGrid(listName); });  // change list
+                    global::Assistant.EngineUI.MainWindow.SafeAction(s => s.SellCheckBox.Checked = true);
                 }
                 else
                 {
-                    Assistant.Engine.MainWindow.SafeAction(s => { s.SellListSelect.SelectedIndex = Engine.MainWindow.SellListSelect.Items.IndexOf(listName); InitGrid(listName); });  // change list
+                    global::Assistant.EngineUI.MainWindow.SafeAction(s => { s.SellListSelect.SelectedIndex = global::Assistant.EngineUI.MainWindow.SellListSelect.Items.IndexOf(listName); InitGrid(listName); });  // change list
                 }
             }
         }
@@ -811,7 +811,7 @@ namespace RazorEnhanced
             set
             {
                 m_comparename = value;
-                Assistant.Engine.MainWindow.SafeAction(s => s.BuyCompareNameCheckBox.Checked = value);
+                global::Assistant.EngineUI.MainWindow.SafeAction(s => s.BuyCompareNameCheckBox.Checked = value);
             }
         }
 
@@ -821,7 +821,7 @@ namespace RazorEnhanced
             set
             {
                 m_enabled = value;
-                Assistant.Engine.MainWindow.SafeAction(s => s.BuyEnableCheckBox.Checked = value);
+                global::Assistant.EngineUI.MainWindow.SafeAction(s => s.BuyEnableCheckBox.Checked = value);
             }
         }
 
@@ -832,17 +832,17 @@ namespace RazorEnhanced
             set
             {
                 m_completeAmount = value;
-                Assistant.Engine.MainWindow.SafeAction(s => s.BuyCompleteCheckBox.Checked = value);
+                global::Assistant.EngineUI.MainWindow.SafeAction(s => s.BuyCompleteCheckBox.Checked = value);
             }
         }
         internal static void AddLog(string addlog)
         {
             if (Assistant.Client.Running)
             {
-                Engine.MainWindow.SafeAction(s => s.BuyLogBox.Items.Add(addlog));
-                Engine.MainWindow.SafeAction(s => s.BuyLogBox.SelectedIndex = s.BuyLogBox.Items.Count - 1);
-                if (Engine.MainWindow.BuyLogBox.Items.Count > 300)
-                    Engine.MainWindow.SafeAction(s => s.BuyLogBox.Items.Clear());
+                global::Assistant.EngineUI.MainWindow.SafeAction(s => s.BuyLogBox.Items.Add(addlog));
+                global::Assistant.EngineUI.MainWindow.SafeAction(s => s.BuyLogBox.SelectedIndex = s.BuyLogBox.Items.Count - 1);
+                if (global::Assistant.EngineUI.MainWindow.BuyLogBox.Items.Count > 300)
+                    global::Assistant.EngineUI.MainWindow.SafeAction(s => s.BuyLogBox.Items.Clear());
             }
         }
 
@@ -851,13 +851,13 @@ namespace RazorEnhanced
             List<BuyAgentList> lists = Settings.BuyAgent.ListsRead();
 
             BuyAgentList selectedList = lists.FirstOrDefault(l => l.Selected);
-            if (selectedList != null && selectedList.Description == Engine.MainWindow.BuyListSelect.Text)
+            if (selectedList != null && selectedList.Description == global::Assistant.EngineUI.MainWindow.BuyListSelect.Text)
                 return;
 
-            Engine.MainWindow.BuyListSelect.Items.Clear();
+            global::Assistant.EngineUI.MainWindow.BuyListSelect.Items.Clear();
             foreach (BuyAgentList l in lists)
             {
-                Engine.MainWindow.BuyListSelect.Items.Add(l.Description);
+                global::Assistant.EngineUI.MainWindow.BuyListSelect.Items.Add(l.Description);
 
                 if (l.Selected)
                 {
@@ -865,16 +865,16 @@ namespace RazorEnhanced
                     m_comparename = l.CompareName;
                     Enabled = l.Enabled;
                     CompleteAmount = l.CompleteAmount;
-                    Engine.MainWindow.BuyListSelect.SelectedIndex = Engine.MainWindow.BuyListSelect.Items.IndexOf(l.Description);
+                    global::Assistant.EngineUI.MainWindow.BuyListSelect.SelectedIndex = global::Assistant.EngineUI.MainWindow.BuyListSelect.Items.IndexOf(l.Description);
                 }
             }
         }
 
         internal static void CopyTable()
         {
-            Settings.BuyAgent.ClearList(Engine.MainWindow.BuyListSelect.Text); // Rimuove vecchi dati dal save
+            Settings.BuyAgent.ClearList(global::Assistant.EngineUI.MainWindow.BuyListSelect.Text); // Rimuove vecchi dati dal save
 
-            foreach (DataGridViewRow row in Engine.MainWindow.VendorBuyDataGridView.Rows)
+            foreach (DataGridViewRow row in global::Assistant.EngineUI.MainWindow.VendorBuyDataGridView.Rows)
             {
                 if (row.IsNewRow)
                     continue;
@@ -887,7 +887,7 @@ namespace RazorEnhanced
 
                 bool.TryParse(row.Cells[0].Value.ToString(), out bool check);
 
-                Settings.BuyAgent.ItemInsert(Engine.MainWindow.BuyListSelect.Text, new BuyAgentItem((string)row.Cells[1].Value, Convert.ToInt32((string)row.Cells[2].Value, 16), Convert.ToInt32(row.Cells[3].Value), color, check));
+                Settings.BuyAgent.ItemInsert(global::Assistant.EngineUI.MainWindow.BuyListSelect.Text, new BuyAgentItem((string)row.Cells[1].Value, Convert.ToInt32((string)row.Cells[2].Value, 16), Convert.ToInt32(row.Cells[3].Value), color, check));
             }
 
             Settings.Save(); // Salvo dati
@@ -908,7 +908,7 @@ namespace RazorEnhanced
         }
         internal static void InitGrid(string listName)
         {
-            Engine.MainWindow.VendorBuyDataGridView.Rows.Clear();
+            global::Assistant.EngineUI.MainWindow.VendorBuyDataGridView.Rows.Clear();
             List<BuyAgentItem> items = Settings.BuyAgent.ItemsRead(listName);
 
             foreach (BuyAgentItem item in items)
@@ -917,7 +917,7 @@ namespace RazorEnhanced
                 if (item.Color != -1)
                     color = "0x" + item.Color.ToString("X4");
 
-                Engine.MainWindow.VendorBuyDataGridView.Rows.Add(new object[] { item.Selected.ToString(), item.Name, "0x" + item.Graphics.ToString("X4"), item.Amount, color });
+                global::Assistant.EngineUI.MainWindow.VendorBuyDataGridView.Rows.Add(new object[] { item.Selected.ToString(), item.Name, "0x" + item.Graphics.ToString("X4"), item.Amount, color });
             }
         }
 
@@ -925,7 +925,7 @@ namespace RazorEnhanced
         {
             RazorEnhanced.Settings.BuyAgent.ListInsert(newList);
 
-            foreach (DataGridViewRow row in Engine.MainWindow.VendorBuyDataGridView.Rows)
+            foreach (DataGridViewRow row in global::Assistant.EngineUI.MainWindow.VendorBuyDataGridView.Rows)
             {
                 if (row.IsNewRow)
                     continue;
@@ -968,7 +968,7 @@ namespace RazorEnhanced
 
         internal static void AddItemToList(string name, int graphics, int amount, int color)
         {
-            Engine.MainWindow.VendorBuyDataGridView.Rows.Add(new object[] { "True", name, "0x" + graphics.ToString("X4"), amount, "0x" + color.ToString("X4") });
+            global::Assistant.EngineUI.MainWindow.VendorBuyDataGridView.Rows.Add(new object[] { "True", name, "0x" + graphics.ToString("X4"), amount, "0x" + color.ToString("X4") });
             CopyTable();
         }
 
@@ -1053,7 +1053,7 @@ namespace RazorEnhanced
         }
         private static void DisplayBuy(PacketReader p, PacketHandlerEventArgs args)
         {
-            if (!Engine.MainWindow.BuyCheckBox.Checked) // Filtro disabilitato
+            if (!global::Assistant.EngineUI.MainWindow.BuyCheckBox.Checked) // Filtro disabilitato
                 return;
 
             Assistant.Serial serial = p.ReadUInt32();
@@ -1169,12 +1169,12 @@ namespace RazorEnhanced
         /// </summary>
         public static void Enable()
         {
-            if (Engine.MainWindow.BuyCheckBox.Checked == true)
+            if (global::Assistant.EngineUI.MainWindow.BuyCheckBox.Checked == true)
             {
                 Scripts.SendMessageScriptError("Script Error: Buy.Enable: Filter alredy enabled");
             }
             else
-                Assistant.Engine.MainWindow.SafeAction(s => s.BuyCheckBox.Checked = true);
+                global::Assistant.EngineUI.MainWindow.SafeAction(s => s.BuyCheckBox.Checked = true);
         }
 
         /// <summary>
@@ -1182,12 +1182,12 @@ namespace RazorEnhanced
         /// </summary>
         public static void Disable()
         {
-            if (Engine.MainWindow.BuyCheckBox.Checked == false)
+            if (global::Assistant.EngineUI.MainWindow.BuyCheckBox.Checked == false)
             {
                 Scripts.SendMessageScriptError("Script Error: Buy.Disable: Filter alredy disabled");
             }
             else
-                Engine.MainWindow.SafeAction(s => s.BuyCheckBox.Checked = false);
+                global::Assistant.EngineUI.MainWindow.SafeAction(s => s.BuyCheckBox.Checked = false);
         }
 
         /// <summary>
@@ -1196,7 +1196,7 @@ namespace RazorEnhanced
         /// <returns>True: if the BuyAgent is active - False: otherwise</returns>
         public static bool Status()
         {
-            return Engine.MainWindow.BuyCheckBox.Checked;
+            return global::Assistant.EngineUI.MainWindow.BuyCheckBox.Checked;
         }
 
 
@@ -1213,15 +1213,15 @@ namespace RazorEnhanced
             }
             else
             {
-                if (Engine.MainWindow.BuyCheckBox.Checked == true) // If it is running force stop change list and restart
+                if (global::Assistant.EngineUI.MainWindow.BuyCheckBox.Checked == true) // If it is running force stop change list and restart
                 {
-                    Assistant.Engine.MainWindow.SafeAction(s => s.BuyCheckBox.Checked = false);
-                    Assistant.Engine.MainWindow.SafeAction(s => { s.BuyListSelect.SelectedIndex = Engine.MainWindow.BuyListSelect.Items.IndexOf(listName); InitGrid(listName); });  // change list
-                    Assistant.Engine.MainWindow.SafeAction(s => s.BuyCheckBox.Checked = true);
+                    global::Assistant.EngineUI.MainWindow.SafeAction(s => s.BuyCheckBox.Checked = false);
+                    global::Assistant.EngineUI.MainWindow.SafeAction(s => { s.BuyListSelect.SelectedIndex = global::Assistant.EngineUI.MainWindow.BuyListSelect.Items.IndexOf(listName); InitGrid(listName); });  // change list
+                    global::Assistant.EngineUI.MainWindow.SafeAction(s => s.BuyCheckBox.Checked = true);
                 }
                 else
                 {
-                    Assistant.Engine.MainWindow.SafeAction(s => { s.BuyListSelect.SelectedIndex = s.BuyListSelect.Items.IndexOf(listName); InitGrid(listName); });  // change list
+                    global::Assistant.EngineUI.MainWindow.SafeAction(s => { s.BuyListSelect.SelectedIndex = s.BuyListSelect.Items.IndexOf(listName); InitGrid(listName); });  // change list
                 }
             }
         }

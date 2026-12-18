@@ -4850,7 +4850,7 @@ namespace RazorEnhanced
                 if (RazorEnhanced.Settings.General.ReadKey("HotKeyMasterKey") == key)
                 {
                     RazorEnhanced.Settings.General.WriteKey("HotKeyMasterKey", Keys.None);
-                    Assistant.Engine.MainWindow.HotKeyKeyMasterLabel.Text = "ON/OFF Key: " + RazorEnhanced.HotKey.KeyString(RazorEnhanced.HotKey.MasterKey);
+                    global::Assistant.EngineUI.MainWindow.HotKeyKeyMasterLabel.Text = "ON/OFF Key: " + RazorEnhanced.HotKey.KeyString(RazorEnhanced.HotKey.MasterKey);
                 }
 
                 foreach (DataRow row in m_Dataset.Tables["HOTKEYS"].Rows)
@@ -5222,11 +5222,11 @@ namespace RazorEnhanced
                 if (Assistant.Engine.ToolBarY > 0)
                     WriteInt("PosYToolBar", Assistant.Engine.ToolBarY);
 
-                if (Assistant.Engine.MainWindowX > 0)
-                    WriteInt("WindowX", Assistant.Engine.MainWindowX);
+                if (global::Assistant.Engine.MainWindowX > 0)
+                    WriteInt("WindowX", global::Assistant.Engine.MainWindowX);
 
-                if (Assistant.Engine.MainWindowY > 0)
-                    WriteInt("WindowY", Assistant.Engine.MainWindowY);
+                if (global::Assistant.Engine.MainWindowY > 0)
+                    WriteInt("WindowY", global::Assistant.Engine.MainWindowY);
             }
         }
 
@@ -5235,9 +5235,9 @@ namespace RazorEnhanced
         internal static void Save(bool force = false)
         {
             if (!force)
-                if (Engine.MainWindow != null)
+                if (global::Assistant.EngineUI.MainWindow != null)
                 {
-                    if (Assistant.Engine.MainWindow.Initializing)
+                    if (global::Assistant.EngineUI.MainWindow.Initializing)
                         return;
                 }
 

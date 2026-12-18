@@ -4,7 +4,7 @@ using System.Windows.Forms;
 
 namespace RazorEnhanced.UI
 {
-    public partial class EnhancedProfileRename : Form
+    public partial class EnhancedProfileRename : NativeForm
     {
         private const string m_Title = "Enhanced Profile Rename";
 

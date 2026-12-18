@@ -88,7 +88,7 @@ namespace RazorEnhanced
             set
             {
                 m_dragdelay = value;
-                Assistant.Engine.MainWindow.SafeAction(s => s.RestockDragDelay.Text = value.ToString());
+                global::Assistant.EngineUI.MainWindow.SafeAction(s => s.RestockDragDelay.Text = value.ToString());
             }
         }
 
@@ -99,7 +99,7 @@ namespace RazorEnhanced
             set
             {
                 m_sourceBag = value;
-                Assistant.Engine.MainWindow.SafeAction(s => s.RestockSourceLabel.Text = "0x" + value.ToString("X8"));
+                global::Assistant.EngineUI.MainWindow.SafeAction(s => s.RestockSourceLabel.Text = "0x" + value.ToString("X8"));
             }
         }
 
@@ -110,7 +110,7 @@ namespace RazorEnhanced
             set
             {
                 m_destinationbag = value;
-                Assistant.Engine.MainWindow.SafeAction(s => s.RestockDestinationLabel.Text = "0x" + value.ToString("X8"));
+                global::Assistant.EngineUI.MainWindow.SafeAction(s => s.RestockDestinationLabel.Text = "0x" + value.ToString("X8"));
             }
         }
 
@@ -119,11 +119,11 @@ namespace RazorEnhanced
             if (!Client.Running)
                 return;
 
-            Assistant.Engine.MainWindow.SafeAction(s => s.RestockLogBox.Items.Add(addlog));
+            global::Assistant.EngineUI.MainWindow.SafeAction(s => s.RestockLogBox.Items.Add(addlog));
 
-            Assistant.Engine.MainWindow.SafeAction(s => s.RestockLogBox.SelectedIndex = s.RestockLogBox.Items.Count - 1);
-            if (Assistant.Engine.MainWindow.RestockLogBox.Items.Count > 300)
-                Assistant.Engine.MainWindow.SafeAction(s => s.RestockLogBox.Items.Clear());
+            global::Assistant.EngineUI.MainWindow.SafeAction(s => s.RestockLogBox.SelectedIndex = s.RestockLogBox.Items.Count - 1);
+            if (global::Assistant.EngineUI.MainWindow.RestockLogBox.Items.Count > 300)
+                global::Assistant.EngineUI.MainWindow.SafeAction(s => s.RestockLogBox.Items.Clear());
         }
 
         internal static void RefreshLists()
@@ -131,17 +131,17 @@ namespace RazorEnhanced
             List<RestockList> lists = Settings.Restock.ListsRead();
 
             RestockList selectedList = lists.FirstOrDefault(l => l.Selected);
-            if (selectedList != null && selectedList.Description == Assistant.Engine.MainWindow.RestockListSelect.Text)
+            if (selectedList != null && selectedList.Description == global::Assistant.EngineUI.MainWindow.RestockListSelect.Text)
                 return;
 
-            Assistant.Engine.MainWindow.RestockListSelect.Items.Clear();
+            global::Assistant.EngineUI.MainWindow.RestockListSelect.Items.Clear();
             foreach (RestockList l in lists)
             {
-                Assistant.Engine.MainWindow.RestockListSelect.Items.Add(l.Description);
+                global::Assistant.EngineUI.MainWindow.RestockListSelect.Items.Add(l.Description);
 
                 if (l.Selected)
                 {
-                    Assistant.Engine.MainWindow.RestockListSelect.SelectedIndex = Assistant.Engine.MainWindow.RestockListSelect.Items.IndexOf(l.Description);
+                    global::Assistant.EngineUI.MainWindow.RestockListSelect.SelectedIndex = global::Assistant.EngineUI.MainWindow.RestockListSelect.Items.IndexOf(l.Description);
                     RestockDelay = l.Delay;
                     RestockSource = l.Source;
                     RestockDestination = l.Destination;
@@ -152,9 +152,9 @@ namespace RazorEnhanced
 
         internal static void CopyTable()
         {
-            Settings.Restock.ClearList(Assistant.Engine.MainWindow.RestockListSelect.Text); // Rimuove vecchi dati dal save
+            Settings.Restock.ClearList(global::Assistant.EngineUI.MainWindow.RestockListSelect.Text); // Rimuove vecchi dati dal save
 
-            foreach (DataGridViewRow row in Assistant.Engine.MainWindow.RestockDataGridView.Rows)
+            foreach (DataGridViewRow row in global::Assistant.EngineUI.MainWindow.RestockDataGridView.Rows)
             {
                 if (row.IsNewRow)
                     continue;
@@ -167,7 +167,7 @@ namespace RazorEnhanced
 
                 bool.TryParse(row.Cells[0].Value.ToString(), out bool check);
 
-                Settings.Restock.ItemInsert(Assistant.Engine.MainWindow.RestockListSelect.Text, new RestockItem((string)row.Cells[1].Value, Convert.ToInt32((string)row.Cells[2].Value, 16), color, Convert.ToInt32((string)row.Cells[4].Value), check));
+                Settings.Restock.ItemInsert(global::Assistant.EngineUI.MainWindow.RestockListSelect.Text, new RestockItem((string)row.Cells[1].Value, Convert.ToInt32((string)row.Cells[2].Value, 16), color, Convert.ToInt32((string)row.Cells[4].Value), check));
             }
 
             Settings.Save(); // Salvo dati
@@ -188,7 +188,7 @@ namespace RazorEnhanced
         }
         internal static void InitGrid(string listName)
         {
-            Assistant.Engine.MainWindow.RestockDataGridView.Rows.Clear();
+            global::Assistant.EngineUI.MainWindow.RestockDataGridView.Rows.Clear();
 
             List<Restock.RestockItem> items = Settings.Restock.ItemsRead(listName);
 
@@ -198,7 +198,7 @@ namespace RazorEnhanced
                 if (item.Color != -1)
                     color = "0x" + item.Color.ToString("X4");
 
-                Assistant.Engine.MainWindow.RestockDataGridView.Rows.Add(new object[] { item.Selected.ToString(), item.Name, "0x" + item.Graphics.ToString("X4"), color, item.AmountLimit.ToString() });
+                global::Assistant.EngineUI.MainWindow.RestockDataGridView.Rows.Add(new object[] { item.Selected.ToString(), item.Name, "0x" + item.Graphics.ToString("X4"), color, item.AmountLimit.ToString() });
             }
         }
 
@@ -207,7 +207,7 @@ namespace RazorEnhanced
         {
             Settings.Restock.ListInsert(newList, RestockDelay, RestockSource, RestockDestination);
 
-            foreach (DataGridViewRow row in Assistant.Engine.MainWindow.RestockDataGridView.Rows)
+            foreach (DataGridViewRow row in global::Assistant.EngineUI.MainWindow.RestockDataGridView.Rows)
             {
                 if (row.IsNewRow)
                     continue;
@@ -250,7 +250,7 @@ namespace RazorEnhanced
 
         internal static void AddItemToList(string name, int graphics, int color)
         {
-            Assistant.Engine.MainWindow.RestockDataGridView.Rows.Add(new object[] { "True", name, "0x" + graphics.ToString("X4"), "0x" + color.ToString("X4"), "1" });
+            global::Assistant.EngineUI.MainWindow.RestockDataGridView.Rows.Add(new object[] { "True", name, "0x" + graphics.ToString("X4"), "0x" + color.ToString("X4"), "1" });
             CopyTable();
         }
 
@@ -357,7 +357,7 @@ namespace RazorEnhanced
             RazorEnhanced.Restock.AddLog("Finish!");
             if (Settings.General.ReadBool("ShowAgentMessageCheckBox"))
                 RazorEnhanced.Misc.SendMessage("Enhanced Restock: Finish!", 945, true);
-            Assistant.Engine.MainWindow.RestockFinishWork();
+            global::Assistant.EngineUI.MainWindow.RestockFinishWork();
             return 0;
         }
 
@@ -370,7 +370,7 @@ namespace RazorEnhanced
                 if (Settings.General.ReadBool("ShowAgentMessageCheckBox"))
                     Misc.SendMessage("Restock: Invalid Source Bag", 945, true);
                 AddLog("Invalid Source Bag");
-                Assistant.Engine.MainWindow.RestockFinishWork();
+                global::Assistant.EngineUI.MainWindow.RestockFinishWork();
                 return;
             }
             Assistant.Item dbag = Assistant.World.FindItem(m_destinationbag);
@@ -379,7 +379,7 @@ namespace RazorEnhanced
                 if (Settings.General.ReadBool("ShowAgentMessageCheckBox"))
                     Misc.SendMessage("Restock: Invalid Destination Bag", 945, true);
                 AddLog("Invalid Destination Bag");
-                Assistant.Engine.MainWindow.RestockFinishWork();
+                global::Assistant.EngineUI.MainWindow.RestockFinishWork();
                 return;
             }
 
@@ -424,8 +424,8 @@ namespace RazorEnhanced
         /// </summary>
         public static void FStart()
         {
-            if (Assistant.Engine.MainWindow.RestockExecute.Enabled == true)
-                Assistant.Engine.MainWindow.RestockStartExec();
+            if (global::Assistant.EngineUI.MainWindow.RestockExecute.Enabled == true)
+                global::Assistant.EngineUI.MainWindow.RestockStartExec();
             else
             {
                 Scripts.SendMessageScriptError("Script Error: Restock.FStart: Restock already running");
@@ -438,8 +438,8 @@ namespace RazorEnhanced
         /// </summary>
         public static void FStop()
         {
-            if (Assistant.Engine.MainWindow.RestockExecute.Enabled == true)
-                Assistant.Engine.MainWindow.RestockStopExec();
+            if (global::Assistant.EngineUI.MainWindow.RestockExecute.Enabled == true)
+                global::Assistant.EngineUI.MainWindow.RestockStopExec();
             else
             {
                 Scripts.SendMessageScriptError("Script Error: Restock.FStart: Restock not running");
@@ -471,15 +471,15 @@ namespace RazorEnhanced
             }
             else
             {
-                if (Assistant.Engine.MainWindow.RestockStop.Enabled == true) // Se è in esecuzione forza stop change list e restart
+                if (global::Assistant.EngineUI.MainWindow.RestockStop.Enabled == true) // Se è in esecuzione forza stop change list e restart
                 {
-                    Assistant.Engine.MainWindow.SafeAction(s => s.RestockStop.PerformClick());
-                    Assistant.Engine.MainWindow.SafeAction(s => { s.RestockListSelect.SelectedIndex = Assistant.Engine.MainWindow.RestockListSelect.Items.IndexOf(listName); InitGrid(listName); });  // change list
-                    Assistant.Engine.MainWindow.SafeAction(s => s.RestockExecute.PerformClick());
+                    global::Assistant.EngineUI.MainWindow.SafeAction(s => s.RestockStop.PerformClick());
+                    global::Assistant.EngineUI.MainWindow.SafeAction(s => { s.RestockListSelect.SelectedIndex = global::Assistant.EngineUI.MainWindow.RestockListSelect.Items.IndexOf(listName); InitGrid(listName); });  // change list
+                    global::Assistant.EngineUI.MainWindow.SafeAction(s => s.RestockExecute.PerformClick());
                 }
                 else
                 {
-                    Assistant.Engine.MainWindow.SafeAction(s => { s.RestockListSelect.SelectedIndex = s.RestockListSelect.Items.IndexOf(listName); InitGrid(listName); });  // change list
+                    global::Assistant.EngineUI.MainWindow.SafeAction(s => { s.RestockListSelect.SelectedIndex = s.RestockListSelect.Items.IndexOf(listName); InitGrid(listName); });  // change list
                 }
             }
         }

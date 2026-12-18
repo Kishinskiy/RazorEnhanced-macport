@@ -86,7 +86,7 @@ namespace RazorEnhanced
             set
             {
                 m_dragdelay = value;
-                Assistant.Engine.MainWindow.SafeAction(s => s.OrganizerDragDelay.Text = value.ToString());
+                global::Assistant.EngineUI.MainWindow.SafeAction(s => s.OrganizerDragDelay.Text = value.ToString());
             }
         }
 
@@ -97,7 +97,7 @@ namespace RazorEnhanced
             set
             {
                 m_sourcebag = value;
-                Assistant.Engine.MainWindow.SafeAction(s => s.OrganizerSourceLabel.Text = "0x" + value.ToString("X8"));
+                global::Assistant.EngineUI.MainWindow.SafeAction(s => s.OrganizerSourceLabel.Text = "0x" + value.ToString("X8"));
             }
         }
 
@@ -108,7 +108,7 @@ namespace RazorEnhanced
             set
             {
                 m_destinationbag = value;
-                Assistant.Engine.MainWindow.SafeAction(s => s.OrganizerDestinationLabel.Text = "0x" + value.ToString("X8"));
+                global::Assistant.EngineUI.MainWindow.SafeAction(s => s.OrganizerDestinationLabel.Text = "0x" + value.ToString("X8"));
             }
         }
 
@@ -117,10 +117,10 @@ namespace RazorEnhanced
             if (!Client.Running)
                 return;
 
-            Assistant.Engine.MainWindow.SafeAction(s => s.OrganizerLogBox.Items.Add(addlog));
-            Assistant.Engine.MainWindow.SafeAction(s => s.OrganizerLogBox.SelectedIndex = s.OrganizerLogBox.Items.Count - 1);
-            if (Assistant.Engine.MainWindow.OrganizerLogBox.Items.Count > 300)
-                Assistant.Engine.MainWindow.SafeAction(s => s.OrganizerLogBox.Items.Clear());
+            global::Assistant.EngineUI.MainWindow.SafeAction(s => s.OrganizerLogBox.Items.Add(addlog));
+            global::Assistant.EngineUI.MainWindow.SafeAction(s => s.OrganizerLogBox.SelectedIndex = s.OrganizerLogBox.Items.Count - 1);
+            if (global::Assistant.EngineUI.MainWindow.OrganizerLogBox.Items.Count > 300)
+                global::Assistant.EngineUI.MainWindow.SafeAction(s => s.OrganizerLogBox.Items.Clear());
         }
 
         internal static void RefreshLists()
@@ -138,18 +138,18 @@ namespace RazorEnhanced
                     break;
                 }
             }
-            if (selectedList != null && selectedList.Description == Assistant.Engine.MainWindow.OrganizerListSelect.Text)
+            if (selectedList != null && selectedList.Description == global::Assistant.EngineUI.MainWindow.OrganizerListSelect.Text)
                 return;
 
-            Assistant.Engine.MainWindow.OrganizerListSelect.Items.Clear();
+            global::Assistant.EngineUI.MainWindow.OrganizerListSelect.Items.Clear();
             foreach (OrganizerList l in lists)
             {
-                Assistant.Engine.MainWindow.OrganizerListSelect.Items.Add(l.Description);
+                global::Assistant.EngineUI.MainWindow.OrganizerListSelect.Items.Add(l.Description);
 
                 if (!l.Selected)
                     continue;
 
-                Assistant.Engine.MainWindow.OrganizerListSelect.SelectedIndex = Assistant.Engine.MainWindow.OrganizerListSelect.Items.IndexOf(l.Description);
+                global::Assistant.EngineUI.MainWindow.OrganizerListSelect.SelectedIndex = global::Assistant.EngineUI.MainWindow.OrganizerListSelect.Items.IndexOf(l.Description);
                 OrganizerDelay = l.Delay;
                 OrganizerSource = l.Source;
                 OrganizerDestination = l.Destination;
@@ -159,9 +159,9 @@ namespace RazorEnhanced
 
         internal static void CopyTable()
         {
-            Settings.Organizer.ClearList(Assistant.Engine.MainWindow.OrganizerListSelect.Text); // Rimuove vecchi dati dal save
+            Settings.Organizer.ClearList(global::Assistant.EngineUI.MainWindow.OrganizerListSelect.Text); // Rimuove vecchi dati dal save
 
-            foreach (DataGridViewRow row in Assistant.Engine.MainWindow.OrganizerDataGridView.Rows)
+            foreach (DataGridViewRow row in global::Assistant.EngineUI.MainWindow.OrganizerDataGridView.Rows)
             {
                 if (row.IsNewRow)
                     continue;
@@ -180,7 +180,7 @@ namespace RazorEnhanced
 
                 bool.TryParse(row.Cells[0].Value.ToString(), out bool check);
 
-                Settings.Organizer.ItemInsert(Assistant.Engine.MainWindow.OrganizerListSelect.Text, new OrganizerItem((string)row.Cells[1].Value, Convert.ToInt32((string)row.Cells[2].Value, 16), color, amount, check));
+                Settings.Organizer.ItemInsert(global::Assistant.EngineUI.MainWindow.OrganizerListSelect.Text, new OrganizerItem((string)row.Cells[1].Value, Convert.ToInt32((string)row.Cells[2].Value, 16), color, amount, check));
             }
 
             Settings.Save(); // Salvo dati
@@ -202,7 +202,7 @@ namespace RazorEnhanced
 
         internal static void InitGrid(string listName)
         {
-            Assistant.Engine.MainWindow.OrganizerDataGridView.Rows.Clear();
+            global::Assistant.EngineUI.MainWindow.OrganizerDataGridView.Rows.Clear();
 
             List<Organizer.OrganizerItem> items = Settings.Organizer.ItemsRead(listName);
 
@@ -216,7 +216,7 @@ namespace RazorEnhanced
                 if (item.Amount != -1)
                     amount = item.Amount.ToString();
 
-                Assistant.Engine.MainWindow.OrganizerDataGridView.Rows.Add(new object[] { item.Selected.ToString(), item.Name, "0x" + item.Graphics.ToString("X4"), color, amount });
+                global::Assistant.EngineUI.MainWindow.OrganizerDataGridView.Rows.Add(new object[] { item.Selected.ToString(), item.Name, "0x" + item.Graphics.ToString("X4"), color, amount });
             }
         }
 
@@ -226,7 +226,7 @@ namespace RazorEnhanced
         {
             RazorEnhanced.Settings.Organizer.ListInsert(newList, RazorEnhanced.Organizer.OrganizerDelay, OrganizerSource, OrganizerDestination);
 
-            foreach (DataGridViewRow row in Assistant.Engine.MainWindow.OrganizerDataGridView.Rows)
+            foreach (DataGridViewRow row in global::Assistant.EngineUI.MainWindow.OrganizerDataGridView.Rows)
             {
                 if (row.IsNewRow)
                     continue;
@@ -274,7 +274,7 @@ namespace RazorEnhanced
 
         internal static void AddItemToList(string name, int graphics, int color)
         {
-            Assistant.Engine.MainWindow.OrganizerDataGridView.Rows.Add(new object[] { "True", name, "0x" + graphics.ToString("X4"), "0x" + color.ToString("X4"), "All" });
+            global::Assistant.EngineUI.MainWindow.OrganizerDataGridView.Rows.Add(new object[] { "True", name, "0x" + graphics.ToString("X4"), "0x" + color.ToString("X4"), "All" });
             CopyTable();
         }
 
@@ -344,7 +344,7 @@ namespace RazorEnhanced
             RazorEnhanced.Organizer.AddLog("Finish!");
             if (Settings.General.ReadBool("ShowAgentMessageCheckBox"))
                 RazorEnhanced.Misc.SendMessage("Enhanced Organizer: Finish!", 945, true);
-            Assistant.Engine.MainWindow.OrganizerFinishWork();
+            global::Assistant.EngineUI.MainWindow.OrganizerFinishWork();
             return 0;
         }
 
@@ -399,7 +399,7 @@ namespace RazorEnhanced
                 if (Settings.General.ReadBool("ShowAgentMessageCheckBox"))
                     Misc.SendMessage("Organizer: Invalid Source Bag", 945, true);
                 AddLog("Invalid Source Bag");
-                Assistant.Engine.MainWindow.OrganizerFinishWork();
+                global::Assistant.EngineUI.MainWindow.OrganizerFinishWork();
                 return;
             }
             Assistant.Item dbag = Assistant.World.FindItem(m_destinationbag);
@@ -408,7 +408,7 @@ namespace RazorEnhanced
                 if (Settings.General.ReadBool("ShowAgentMessageCheckBox"))
                     Misc.SendMessage("Organizer: Invalid Destination Bag", 945, true);
                 AddLog("Invalid Destination Bag");
-                Assistant.Engine.MainWindow.OrganizerFinishWork();
+                global::Assistant.EngineUI.MainWindow.OrganizerFinishWork();
                 return;
             }
 
@@ -445,8 +445,8 @@ namespace RazorEnhanced
         /// </summary>
         public static void FStart()
         {
-            if (Assistant.Engine.MainWindow.OrganizerExecute.Enabled == true)
-                Assistant.Engine.MainWindow.OrganizerStartExec();
+            if (global::Assistant.EngineUI.MainWindow.OrganizerExecute.Enabled == true)
+                global::Assistant.EngineUI.MainWindow.OrganizerStartExec();
             else
             {
                 Scripts.SendMessageScriptError("Script Error: Organizer.FStart: Organizer is already running.");
@@ -459,8 +459,8 @@ namespace RazorEnhanced
         /// </summary>
         public static void FStop()
         {
-            if (Assistant.Engine.MainWindow.OrganizerStop.Enabled == true)
-                Assistant.Engine.MainWindow.OrganizerStopExec();
+            if (global::Assistant.EngineUI.MainWindow.OrganizerStop.Enabled == true)
+                global::Assistant.EngineUI.MainWindow.OrganizerStopExec();
             else
             {
                 Scripts.SendMessageScriptError("Script Error: Organizer.FStop: Organizer is not running.");
@@ -492,15 +492,15 @@ namespace RazorEnhanced
             }
             else
             {
-                if (Assistant.Engine.MainWindow.OrganizerStop.Enabled == true) // Se è in esecuzione forza stop change list e restart
+                if (global::Assistant.EngineUI.MainWindow.OrganizerStop.Enabled == true) // Se è in esecuzione forza stop change list e restart
                 {
-                    Assistant.Engine.MainWindow.SafeAction(s => s.OrganizerStop.PerformClick());
-                    Assistant.Engine.MainWindow.SafeAction(s => { s.OrganizerListSelect.SelectedIndex = s.OrganizerListSelect.Items.IndexOf(listName); Organizer.InitGrid(listName); });  // change list
-                    Assistant.Engine.MainWindow.SafeAction(s => s.OrganizerExecute.PerformClick());
+                    global::Assistant.EngineUI.MainWindow.SafeAction(s => s.OrganizerStop.PerformClick());
+                    global::Assistant.EngineUI.MainWindow.SafeAction(s => { s.OrganizerListSelect.SelectedIndex = s.OrganizerListSelect.Items.IndexOf(listName); Organizer.InitGrid(listName); });  // change list
+                    global::Assistant.EngineUI.MainWindow.SafeAction(s => s.OrganizerExecute.PerformClick());
                 }
                 else
                 {
-                    Assistant.Engine.MainWindow.SafeAction(s => { s.OrganizerListSelect.SelectedIndex = s.OrganizerListSelect.Items.IndexOf(listName); Organizer.InitGrid(listName); });  // change list
+                    global::Assistant.EngineUI.MainWindow.SafeAction(s => { s.OrganizerListSelect.SelectedIndex = s.OrganizerListSelect.Items.IndexOf(listName); Organizer.InitGrid(listName); });  // change list
                 }
             }
         }

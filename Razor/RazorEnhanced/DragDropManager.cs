@@ -26,7 +26,7 @@ namespace RazorEnhanced
 
             bool lootHidden = RazorEnhanced.Settings.General.ReadBool("AllowHiddenLooting");
             if (AutoLootSerialCorpseRefresh.Count > 0
-                && Assistant.Engine.MainWindow.AutolootCheckBox.Checked
+                && global::Assistant.EngineUI.MainWindow.AutolootCheckBox.Checked
                 && !Targeting.HasTarget
                 && (Player.Visible || lootHidden))
             {
@@ -66,7 +66,7 @@ namespace RazorEnhanced
                 ProcessLootList(lootbag);
             }
 
-            if (ScavengerSerialToGrab.Count > 0 && Assistant.Engine.MainWindow.ScavengerCheckBox.Checked)
+            if (ScavengerSerialToGrab.Count > 0 && global::Assistant.EngineUI.MainWindow.ScavengerCheckBox.Checked)
             {
                 try
                 {

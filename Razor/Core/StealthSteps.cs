@@ -16,7 +16,7 @@ namespace Assistant
                 return;
             }
 
-            if (m_Hidden && Engine.MainWindow.ChkStealth.Checked && World.Player != null)
+            if (m_Hidden && global::Assistant.EngineUI.MainWindow.ChkStealth.Checked && World.Player != null)
             {
                 if (m_Count == 0)
                     RazorEnhanced.Misc.SendMessage(Language.Format(LocString.StealthStart), 33, false);

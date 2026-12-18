@@ -40,7 +40,7 @@ namespace Assistant
             sb.Append(String.Format("~SL{0}", statStr));
 
             // Hits
-            if (Engine.MainWindow.ShowHitsToolBarCheckBox.Checked)
+            if (global::Assistant.EngineUI.MainWindow.ShowHitsToolBarCheckBox.Checked)
             {
                 if (World.Player.Poisoned)
                     sb.Append(String.Format("H:~#FF8000{0}~#~/{1} ", World.Player.Hits, World.Player.HitsMax));
@@ -49,19 +49,19 @@ namespace Assistant
             }
 
             // Mana
-            if (Engine.MainWindow.ShowManaToolBarCheckBox.Checked)
+            if (global::Assistant.EngineUI.MainWindow.ShowManaToolBarCheckBox.Checked)
                 sb.Append(String.Format("M:{0}/{1} ", EncodeColorStat(World.Player.Mana, World.Player.ManaMax), World.Player.ManaMax));
 
             // Stam
-            if (Engine.MainWindow.ShowStaminaToolBarCheckBox.Checked)
+            if (global::Assistant.EngineUI.MainWindow.ShowStaminaToolBarCheckBox.Checked)
                 sb.Append(String.Format("S:{0}/{1} ", EncodeColorStat(World.Player.Stam, World.Player.StamMax), World.Player.StamMax));
 
             // Follower
-            if (Engine.MainWindow.ShowFollowerToolBarCheckBox.Checked)
+            if (global::Assistant.EngineUI.MainWindow.ShowFollowerToolBarCheckBox.Checked)
                 sb.Append(String.Format("F:{0}/{1} ", World.Player.Followers, World.Player.FollowersMax));
 
             // Weight
-            if (Engine.MainWindow.ShowWeightToolBarCheckBox.Checked)
+            if (global::Assistant.EngineUI.MainWindow.ShowWeightToolBarCheckBox.Checked)
             {
                 if (World.Player.Weight >= World.Player.MaxWeight)
                     sb.Append(String.Format("W:~#FF0000{0}~#~/{1} ", World.Player.Weight, World.Player.MaxWeight));
@@ -70,7 +70,7 @@ namespace Assistant
             }
 
             // Tithe
-            if (Engine.MainWindow.ShowTitheToolBarCheckBox.Checked)
+            if (global::Assistant.EngineUI.MainWindow.ShowTitheToolBarCheckBox.Checked)
             {
                 sb.Append(String.Format("T:{0} ", World.Player.Tithe));
             }

@@ -5,7 +5,7 @@ using System.Windows.Forms;
 
 namespace RazorEnhanced.UI
 {
-    public partial class EnhancedProfileClone : Form
+    public partial class EnhancedProfileClone : NativeForm
     {
         private const string m_Title = "Enhanced Profile Clone";
 

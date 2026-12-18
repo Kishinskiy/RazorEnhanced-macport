@@ -291,7 +291,7 @@ namespace RazorEnhanced
 
             var ignoreDoors = false;
 
-            if (Player.IsGhost || Engine.MainWindow.AutoOpenDoors.Checked)
+            if (Player.IsGhost || global::Assistant.EngineUI.MainWindow.AutoOpenDoors.Checked)
                 ignoreDoors = true;
 
             const bool ignoreSpellFields = true;

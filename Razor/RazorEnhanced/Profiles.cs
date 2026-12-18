@@ -322,14 +322,14 @@ namespace RazorEnhanced
 
         internal static void Refresh()
         {
-            Assistant.Engine.MainWindow.ProfilesComboBox.Items.Clear();
+            global::Assistant.EngineUI.MainWindow.ProfilesComboBox.Items.Clear();
             List<string> profilelist = ReadAll();
             foreach (string profilename in profilelist)
             {
-                Assistant.Engine.MainWindow.ProfilesComboBox.Items.Add(profilename);
+                global::Assistant.EngineUI.MainWindow.ProfilesComboBox.Items.Add(profilename);
             }
 
-            Assistant.Engine.MainWindow.ProfilesComboBox.SelectedIndex = Assistant.Engine.MainWindow.ProfilesComboBox.Items.IndexOf(LastUsed());
+            global::Assistant.EngineUI.MainWindow.ProfilesComboBox.SelectedIndex = global::Assistant.EngineUI.MainWindow.ProfilesComboBox.Items.IndexOf(LastUsed());
         }
 
         internal static void ProfileChange(string name)
@@ -337,76 +337,76 @@ namespace RazorEnhanced
             // Salvo parametri di uscita
             RazorEnhanced.Settings.General.SaveExitData();
             PasswordMemory.ProfileChangeInit();
-            Assistant.Engine.MainWindow.Initializing = true;
+            global::Assistant.EngineUI.MainWindow.Initializing = true;
 
             // Stop timer script
             if (RazorEnhanced.Scripts.Timer != null)
                 RazorEnhanced.Scripts.Timer.Close();
 
             // Stop forzato di tutti i thread agent
-            if (Assistant.Engine.MainWindow.AutolootCheckBox.Checked == true)
-                Assistant.Engine.MainWindow.AutolootCheckBox.Checked = false;
+            if (global::Assistant.EngineUI.MainWindow.AutolootCheckBox.Checked == true)
+                global::Assistant.EngineUI.MainWindow.AutolootCheckBox.Checked = false;
 
-            if (Assistant.Engine.MainWindow.ScavengerCheckBox.Checked == true)
-                Assistant.Engine.MainWindow.ScavengerCheckBox.Checked = false;
+            if (global::Assistant.EngineUI.MainWindow.ScavengerCheckBox.Checked == true)
+                global::Assistant.EngineUI.MainWindow.ScavengerCheckBox.Checked = false;
 
-            if (Assistant.Engine.MainWindow.OrganizerStop.Enabled == true)
-                Assistant.Engine.MainWindow.OrganizerStop.PerformClick();
+            if (global::Assistant.EngineUI.MainWindow.OrganizerStop.Enabled == true)
+                global::Assistant.EngineUI.MainWindow.OrganizerStop.PerformClick();
 
-            if (Assistant.Engine.MainWindow.BuyCheckBox.Checked == true)
-                Assistant.Engine.MainWindow.BuyCheckBox.Checked = false;
+            if (global::Assistant.EngineUI.MainWindow.BuyCheckBox.Checked == true)
+                global::Assistant.EngineUI.MainWindow.BuyCheckBox.Checked = false;
 
-            if (Assistant.Engine.MainWindow.BuyCompleteCheckBox.Checked == true)
-                Assistant.Engine.MainWindow.BuyCompleteCheckBox.Checked = false;
+            if (global::Assistant.EngineUI.MainWindow.BuyCompleteCheckBox.Checked == true)
+                global::Assistant.EngineUI.MainWindow.BuyCompleteCheckBox.Checked = false;
 
-            if (Assistant.Engine.MainWindow.SellCheckBox.Checked == true)
-                Assistant.Engine.MainWindow.SellCheckBox.Checked = false;
+            if (global::Assistant.EngineUI.MainWindow.SellCheckBox.Checked == true)
+                global::Assistant.EngineUI.MainWindow.SellCheckBox.Checked = false;
 
-            if (Assistant.Engine.MainWindow.DressStopButton.Enabled == true)
-                Assistant.Engine.MainWindow.DressStopButton.PerformClick();
+            if (global::Assistant.EngineUI.MainWindow.DressStopButton.Enabled == true)
+                global::Assistant.EngineUI.MainWindow.DressStopButton.PerformClick();
 
-            if (Assistant.Engine.MainWindow.BandageHealenableCheckBox.Checked == true)
-                Assistant.Engine.MainWindow.BandageHealenableCheckBox.Checked = false;
+            if (global::Assistant.EngineUI.MainWindow.BandageHealenableCheckBox.Checked == true)
+                global::Assistant.EngineUI.MainWindow.BandageHealenableCheckBox.Checked = false;
 
-            if (Assistant.Engine.MainWindow.DressStopButton.Enabled == true)
-                Assistant.Engine.MainWindow.DressStopButton.PerformClick();
+            if (global::Assistant.EngineUI.MainWindow.DressStopButton.Enabled == true)
+                global::Assistant.EngineUI.MainWindow.DressStopButton.PerformClick();
 
             // Stop filtri
-            if (Assistant.Engine.MainWindow.AutoCarverCheckBox.Enabled == true)
-                Assistant.Engine.MainWindow.AutoCarverCheckBox.Checked = false;
+            if (global::Assistant.EngineUI.MainWindow.AutoCarverCheckBox.Enabled == true)
+                global::Assistant.EngineUI.MainWindow.AutoCarverCheckBox.Checked = false;
 
-            if (Assistant.Engine.MainWindow.MobFilterCheckBox.Enabled == true)
-                Assistant.Engine.MainWindow.MobFilterCheckBox.Checked = false;
+            if (global::Assistant.EngineUI.MainWindow.MobFilterCheckBox.Enabled == true)
+                global::Assistant.EngineUI.MainWindow.MobFilterCheckBox.Checked = false;
 
             // Stop video recorder
             Assistant.MainForm.StopVideoRecorder();
 
             // Svuoto logbox e reset select index
-            //  Assistant.Engine.MainWindow.AutoLootLogBox.Items.Clear();
+            //  global::Assistant.EngineUI.MainWindow.AutoLootLogBox.Items.Clear();
             AutoLoot.AddLog("Profile Changed!");
 
-            Assistant.Engine.MainWindow.ScavengerLogBox.Items.Clear();
+            global::Assistant.EngineUI.MainWindow.ScavengerLogBox.Items.Clear();
             Scavenger.AddLog("Profile Changed!");
 
-            Assistant.Engine.MainWindow.OrganizerLogBox.Items.Clear();
+            global::Assistant.EngineUI.MainWindow.OrganizerLogBox.Items.Clear();
             Organizer.AddLog("Profile Changed!");
 
-            Assistant.Engine.MainWindow.SellLogBox.Items.Clear();
+            global::Assistant.EngineUI.MainWindow.SellLogBox.Items.Clear();
             SellAgent.AddLog("Profile Changed!");
 
-            Assistant.Engine.MainWindow.BuyLogBox.Items.Clear();
+            global::Assistant.EngineUI.MainWindow.BuyLogBox.Items.Clear();
             BuyAgent.AddLog("Profile Changed!");
 
-            Assistant.Engine.MainWindow.DressLogBox.Items.Clear();
+            global::Assistant.EngineUI.MainWindow.DressLogBox.Items.Clear();
             Dress.AddLog("Profile Changed!");
 
-            Assistant.Engine.MainWindow.FriendLogBox.Items.Clear();
+            global::Assistant.EngineUI.MainWindow.FriendLogBox.Items.Clear();
             Friend.AddLog("Profile Changed!");
 
-            Assistant.Engine.MainWindow.RestockLogBox.Items.Clear();
+            global::Assistant.EngineUI.MainWindow.RestockLogBox.Items.Clear();
             Restock.AddLog("Profile Changed!");
 
-            Assistant.Engine.MainWindow.BandageHealLogBox.Items.Clear();
+            global::Assistant.EngineUI.MainWindow.BandageHealLogBox.Items.Clear();
             BandageHeal.AddLog("Profile Changed!");
 
             // Cambio file
@@ -430,18 +430,18 @@ namespace RazorEnhanced
             RazorEnhanced.Settings.Load(name);
 
             // Refresh list
-            Assistant.Engine.MainWindow.AutoLootListSelect.SelectedIndex = -1;
-            Assistant.Engine.MainWindow.ScavengerListSelect.SelectedIndex = -1;
-            Assistant.Engine.MainWindow.OrganizerListSelect.SelectedIndex = -1;
-            Assistant.Engine.MainWindow.SellListSelect.SelectedIndex = -1;
-            Assistant.Engine.MainWindow.BuyListSelect.SelectedIndex = -1;
-            Assistant.Engine.MainWindow.DressListSelect.SelectedIndex = -1;
-            Assistant.Engine.MainWindow.FriendListSelect.SelectedIndex = -1;
-            Assistant.Engine.MainWindow.RestockListSelect.SelectedIndex = -1;
+            global::Assistant.EngineUI.MainWindow.AutoLootListSelect.SelectedIndex = -1;
+            global::Assistant.EngineUI.MainWindow.ScavengerListSelect.SelectedIndex = -1;
+            global::Assistant.EngineUI.MainWindow.OrganizerListSelect.SelectedIndex = -1;
+            global::Assistant.EngineUI.MainWindow.SellListSelect.SelectedIndex = -1;
+            global::Assistant.EngineUI.MainWindow.BuyListSelect.SelectedIndex = -1;
+            global::Assistant.EngineUI.MainWindow.DressListSelect.SelectedIndex = -1;
+            global::Assistant.EngineUI.MainWindow.FriendListSelect.SelectedIndex = -1;
+            global::Assistant.EngineUI.MainWindow.RestockListSelect.SelectedIndex = -1;
 
             // Reinizzializzo razor
-            Engine.MainWindow.SafeAction(s => s.LoadSettings());
-            //Assistant.Engine.MainWindow.LoadSettings();
+            global::Assistant.EngineUI.MainWindow.SafeAction(s => s.LoadSettings());
+            //global::Assistant.EngineUI.MainWindow.LoadSettings();
 
             // Riapro toollbar se le condizioni lo permettono
             if (RazorEnhanced.Settings.General.ReadBool("AutoopenToolBarCheckBox"))
@@ -451,7 +451,7 @@ namespace RazorEnhanced
             if (RazorEnhanced.Settings.General.ReadBool("GridOpenLoginCheckBox"))
                 RazorEnhanced.SpellGrid.Open();
 
-            Assistant.Engine.MainWindow.Initializing = false;
+            global::Assistant.EngineUI.MainWindow.Initializing = false;
             SetLast(name);
 
             PasswordMemory.ProfileChangeEnd();

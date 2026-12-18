@@ -21,10 +21,10 @@ namespace RazorEnhanced
             if (!Client.Running)
                 return;
 
-            Engine.MainWindow.SafeAction(s => s.BandageHealLogBox.Items.Add(addlog));
-            Engine.MainWindow.SafeAction(s => s.BandageHealLogBox.SelectedIndex = s.BandageHealLogBox.Items.Count - 1);
-            if (Engine.MainWindow.BandageHealLogBox.Items.Count > 300)
-                Engine.MainWindow.SafeAction(s => s.BandageHealLogBox.Items.Clear());
+            global::Assistant.EngineUI.MainWindow.SafeAction(s => s.BandageHealLogBox.Items.Add(addlog));
+            global::Assistant.EngineUI.MainWindow.SafeAction(s => s.BandageHealLogBox.SelectedIndex = s.BandageHealLogBox.Items.Count - 1);
+            if (global::Assistant.EngineUI.MainWindow.BandageHealLogBox.Items.Count > 300)
+                global::Assistant.EngineUI.MainWindow.SafeAction(s => s.BandageHealLogBox.Items.Clear());
         }
 
         internal static int TargetSerial
@@ -34,7 +34,7 @@ namespace RazorEnhanced
                 int serial = 0;
                 try
                 {
-                    serial = Convert.ToInt32(Engine.MainWindow.BandageHealtargetLabel.Text, 16);
+                    serial = Convert.ToInt32(global::Assistant.EngineUI.MainWindow.BandageHealtargetLabel.Text, 16);
                 }
                 catch
                 { }
@@ -43,7 +43,7 @@ namespace RazorEnhanced
 
             set
             {
-                Assistant.Engine.MainWindow.SafeAction(s => s.BandageHealtargetLabel.Text = "0x" + value.ToString("X8"));
+                global::Assistant.EngineUI.MainWindow.SafeAction(s => s.BandageHealtargetLabel.Text = "0x" + value.ToString("X8"));
             }
         }
 
@@ -55,7 +55,7 @@ namespace RazorEnhanced
             set
             {
                 m_customid = value;
-                Assistant.Engine.MainWindow.SafeAction(s => s.BandageHealcustomIDTextBox.Text = "0x" + value.ToString("X4"));
+                global::Assistant.EngineUI.MainWindow.SafeAction(s => s.BandageHealcustomIDTextBox.Text = "0x" + value.ToString("X4"));
             }
         }
 
@@ -67,7 +67,7 @@ namespace RazorEnhanced
             set
             {
                 m_customcolor = value;
-                Assistant.Engine.MainWindow.SafeAction(s => s.BandageHealcustomcolorTextBox.Text = "0x" + value.ToString("X4"));
+                global::Assistant.EngineUI.MainWindow.SafeAction(s => s.BandageHealcustomcolorTextBox.Text = "0x" + value.ToString("X4"));
             }
         }
 
@@ -79,7 +79,7 @@ namespace RazorEnhanced
             set
             {
                 m_customdelay = value;
-                Assistant.Engine.MainWindow.SafeAction(s => s.BandageHealdelayTextBox.Text = value.ToString());
+                global::Assistant.EngineUI.MainWindow.SafeAction(s => s.BandageHealdelayTextBox.Text = value.ToString());
             }
         }
 
@@ -91,7 +91,7 @@ namespace RazorEnhanced
             set
             {
                 m_maxrange = value;
-                Assistant.Engine.MainWindow.SafeAction(s => s.BandageHealMaxRangeTextBox.Text = value.ToString());
+                global::Assistant.EngineUI.MainWindow.SafeAction(s => s.BandageHealMaxRangeTextBox.Text = value.ToString());
             }
         }
 
@@ -103,7 +103,7 @@ namespace RazorEnhanced
             set
             {
                 m_hplimit = value;
-                Assistant.Engine.MainWindow.SafeAction(s => s.BandageHealhpTextBox.Text = value.ToString());
+                global::Assistant.EngineUI.MainWindow.SafeAction(s => s.BandageHealhpTextBox.Text = value.ToString());
             }
         }
 
@@ -111,12 +111,12 @@ namespace RazorEnhanced
         {
             get
             {
-                return Engine.MainWindow.BandageHealpoisonCheckBox.Checked;
+                return global::Assistant.EngineUI.MainWindow.BandageHealpoisonCheckBox.Checked;
             }
 
             set
             {
-                Assistant.Engine.MainWindow.SafeAction(s => s.BandageHealpoisonCheckBox.Checked = value);
+                global::Assistant.EngineUI.MainWindow.SafeAction(s => s.BandageHealpoisonCheckBox.Checked = value);
             }
         }
 
@@ -124,12 +124,12 @@ namespace RazorEnhanced
         {
             get
             {
-                return Engine.MainWindow.BandageHealmortalCheckBox.Checked;
+                return global::Assistant.EngineUI.MainWindow.BandageHealmortalCheckBox.Checked;
             }
 
             set
             {
-                Assistant.Engine.MainWindow.SafeAction(s => s.BandageHealmortalCheckBox.Checked = value);
+                global::Assistant.EngineUI.MainWindow.SafeAction(s => s.BandageHealmortalCheckBox.Checked = value);
             }
         }
 
@@ -137,12 +137,12 @@ namespace RazorEnhanced
         {
             get
             {
-                return Engine.MainWindow.BandageHealhiddedCheckBox.Checked;
+                return global::Assistant.EngineUI.MainWindow.BandageHealhiddedCheckBox.Checked;
             }
 
             set
             {
-                Assistant.Engine.MainWindow.SafeAction(s => s.BandageHealhiddedCheckBox.Checked = value);
+                global::Assistant.EngineUI.MainWindow.SafeAction(s => s.BandageHealhiddedCheckBox.Checked = value);
             }
         }
 
@@ -150,12 +150,12 @@ namespace RazorEnhanced
         {
             get
             {
-                return Engine.MainWindow.BandageHealcountdownCheckBox.Checked;
+                return global::Assistant.EngineUI.MainWindow.BandageHealcountdownCheckBox.Checked;
             }
 
             set
             {
-                Assistant.Engine.MainWindow.SafeAction(s => s.BandageHealcountdownCheckBox.Checked = value);
+                global::Assistant.EngineUI.MainWindow.SafeAction(s => s.BandageHealcountdownCheckBox.Checked = value);
             }
         }
 
@@ -164,52 +164,52 @@ namespace RazorEnhanced
         {
             get
             {
-                return Assistant.Engine.MainWindow.BandageHealUseText.Checked;
+                return global::Assistant.EngineUI.MainWindow.BandageHealUseText.Checked;
             }
 
             set
             {
-                Assistant.Engine.MainWindow.SafeAction(s => s.BandageHealUseText.Checked = value);
-                Assistant.Engine.MainWindow.SafeAction(s => s.BandageHealUseTextSelfContent.Enabled = value);
-                Assistant.Engine.MainWindow.SafeAction(s => s.BandageHealUseTextContent.Enabled = value);
-                Assistant.Engine.MainWindow.SafeAction(s => s.BandageHealUseTarget.Enabled = !value);
-                Assistant.Engine.MainWindow.SafeAction(s => s.BandageHealIgnoreCount.Enabled = value);
+                global::Assistant.EngineUI.MainWindow.SafeAction(s => s.BandageHealUseText.Checked = value);
+                global::Assistant.EngineUI.MainWindow.SafeAction(s => s.BandageHealUseTextSelfContent.Enabled = value);
+                global::Assistant.EngineUI.MainWindow.SafeAction(s => s.BandageHealUseTextContent.Enabled = value);
+                global::Assistant.EngineUI.MainWindow.SafeAction(s => s.BandageHealUseTarget.Enabled = !value);
+                global::Assistant.EngineUI.MainWindow.SafeAction(s => s.BandageHealIgnoreCount.Enabled = value);
             }
         }
         internal static bool SelfHealIgnoreCount
         {
             get
             {
-                return Assistant.Engine.MainWindow.BandageHealIgnoreCount.Checked;
+                return global::Assistant.EngineUI.MainWindow.BandageHealIgnoreCount.Checked;
             }
 
             set
             {
-                Assistant.Engine.MainWindow.SafeAction(s => s.BandageHealIgnoreCount.Checked = value);
+                global::Assistant.EngineUI.MainWindow.SafeAction(s => s.BandageHealIgnoreCount.Checked = value);
             }
         }
         internal static string SelfHealUseTextSelfContent
         {
             get
             {
-                return Assistant.Engine.MainWindow.BandageHealUseTextSelfContent.Text;
+                return global::Assistant.EngineUI.MainWindow.BandageHealUseTextSelfContent.Text;
             }
 
             set
             {
-                Assistant.Engine.MainWindow.SafeAction(s => s.BandageHealUseTextSelfContent.Text = value);
+                global::Assistant.EngineUI.MainWindow.SafeAction(s => s.BandageHealUseTextSelfContent.Text = value);
             }
         }
         internal static string SelfHealUseTextContent
         {
             get
             {
-                return Assistant.Engine.MainWindow.BandageHealUseTextContent.Text;
+                return global::Assistant.EngineUI.MainWindow.BandageHealUseTextContent.Text;
             }
 
             set
             {
-                Assistant.Engine.MainWindow.SafeAction(s => s.BandageHealUseTextContent.Text = value);
+                global::Assistant.EngineUI.MainWindow.SafeAction(s => s.BandageHealUseTextContent.Text = value);
             }
         }
 
@@ -218,12 +218,12 @@ namespace RazorEnhanced
         {
             get
             {
-                return Assistant.Engine.MainWindow.BandageHealUseTarget.Checked;
+                return global::Assistant.EngineUI.MainWindow.BandageHealUseTarget.Checked;
             }
 
             set
             {
-                Assistant.Engine.MainWindow.SafeAction(s => s.BandageHealUseTarget.Checked = value);
+                global::Assistant.EngineUI.MainWindow.SafeAction(s => s.BandageHealUseTarget.Checked = value);
             }
         }
 
@@ -231,11 +231,11 @@ namespace RazorEnhanced
         {
             ShowCountdown = Settings.General.ReadBool("BandageHealcountdownCheckBox");
             TargetSerial = Settings.General.ReadInt("BandageHealtargetLabel");
-            Engine.MainWindow.BandageHealcustomCheckBox.Checked = Settings.General.ReadBool("BandageHealcustomCheckBox");
+            global::Assistant.EngineUI.MainWindow.BandageHealcustomCheckBox.Checked = Settings.General.ReadBool("BandageHealcustomCheckBox");
             CustomID = Settings.General.ReadInt("BandageHealcustomIDTextBox");
             CustomColor = Settings.General.ReadInt("BandageHealcustomcolorTextBox");
-            Engine.MainWindow.BandageHealdexformulaCheckBox.Checked = Settings.General.ReadBool("BandageHealdexformulaCheckBox");
-            Engine.MainWindow.BandageHealTimeWithBuf.Checked = Settings.General.ReadBool("BandageHealTimeWithBuf");
+            global::Assistant.EngineUI.MainWindow.BandageHealdexformulaCheckBox.Checked = Settings.General.ReadBool("BandageHealdexformulaCheckBox");
+            global::Assistant.EngineUI.MainWindow.BandageHealTimeWithBuf.Checked = Settings.General.ReadBool("BandageHealTimeWithBuf");
             CustomDelay = Settings.General.ReadInt("BandageHealdelayTextBox");
             HpLimit = Settings.General.ReadInt("BandageHealhpTextBox");
             MaxRange = Settings.General.ReadInt("BandageHealMaxRangeTextBox");
@@ -248,24 +248,24 @@ namespace RazorEnhanced
             SelfHealUseTextContent = Settings.General.ReadString("BandageHealUseTextContent");
             SelfHealIgnoreCount = Settings.General.ReadBool("BandageHealIgnoreCount");
 
-            Engine.MainWindow.BandageHealAutostartCheckBox.Checked = Settings.General.ReadBool("BandageHealAutostartCheckBox");
+            global::Assistant.EngineUI.MainWindow.BandageHealAutostartCheckBox.Checked = Settings.General.ReadBool("BandageHealAutostartCheckBox");
 
-            Engine.MainWindow.BandageHealtargetComboBox.Items.Clear();
-            Engine.MainWindow.BandageHealtargetComboBox.Items.Add("Self");
-            Engine.MainWindow.BandageHealtargetComboBox.Items.Add("Target");
-            Engine.MainWindow.BandageHealtargetComboBox.Items.Add("Friend");
-            Engine.MainWindow.BandageHealtargetComboBox.Items.Add("Friend Or Self");
-            Engine.MainWindow.BandageHealtargetComboBox.Text = Settings.General.ReadString("BandageHealtargetComboBox");
+            global::Assistant.EngineUI.MainWindow.BandageHealtargetComboBox.Items.Clear();
+            global::Assistant.EngineUI.MainWindow.BandageHealtargetComboBox.Items.Add("Self");
+            global::Assistant.EngineUI.MainWindow.BandageHealtargetComboBox.Items.Add("Target");
+            global::Assistant.EngineUI.MainWindow.BandageHealtargetComboBox.Items.Add("Friend");
+            global::Assistant.EngineUI.MainWindow.BandageHealtargetComboBox.Items.Add("Friend Or Self");
+            global::Assistant.EngineUI.MainWindow.BandageHealtargetComboBox.Text = Settings.General.ReadString("BandageHealtargetComboBox");
 
             if (Settings.General.ReadString("BandageHealtargetComboBox") == "Target")
             {
-                Engine.MainWindow.BandageHealsettargetButton.Enabled = true;
-                Engine.MainWindow.BandageHealtargetLabel.Enabled = true;
+                global::Assistant.EngineUI.MainWindow.BandageHealsettargetButton.Enabled = true;
+                global::Assistant.EngineUI.MainWindow.BandageHealtargetLabel.Enabled = true;
             }
             else
             {
-                Engine.MainWindow.BandageHealsettargetButton.Enabled = false;
-                Engine.MainWindow.BandageHealtargetLabel.Enabled = false;
+                global::Assistant.EngineUI.MainWindow.BandageHealsettargetButton.Enabled = false;
+                global::Assistant.EngineUI.MainWindow.BandageHealtargetLabel.Enabled = false;
             }
 
 
@@ -585,12 +585,12 @@ namespace RazorEnhanced
         /// </summary>
         public static void Start()
         {
-            if (Assistant.Engine.MainWindow.BandageHealenableCheckBox.Checked == true)
+            if (global::Assistant.EngineUI.MainWindow.BandageHealenableCheckBox.Checked == true)
             {
                 Scripts.SendMessageScriptError("Script Error: BandageHeal.Start: Bandage Heal already running");
             }
             else
-                Assistant.Engine.MainWindow.SafeAction(s => s.BandageHealenableCheckBox.Checked = true);
+                global::Assistant.EngineUI.MainWindow.SafeAction(s => s.BandageHealenableCheckBox.Checked = true);
         }
 
         /// <summary>
@@ -598,12 +598,12 @@ namespace RazorEnhanced
         /// </summary>
         public static void Stop()
         {
-            if (Assistant.Engine.MainWindow.BandageHealenableCheckBox.Checked == false)
+            if (global::Assistant.EngineUI.MainWindow.BandageHealenableCheckBox.Checked == false)
             {
                 Scripts.SendMessageScriptError("Script Error: BandageHeal.Stop: Bandage Heal already sleeping");
             }
             else
-                Assistant.Engine.MainWindow.SafeAction(s => s.BandageHealenableCheckBox.Checked = false);
+                global::Assistant.EngineUI.MainWindow.SafeAction(s => s.BandageHealenableCheckBox.Checked = false);
         }
 
         /// <summary>
@@ -612,7 +612,7 @@ namespace RazorEnhanced
         /// <returns>True: is running - False: otherwise</returns>
         public static bool Status()
         {
-            return Assistant.Engine.MainWindow.BandageHealenableCheckBox.Checked;
+            return global::Assistant.EngineUI.MainWindow.BandageHealenableCheckBox.Checked;
         }
 
         // Changed to use the World Item type because the RE type gets messed up 

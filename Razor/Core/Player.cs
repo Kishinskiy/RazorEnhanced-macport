@@ -569,7 +569,7 @@ namespace Assistant
 
             if (Client.IsOSI)
             {
-                if (TypeID != 0x03DB && !IsGhost && ((int)(e.Dir & Direction.mask)) % 2 == 0 && Engine.MainWindow.AutoOpenDoors.Checked && CheckHiddedOpenDoor())
+                if (TypeID != 0x03DB && !IsGhost && ((int)(e.Dir & Direction.mask)) % 2 == 0 && global::Assistant.EngineUI.MainWindow.AutoOpenDoors.Checked && CheckHiddedOpenDoor())
                 {
                     int x = Position.X, y = Position.Y;
                     Utility.Offset(e.Dir, ref x, ref y);
@@ -868,11 +868,11 @@ namespace Assistant
             {
                 case MsgLevel.Error:
                 case MsgLevel.Warning:
-                    hue = Engine.MainWindow.WarningColor;
+                    hue = global::Assistant.EngineUI.MainWindow.WarningColor;
                     break;
 
                 default:
-                    hue = Engine.MainWindow.SysColor;
+                    hue = global::Assistant.EngineUI.MainWindow.SysColor;
                     break;
             }
             Assistant.Client.Instance.SendToClient(new UnicodeMessage(0xFFFFFFFF, -1, MessageType.Regular, hue, 3, Language.CliLocName, "System", text));

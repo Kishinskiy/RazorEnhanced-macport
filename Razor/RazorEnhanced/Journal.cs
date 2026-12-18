@@ -10,7 +10,7 @@ using System.Threading;
 
 namespace Assistant
 {
-    public partial class MainForm : System.Windows.Forms.Form
+    public partial class MainForm : System.Windows.Forms.NativeForm
     {
         private void journalfilterdatagrid_CellEndEdit(object sender, System.Windows.Forms.DataGridViewCellEventArgs e)
         {
@@ -284,7 +284,7 @@ namespace RazorEnhanced
         /// <returns>void</returns>
         public void FilterText(string text)
         {
-            Engine.MainWindow.SafeAction(s => { s.JournalFilterDataGrid.Rows.Add(new object[] { text.ToLower() }); });
+            global::Assistant.EngineUI.MainWindow.SafeAction(s => { s.JournalFilterDataGrid.Rows.Add(new object[] { text.ToLower() }); });
             Filters.CopyJournalFilterTable();
         }
 
@@ -297,15 +297,15 @@ namespace RazorEnhanced
         {
             text = text.ToLower();
             //System.Windows.Forms.DataGridViewCell cell = journalfilterdatagrid.Rows[e.RowIndex].Cells[e.ColumnIndex];
-            for (int i = 0; i < Assistant.Engine.MainWindow.JournalFilterDataGrid.Rows.Count; i++)
+            for (int i = 0; i < global::Assistant.EngineUI.MainWindow.JournalFilterDataGrid.Rows.Count; i++)
             {
-                System.Windows.Forms.DataGridViewRow gridRow = Assistant.Engine.MainWindow.JournalFilterDataGrid.Rows[i];
+                System.Windows.Forms.DataGridViewRow gridRow = global::Assistant.EngineUI.MainWindow.JournalFilterDataGrid.Rows[i];
                 if (gridRow.IsNewRow)
                     continue;
 
                 if (text == gridRow.Cells[0].Value.ToString())
                 {
-                    Engine.MainWindow.SafeAction(s => { s.JournalFilterDataGrid.Rows.RemoveAt(i); });
+                    global::Assistant.EngineUI.MainWindow.SafeAction(s => { s.JournalFilterDataGrid.Rows.RemoveAt(i); });
                     break;
                 }
             }

@@ -3,7 +3,7 @@ using System.Windows.Forms;
 
 namespace RazorEnhanced.UI
 {
-    public partial class EnhancedFriendAddGuildManual : Form
+    public partial class EnhancedFriendAddGuildManual : NativeForm
     {
         private const string m_Title = "Enhanced Friend Manual Add Player";
 

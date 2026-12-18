@@ -20,7 +20,7 @@ using System.Windows.Forms;
 
 namespace RazorEnhanced.UI
 {
-    internal partial class EnhancedScriptEditor : Form
+    internal partial class EnhancedScriptEditor : NativeForm
     {
         private delegate void SetHighlightLineDelegate(int iline, Color color);
 
@@ -800,7 +800,7 @@ namespace RazorEnhanced.UI
             if (this.fastColoredTextBoxEditor.InvokeRequired)
             {
                 SetHighlightLineDelegate d = new(SetHighlightLine);
-                this.Invoke(d, new object[] { iline, background });
+                Assistant.NativeUI.Invoke(d, new object[] { iline, background });
             }
             else
             {
@@ -826,7 +826,7 @@ namespace RazorEnhanced.UI
                 if (this.InvokeRequired)
                 {
                     SetStatusLabelDelegate d = new(SetStatusLabel);
-                    this.Invoke(d, new object[] { text, color });
+                    Assistant.NativeUI.Invoke(d, new object[] { text, color });
                 }
                 else
                 {
@@ -846,7 +846,7 @@ namespace RazorEnhanced.UI
             if (this.InvokeRequired)
             {
                 SetRecordButtonDelegate d = new(SetRecordButton);
-                this.Invoke(d, new object[] { text });
+                Assistant.NativeUI.Invoke(d, new object[] { text });
             }
             else
             {
@@ -859,7 +859,7 @@ namespace RazorEnhanced.UI
             if (this.fastColoredTextBoxEditor.InvokeRequired)
             {
                 GetFastTextBoxTextDelegate d = new(GetFastTextBoxText);
-                return (string)this.Invoke(d, null);
+                return (string)Assistant.NativeUI.Invoke(d, null);
             }
             else
             {
@@ -895,7 +895,7 @@ namespace RazorEnhanced.UI
             if (this.textBoxDebug.InvokeRequired)
             {
                 SetTracebackDelegate d = new(SetTracebackOutput);
-                this.Invoke(d, new object[] { text });
+                Assistant.NativeUI.Invoke(d, new object[] { text });
             }
             else
             {
@@ -914,7 +914,7 @@ namespace RazorEnhanced.UI
                 if (this.outputConsole.InvokeRequired)
                 {
                     SetTracebackDelegate d = new(SetErrorBox);
-                    this.Invoke(d, new object[] { text });
+                    Assistant.NativeUI.Invoke(d, new object[] { text });
                 }
                 else
                 {
@@ -1032,7 +1032,7 @@ namespace RazorEnhanced.UI
 
         private static void Gumpinspector_close(object sender, EventArgs e)
         {
-            Assistant.Engine.MainWindow.GumpInspectorEnable = false;
+            global::Assistant.EngineUI.MainWindow.GumpInspectorEnable = false;
         }
 
         private void ToolStripButtonSearch_Click(object sender, EventArgs e)
@@ -1048,7 +1048,7 @@ namespace RazorEnhanced.UI
         {
 
 
-            OpenFileDialog open = new()
+            RazorEnhanced.UI.NativeOpenFileDialog open = new()
             {
                 Filter = "Script Files|*.py;*.txt;*.uos;*.cs",
                 RestoreDirectory = true
@@ -1127,7 +1127,7 @@ namespace RazorEnhanced.UI
             }
 
 
-            SaveFileDialog save = new()
+            RazorEnhanced.UI.NativeSaveFileDialog save = new()
             {
                 Filter = filter,
                 RestoreDirectory = true
@@ -1228,7 +1228,7 @@ namespace RazorEnhanced.UI
                         }
                         else
                         {
-                            SaveFileDialog save = new()
+                            RazorEnhanced.UI.NativeSaveFileDialog save = new()
                             {
                                 Filter = "Script Files|*.py|Script Files|*.txt|C# Files|*.cs",
                                 FileName = m_Script.Fullpath
@@ -1302,7 +1302,7 @@ namespace RazorEnhanced.UI
 
         internal static void InspectGumps()
         {
-            foreach (Form f in System.Windows.Forms.Application.OpenForms)
+            foreach (Form f in Assistant.NativeUI.OpenForms)
             {
                 if (f is EnhancedGumpInspector af)
                 {
@@ -1686,7 +1686,7 @@ namespace RazorEnhanced.UI
 
         private void ToolStripInspectAlias_Click(object sender, EventArgs e)
         {
-            foreach (Form f in System.Windows.Forms.Application.OpenForms)
+            foreach (Form f in Assistant.NativeUI.OpenForms)
             {
                 if (f is EnhancedObjectInspector af)
                 {

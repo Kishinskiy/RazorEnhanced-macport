@@ -147,10 +147,6 @@ namespace Assistant
             }
         }
 
-        //internal static string ExePath { get { return Process.GetCurrentProcess().MainModule.FileName; } }
-        internal static MainForm MainWindow { get { return MainWnd; } }
-        internal static Form ActiveWindow { get { return m_ActiveWnd; } set { m_ActiveWnd = value; } }
-
         // Blocco parametri salvataggio uscita
         internal static int MainWindowX { get { return m_MainWindowX; } set { m_MainWindowX = value; } }
 
@@ -177,8 +173,6 @@ namespace Assistant
 
         internal static string ShardList { get; private set; }
 
-        public static MainForm MainWnd;
-        private static Form m_ActiveWnd;
         private static bool m_cdeppresent = true;
         private static int m_ToolBarX;
         private static int m_ToolBarY;
@@ -194,7 +188,7 @@ namespace Assistant
         {
 
 
-            Application.ThreadException += ApplicationThreadException;
+            Application.ThreadException += EngineUI.ApplicationThreadException;
             AppDomain.CurrentDomain.UnhandledException += CurrentDomainOnUnhandledException;
             Thread.CurrentThread.Name = "Razor Main Thread";
 
@@ -292,13 +286,5 @@ namespace Assistant
             Environment.Exit(0);
         }
 
-        private static void ApplicationThreadException(object sender, ThreadExceptionEventArgs e)
-        {
-            if (e.Exception is FileNotFoundException || e.Exception is FileLoadException || e.Exception is BadImageFormatException) 
-                if (Assistant.Engine.MainWindow != null)
-                    Assistant.Engine.MainWindow.DisableRecorder();
-            else
-                LogCrash(e.Exception);
-        }
     }
 }

@@ -4,7 +4,7 @@ using System.Windows.Forms;
 
 namespace Assistant
 {
-    public partial class MainForm : System.Windows.Forms.Form
+    public partial class MainForm : NativeForm
     {
         internal Label LocationToolBarLabel { get { return locationToolBarLabel; } }
         internal CheckBox LockToolBarCheckBox { get { return lockToolBarCheckBox; } }
@@ -138,7 +138,7 @@ namespace Assistant
 
         private void ToolBarItemTarget_Callback(bool loc, Assistant.Serial serial, Assistant.Point3D pt, ushort itemid)
         {
-            this.Invoke((MethodInvoker)delegate
+            Assistant.NativeUI.Invoke((MethodInvoker)delegate
             {
                 int index = toolboxcountComboBox.SelectedIndex;
                 Assistant.Item item = Assistant.World.FindItem(serial);

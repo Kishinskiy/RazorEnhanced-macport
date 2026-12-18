@@ -5,7 +5,7 @@ using System.Windows.Forms;
 
 namespace RazorEnhanced.UI
 {
-    public partial class EnhancedAutolootEditItemProps : Form
+    public partial class EnhancedAutolootEditItemProps : NativeForm
     {
         private readonly List<AutoLoot.AutoLootItem.Property> m_proplist = new();
         private readonly string m_name;

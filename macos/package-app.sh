@@ -19,7 +19,7 @@ APP_NAME="Razor Enhanced"
 OUT_DIR="${APP_OUT_DIR:-$ROOT/dist}"
 APP="$OUT_DIR/$APP_NAME.app"
 SRC="$ROOT/bin/x64/$CONFIG"
-LAUNCHER_SRC="$ROOT/macos/RazorEnhanced-launcher.sh"
+NATIVE_UI_SRC="$ROOT/macos/NativeUI/Sources"
 
 if [ "${1:-}" = "--install" ]; then
     INSTALL_DIR="${APP_INSTALL_DIR:-/Applications}"
@@ -41,16 +41,41 @@ mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 # Managed binaries, dependencies, config and user profiles.
 cp -R "$SRC/." "$APP/Contents/MacOS/"
 rm -f "$APP/Contents/MacOS/mono-machine.config"
+rm -f "$APP/Contents/MacOS/libgdiplus.dylib"
+rm -f "$APP/Contents/MacOS/libgdiplus.0.dylib"
+rm -f "$APP/Contents/MacOS/RazorEnhanced"
+chmod +x "$APP/Contents/MacOS/RazorEnhanced.exe"
 find "$APP" -name '.DS_Store' -delete 2>/dev/null || true
 
-install -m 0755 "$LAUNCHER_SRC" "$APP/Contents/MacOS/RazorEnhanced"
+# Stock Mono libgdiplus (CoreGraphics backend, no X11/XQuartz dependency).
+# ClassicUO's embedded Mono monoconfig resolves libgdiplus.0.dylib from the
+# plugin directory.
+if [ -f "$MONO_PREFIX/lib/libgdiplus.0.dylib" ]; then
+    cp "$MONO_PREFIX/lib/libgdiplus.0.dylib" "$APP/Contents/MacOS/libgdiplus.0.dylib"
+    ln -sfn libgdiplus.0.dylib "$APP/Contents/MacOS/libgdiplus.dylib"
+else
+    echo "libgdiplus.0.dylib not found in $MONO_PREFIX/lib" >&2
+    exit 1
+fi
 
-# Mono machine config template; the launcher substitutes the current bundle
-# path at startup so the app also works if moved outside /Applications.
-sed \
-    -e 's|target="[^"]*libgdiplus.dylib"|target="__APP_BUNDLE_DIR__/libgdiplus-x11.dylib"|g' \
-    -e 's|<dllmap dll="libX11" target="libX11.dylib" os="!windows" />|<dllmap dll="libX11" target="/opt/X11/lib/libX11.6.dylib" os="!windows" />|' \
-    "$MONO_PREFIX/etc/mono/config" > "$APP/Contents/Resources/mono-machine.config.in"
+# Use Mono framework's WinForms/System.Drawing builds for the headless
+# object-model UI (ClassicUO bundles variants that call CreateGraphics even
+# for non-visible controls, which is unsupported without a window handle).
+for dll in System.Drawing.dll System.Windows.Forms.dll; do
+    if [ -f "$MONO_PREFIX/lib/mono/4.5/$dll" ]; then
+        cp -L "$MONO_PREFIX/lib/mono/4.5/$dll" "$APP/Contents/MacOS/$dll"
+    fi
+done
+
+# Native SwiftUI/AppKit host application (no XQuartz, no bash launcher).
+if ! command -v /usr/bin/swiftc >/dev/null 2>&1; then
+    echo "swiftc not found; install Xcode command line tools" >&2
+    exit 1
+fi
+/usr/bin/swiftc -swift-version 5 -O \
+    -framework SwiftUI -framework AppKit \
+    "$NATIVE_UI_SRC"/*.swift \
+    -o "$APP/Contents/MacOS/RazorEnhancedUI"
 
 # App icon from the existing Razor Enhanced icon.
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/razor-icon.XXXXXX")"
@@ -83,7 +108,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
     <key>CFBundleDisplayName</key>
     <string>$APP_NAME</string>
     <key>CFBundleExecutable</key>
-    <string>RazorEnhanced</string>
+    <string>RazorEnhancedUI</string>
     <key>CFBundleIdentifier</key>
     <string>com.razorenhanced.macos</string>
     <key>CFBundleInfoDictionaryVersion</key>
@@ -97,7 +122,9 @@ cat > "$APP/Contents/Info.plist" <<PLIST
     <key>CFBundleIconFile</key>
     <string>RazorEnhanced</string>
     <key>LSMinimumSystemVersion</key>
-    <string>10.15</string>
+    <string>12.0</string>
+    <key>NSPrincipalClass</key>
+    <string>NSApplication</string>
     <key>LSApplicationCategoryType</key>
     <string>public.app-category.games</string>
     <key>NSHighResolutionCapable</key>

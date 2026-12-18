@@ -6,7 +6,7 @@ using System.Windows.Forms;
 
 namespace Assistant
 {
-    public partial class MainForm : System.Windows.Forms.Form
+    public partial class MainForm : NativeForm
     {
         internal ComboBox ProfilesComboBox { get { return profilesComboBox; } }
 
@@ -55,17 +55,17 @@ namespace Assistant
         // must be run in ui thread
         internal void changeProfile(string profileName)
         {
-            int newIndex = Assistant.Engine.MainWindow.ProfilesComboBox.FindStringExact(profileName);
+            int newIndex = global::Assistant.EngineUI.MainWindow.ProfilesComboBox.FindStringExact(profileName);
             if (newIndex == -1)
             {
                 Misc.SendMessage(String.Format("Unable to find profile {0}", profileName), 54, true);
                 return;
             }
 
-            if (profileName != Assistant.Engine.MainWindow.ProfilesComboBox.SelectedValue)
+            if (profileName != global::Assistant.EngineUI.MainWindow.ProfilesComboBox.SelectedValue)
             {
                 RazorEnhanced.Profiles.ProfileChange(profileName);
-                Engine.MainWindow.ProfilesComboBox.SelectedIndex = Engine.MainWindow.ProfilesComboBox.FindString(profileName);
+                global::Assistant.EngineUI.MainWindow.ProfilesComboBox.SelectedIndex = global::Assistant.EngineUI.MainWindow.ProfilesComboBox.FindString(profileName);
             }
         }
 

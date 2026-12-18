@@ -129,9 +129,9 @@ namespace RazorEnhanced
             bool hotTextFocused = false;
             bool hotTextMasterFocused = false;
             bool macroHotTextFocused = false;
-            Engine.MainWindow.SafeAction(s => hotTextFocused = s.HotKeyTextBox.Focused);
-            Engine.MainWindow.SafeAction(s => hotTextMasterFocused = s.HotKeyKeyMasterTextBox.Focused);
-            Engine.MainWindow.SafeAction(s => macroHotTextFocused = s.MacroHotKeyTextBox != null && s.MacroHotKeyTextBox.Focused);
+            global::Assistant.EngineUI.MainWindow.SafeAction(s => hotTextFocused = s.HotKeyTextBox.Focused);
+            global::Assistant.EngineUI.MainWindow.SafeAction(s => hotTextMasterFocused = s.HotKeyKeyMasterTextBox.Focused);
+            global::Assistant.EngineUI.MainWindow.SafeAction(s => macroHotTextFocused = s.MacroHotKeyTextBox != null && s.MacroHotKeyTextBox.Focused);
             if (!hotTextFocused && !hotTextMasterFocused && !macroHotTextFocused)
             {
                 if (k == RazorEnhanced.Settings.General.ReadKey("HotKeyMasterKey"))         // Pressione master key abilita o disabilita
@@ -139,13 +139,13 @@ namespace RazorEnhanced
                     if (RazorEnhanced.Settings.General.ReadBool("HotKeyEnable"))
                     {
                         RazorEnhanced.Settings.General.WriteBool("HotKeyEnable", false);
-                        Engine.MainWindow.SafeAction(s => s.HotKeyStatusLabel.Text = "Status: Disable");
+                        global::Assistant.EngineUI.MainWindow.SafeAction(s => s.HotKeyStatusLabel.Text = "Status: Disable");
                         if (World.Player != null)
                             RazorEnhanced.Misc.SendMessage("HotKey: DISABLED", 37, false);
                     }
                     else
                     {
-                        Engine.MainWindow.SafeAction(s => s.HotKeyStatusLabel.Text = "Status: Enable");
+                        global::Assistant.EngineUI.MainWindow.SafeAction(s => s.HotKeyStatusLabel.Text = "Status: Enable");
                         RazorEnhanced.Settings.General.WriteBool("HotKeyEnable", true);
                         if (World.Player != null)
                             RazorEnhanced.Misc.SendMessage("HotKey: ENABLED", 168, false);
@@ -156,21 +156,21 @@ namespace RazorEnhanced
             if (hotTextFocused)                // In caso di assegnazione hotKey normale
             {
                 m_key = k;
-                //Engine.MainWindow.HotKeyTextBox.Text = KeyString(k);
-                Engine.MainWindow.SafeAction(s => s.HotKeyTextBox.Text = KeyString(k));
+                //global::Assistant.EngineUI.MainWindow.HotKeyTextBox.Text = KeyString(k);
+                global::Assistant.EngineUI.MainWindow.SafeAction(s => s.HotKeyTextBox.Text = KeyString(k));
                 return false;
             }
             else if (macroHotTextFocused)                // Macro tab hotkey assignment
             {
                 m_key = k;
-                Engine.MainWindow.SafeAction(s => s.MacroHotKeyTextBox.Text = KeyString(k));
+                global::Assistant.EngineUI.MainWindow.SafeAction(s => s.MacroHotKeyTextBox.Text = KeyString(k));
                 return false;
             }
             else if (hotTextMasterFocused)                // In caso di assegnazione hotKey primaria
             {
                 m_masterkey = k;
-                //Engine.MainWindow.HotKeyKeyMasterTextBox.Text = KeyString(k);
-                Engine.MainWindow.SafeAction(s => s.HotKeyKeyMasterTextBox.Text = KeyString(k));
+                //global::Assistant.EngineUI.MainWindow.HotKeyKeyMasterTextBox.Text = KeyString(k);
+                global::Assistant.EngineUI.MainWindow.SafeAction(s => s.HotKeyKeyMasterTextBox.Text = KeyString(k));
                 return false;
             }
             else    // Esecuzine reale
@@ -483,10 +483,10 @@ namespace RazorEnhanced
             switch (function)
             {
                 case "Graphic Filter Trigger ON/OFF":
-                    if (Engine.MainWindow.MobFilterCheckBox.Checked)
-                        Engine.MainWindow.MobFilterCheckBox.Checked = false;
+                    if (global::Assistant.EngineUI.MainWindow.MobFilterCheckBox.Checked)
+                        global::Assistant.EngineUI.MainWindow.MobFilterCheckBox.Checked = false;
                     else
-                        Engine.MainWindow.MobFilterCheckBox.Checked = true;
+                        global::Assistant.EngineUI.MainWindow.MobFilterCheckBox.Checked = true;
                     break;
 
                 default:
@@ -512,14 +512,14 @@ namespace RazorEnhanced
             switch (function)
             {
                 case "Auto Remount Trigger ON/OFF":
-                    if (Engine.MainWindow.RemountCheckbox.Checked)
-                        Engine.MainWindow.RemountCheckbox.Checked = false;
+                    if (global::Assistant.EngineUI.MainWindow.RemountCheckbox.Checked)
+                        global::Assistant.EngineUI.MainWindow.RemountCheckbox.Checked = false;
                     else
-                        Engine.MainWindow.RemountCheckbox.Checked = true;
+                        global::Assistant.EngineUI.MainWindow.RemountCheckbox.Checked = true;
                     break;
 
                 case "Auto Remount Set Mount":
-                    Engine.MainWindow.AutoRemountSetMount();
+                    global::Assistant.EngineUI.MainWindow.AutoRemountSetMount();
                     break;
 
                 default:
@@ -532,14 +532,14 @@ namespace RazorEnhanced
             switch (function)
             {
                 case "Auto Carver Trigger ON/OFF":
-                    if (Engine.MainWindow.AutoCarverCheckBox.Checked)
-                        Engine.MainWindow.AutoCarverCheckBox.Checked = false;
+                    if (global::Assistant.EngineUI.MainWindow.AutoCarverCheckBox.Checked)
+                        global::Assistant.EngineUI.MainWindow.AutoCarverCheckBox.Checked = false;
                     else
-                        Engine.MainWindow.AutoCarverCheckBox.Checked = true;
+                        global::Assistant.EngineUI.MainWindow.AutoCarverCheckBox.Checked = true;
                     break;
 
                 case "Auto Carver Set Blade":
-                    Engine.MainWindow.AutoCarverSetBlade();
+                    global::Assistant.EngineUI.MainWindow.AutoCarverSetBlade();
                     break;
 
                 default:
@@ -552,14 +552,14 @@ namespace RazorEnhanced
             switch (function)
             {
                 case "Bone Cutter Trigger ON/OFF":
-                    if (Engine.MainWindow.BoneCutterCheckBox.Checked)
-                        Engine.MainWindow.BoneCutterCheckBox.Checked = false;
+                    if (global::Assistant.EngineUI.MainWindow.BoneCutterCheckBox.Checked)
+                        global::Assistant.EngineUI.MainWindow.BoneCutterCheckBox.Checked = false;
                     else
-                        Engine.MainWindow.BoneCutterCheckBox.Checked = true;
+                        global::Assistant.EngineUI.MainWindow.BoneCutterCheckBox.Checked = true;
                     break;
 
                 case "Bone Cutter Set Blade":
-                    Engine.MainWindow.BoneCutterSetBlade();
+                    global::Assistant.EngineUI.MainWindow.BoneCutterSetBlade();
                     break;
 
                 default:
@@ -580,15 +580,15 @@ namespace RazorEnhanced
                     break;
 
                 case "Restock Set Source Bag":
-                    Engine.MainWindow.RestockSetSource();
+                    global::Assistant.EngineUI.MainWindow.RestockSetSource();
                     break;
 
                 case "Restock Set Destination Bag":
-                    Engine.MainWindow.RestockSetDestination();
+                    global::Assistant.EngineUI.MainWindow.RestockSetDestination();
                     break;
 
                 case "Restock Add Item":
-                    Engine.MainWindow.RestockAddItem();
+                    global::Assistant.EngineUI.MainWindow.RestockAddItem();
                     break;
 
                 default:
@@ -664,7 +664,7 @@ namespace RazorEnhanced
                     break;
 
                 case "Sell Set Source Bag":
-                    Engine.MainWindow.SellAgentSetBag();
+                    global::Assistant.EngineUI.MainWindow.SellAgentSetBag();
                     break;
 
                 default:
@@ -684,11 +684,11 @@ namespace RazorEnhanced
                     break;
 
                 case "Autoloot Set Bag":
-                    Engine.MainWindow.AutolootSetBag();
+                    global::Assistant.EngineUI.MainWindow.AutolootSetBag();
                     break;
 
                 case "Autoloot Add Item":
-                    Engine.MainWindow.AutolootAddItem();
+                    global::Assistant.EngineUI.MainWindow.AutolootAddItem();
                     break;
 
                 default:
@@ -708,11 +708,11 @@ namespace RazorEnhanced
                     break;
 
                 case "Scavenger Set Bag":
-                    Engine.MainWindow.ScavengerSetBag();
+                    global::Assistant.EngineUI.MainWindow.ScavengerSetBag();
                     break;
 
                 case "Scavenger Add Item":
-                    Engine.MainWindow.ScavengerAddItem();
+                    global::Assistant.EngineUI.MainWindow.ScavengerAddItem();
                     break;
 
                 default:
@@ -733,15 +733,15 @@ namespace RazorEnhanced
                     break;
 
                 case "Organizer Set Source Bag":
-                    Engine.MainWindow.OrganizerSetSource();
+                    global::Assistant.EngineUI.MainWindow.OrganizerSetSource();
                     break;
 
                 case "Organizer Set Destination Bag":
-                    Engine.MainWindow.OrganizerSetDestination();
+                    global::Assistant.EngineUI.MainWindow.OrganizerSetDestination();
                     break;
 
                 case "Organizer Add Item":
-                    Engine.MainWindow.OrganizerAddItem();
+                    global::Assistant.EngineUI.MainWindow.OrganizerAddItem();
                     break;
 
                 default:
@@ -931,7 +931,7 @@ namespace RazorEnhanced
                         if (m != World.Player)
                             Assistant.Client.Instance.SendToServer(new SingleClick(m.Serial));
 
-                        if (Assistant.Engine.MainWindow.LastTargTextFlags.Checked)
+                        if (global::Assistant.EngineUI.MainWindow.LastTargTextFlags.Checked)
                             Targeting.CheckTextFlags(m);
                     }
                     foreach (Assistant.Item i in World.Items.Values)
@@ -955,7 +955,7 @@ namespace RazorEnhanced
                         if (m != World.Player)
                             Assistant.Client.Instance.SendToServer(new SingleClick(m.Serial));
 
-                        if (Assistant.Engine.MainWindow.LastTargTextFlags.Checked)
+                        if (global::Assistant.EngineUI.MainWindow.LastTargTextFlags.Checked)
                             Targeting.CheckTextFlags(m);
                     }
                     break;
@@ -993,7 +993,7 @@ namespace RazorEnhanced
             }
             else
             {
-                RazorEnhanced.Player.ChatSay(Engine.MainWindow.SpeechHue, function);
+                RazorEnhanced.Player.ChatSay(global::Assistant.EngineUI.MainWindow.SpeechHue, function);
             }
         }
 
@@ -1667,299 +1667,299 @@ namespace RazorEnhanced
         internal static void Init()
         {
             // BLocco generico
-            Engine.MainWindow.HotKeyKeyMasterLabel.Text = "ON/OFF Key: " + KeyString(RazorEnhanced.Settings.General.ReadKey("HotKeyMasterKey"));
+            global::Assistant.EngineUI.MainWindow.HotKeyKeyMasterLabel.Text = "ON/OFF Key: " + KeyString(RazorEnhanced.Settings.General.ReadKey("HotKeyMasterKey"));
 
             if (RazorEnhanced.Settings.General.ReadBool("HotKeyEnable"))
-                Engine.MainWindow.HotKeyStatusLabel.Text = "Status: Enabled";
+                global::Assistant.EngineUI.MainWindow.HotKeyStatusLabel.Text = "Status: Enabled";
             else
-                Engine.MainWindow.HotKeyStatusLabel.Text = "Status: Disabled";
+                global::Assistant.EngineUI.MainWindow.HotKeyStatusLabel.Text = "Status: Disabled";
 
             // Parametri lista
-            Engine.MainWindow.HotKeyTreeView.Nodes.Clear();
-            Engine.MainWindow.HotKeyTreeView.Nodes.Add("HotKeys");
-            Engine.MainWindow.HotKeyTreeView.Nodes[0].Nodes.Add("General");
+            global::Assistant.EngineUI.MainWindow.HotKeyTreeView.Nodes.Clear();
+            global::Assistant.EngineUI.MainWindow.HotKeyTreeView.Nodes.Add("HotKeys");
+            global::Assistant.EngineUI.MainWindow.HotKeyTreeView.Nodes[0].Nodes.Add("General");
 
             // General
             List<HotKeyData> keylist = RazorEnhanced.Settings.HotKey.ReadGroup("General");
             foreach (HotKeyData keydata in keylist)
-                Engine.MainWindow.HotKeyTreeView.Nodes[0].Nodes[0].Nodes.Add(GenerateNode(keydata));
+                global::Assistant.EngineUI.MainWindow.HotKeyTreeView.Nodes[0].Nodes[0].Nodes.Add(GenerateNode(keydata));
 
             // Actions
-            Engine.MainWindow.HotKeyTreeView.Nodes[0].Nodes.Add("Actions");
+            global::Assistant.EngineUI.MainWindow.HotKeyTreeView.Nodes[0].Nodes.Add("Actions");
             keylist = RazorEnhanced.Settings.HotKey.ReadGroup("Actions");
             foreach (HotKeyData keydata in keylist)
-                Engine.MainWindow.HotKeyTreeView.Nodes[0].Nodes[1].Nodes.Add(GenerateNode(keydata));
+                global::Assistant.EngineUI.MainWindow.HotKeyTreeView.Nodes[0].Nodes[1].Nodes.Add(GenerateNode(keydata));
 
             // Actions -> Use
-            Engine.MainWindow.HotKeyTreeView.Nodes[0].Nodes[1].Nodes.Add("Use");
+            global::Assistant.EngineUI.MainWindow.HotKeyTreeView.Nodes[0].Nodes[1].Nodes.Add("Use");
             keylist = RazorEnhanced.Settings.HotKey.ReadGroup("Use");
             foreach (HotKeyData keydata in keylist)
-                Engine.MainWindow.HotKeyTreeView.Nodes[0].Nodes[1].Nodes[4].Nodes.Add(GenerateNode(keydata));
+                global::Assistant.EngineUI.MainWindow.HotKeyTreeView.Nodes[0].Nodes[1].Nodes[4].Nodes.Add(GenerateNode(keydata));
 
             // Actions -> Show Names
-            Engine.MainWindow.HotKeyTreeView.Nodes[0].Nodes[1].Nodes.Add("Show Names");
+            global::Assistant.EngineUI.MainWindow.HotKeyTreeView.Nodes[0].Nodes[1].Nodes.Add("Show Names");
             keylist = RazorEnhanced.Settings.HotKey.ReadGroup("Show Names");
             foreach (HotKeyData keydata in keylist)
-                Engine.MainWindow.HotKeyTreeView.Nodes[0].Nodes[1].Nodes[5].Nodes.Add(GenerateNode(keydata));
+                global::Assistant.EngineUI.MainWindow.HotKeyTreeView.Nodes[0].Nodes[1].Nodes[5].Nodes.Add(GenerateNode(keydata));
 
             // Actions -> Per Commands
-            Engine.MainWindow.HotKeyTreeView.Nodes[0].Nodes[1].Nodes.Add("Pet Commands");
+            global::Assistant.EngineUI.MainWindow.HotKeyTreeView.Nodes[0].Nodes[1].Nodes.Add("Pet Commands");
             keylist = RazorEnhanced.Settings.HotKey.ReadGroup("Pet Commands");
             foreach (HotKeyData keydata in keylist)
-                Engine.MainWindow.HotKeyTreeView.Nodes[0].Nodes[1].Nodes[6].Nodes.Add(GenerateNode(keydata));
+                global::Assistant.EngineUI.MainWindow.HotKeyTreeView.Nodes[0].Nodes[1].Nodes[6].Nodes.Add(GenerateNode(keydata));
 
             // Agents
-            Engine.MainWindow.HotKeyTreeView.Nodes[0].Nodes.Add("Agents");
+            global::Assistant.EngineUI.MainWindow.HotKeyTreeView.Nodes[0].Nodes.Add("Agents");
 
             // Agent Autoloot
-            Engine.MainWindow.HotKeyTreeView.Nodes[0].Nodes[2].Nodes.Add("Autoloot");
+            global::Assistant.EngineUI.MainWindow.HotKeyTreeView.Nodes[0].Nodes[2].Nodes.Add("Autoloot");
             keylist = RazorEnhanced.Settings.HotKey.ReadGroup("AgentAutoloot");
             foreach (HotKeyData keydata in keylist)
-                Engine.MainWindow.HotKeyTreeView.Nodes[0].Nodes[2].Nodes[0].Nodes.Add(GenerateNode(keydata));
+                global::Assistant.EngineUI.MainWindow.HotKeyTreeView.Nodes[0].Nodes[2].Nodes[0].Nodes.Add(GenerateNode(keydata));
 
             // Agent Scavenger
-            Engine.MainWindow.HotKeyTreeView.Nodes[0].Nodes[2].Nodes.Add("Scavenger");
+            global::Assistant.EngineUI.MainWindow.HotKeyTreeView.Nodes[0].Nodes[2].Nodes.Add("Scavenger");
             keylist = RazorEnhanced.Settings.HotKey.ReadGroup("AgentScavenger");
             foreach (HotKeyData keydata in keylist)
-                Engine.MainWindow.HotKeyTreeView.Nodes[0].Nodes[2].Nodes[1].Nodes.Add(GenerateNode(keydata));
+                global::Assistant.EngineUI.MainWindow.HotKeyTreeView.Nodes[0].Nodes[2].Nodes[1].Nodes.Add(GenerateNode(keydata));
 
             // Organizer Agent
-            Engine.MainWindow.HotKeyTreeView.Nodes[0].Nodes[2].Nodes.Add("Organizer");
+            global::Assistant.EngineUI.MainWindow.HotKeyTreeView.Nodes[0].Nodes[2].Nodes.Add("Organizer");
             keylist = RazorEnhanced.Settings.HotKey.ReadGroup("AgentOrganizer");
             foreach (HotKeyData keydata in keylist)
-                Engine.MainWindow.HotKeyTreeView.Nodes[0].Nodes[2].Nodes[2].Nodes.Add(GenerateNode(keydata));
+                global::Assistant.EngineUI.MainWindow.HotKeyTreeView.Nodes[0].Nodes[2].Nodes[2].Nodes.Add(GenerateNode(keydata));
 
             // Sell Agent
-            Engine.MainWindow.HotKeyTreeView.Nodes[0].Nodes[2].Nodes.Add("Sell");
+            global::Assistant.EngineUI.MainWindow.HotKeyTreeView.Nodes[0].Nodes[2].Nodes.Add("Sell");
             keylist = RazorEnhanced.Settings.HotKey.ReadGroup("AgentSell");
             foreach (HotKeyData keydata in keylist)
-                Engine.MainWindow.HotKeyTreeView.Nodes[0].Nodes[2].Nodes[3].Nodes.Add(GenerateNode(keydata));
+                global::Assistant.EngineUI.MainWindow.HotKeyTreeView.Nodes[0].Nodes[2].Nodes[3].Nodes.Add(GenerateNode(keydata));
 
             // Buy Agent
-            Engine.MainWindow.HotKeyTreeView.Nodes[0].Nodes[2].Nodes.Add("Buy");
+            global::Assistant.EngineUI.MainWindow.HotKeyTreeView.Nodes[0].Nodes[2].Nodes.Add("Buy");
             keylist = RazorEnhanced.Settings.HotKey.ReadGroup("AgentBuy");
             foreach (HotKeyData keydata in keylist)
-                Engine.MainWindow.HotKeyTreeView.Nodes[0].Nodes[2].Nodes[4].Nodes.Add(GenerateNode(keydata));
+                global::Assistant.EngineUI.MainWindow.HotKeyTreeView.Nodes[0].Nodes[2].Nodes[4].Nodes.Add(GenerateNode(keydata));
 
             // Dress Agent
-            Engine.MainWindow.HotKeyTreeView.Nodes[0].Nodes[2].Nodes.Add("Dress");
+            global::Assistant.EngineUI.MainWindow.HotKeyTreeView.Nodes[0].Nodes[2].Nodes.Add("Dress");
             keylist = RazorEnhanced.Settings.HotKey.ReadGroup("AgentDress");
             foreach (HotKeyData keydata in keylist)
-                Engine.MainWindow.HotKeyTreeView.Nodes[0].Nodes[2].Nodes[5].Nodes.Add(GenerateNode(keydata));
+                global::Assistant.EngineUI.MainWindow.HotKeyTreeView.Nodes[0].Nodes[2].Nodes[5].Nodes.Add(GenerateNode(keydata));
 
             // Agents -> Dress List
-            Engine.MainWindow.HotKeyTreeView.Nodes[0].Nodes[2].Nodes[5].Nodes.Add("DList", "List");
+            global::Assistant.EngineUI.MainWindow.HotKeyTreeView.Nodes[0].Nodes[2].Nodes[5].Nodes.Add("DList", "List");
             keylist = RazorEnhanced.Settings.HotKey.ReadDress();
             foreach (HotKeyData keydata in keylist)
-                Engine.MainWindow.HotKeyTreeView.Nodes[0].Nodes[2].Nodes[5].Nodes[3].Nodes.Add(GenerateNode(keydata));
+                global::Assistant.EngineUI.MainWindow.HotKeyTreeView.Nodes[0].Nodes[2].Nodes[5].Nodes[3].Nodes.Add(GenerateNode(keydata));
 
             // Restock Agent
-            Engine.MainWindow.HotKeyTreeView.Nodes[0].Nodes[2].Nodes.Add("Restock");
+            global::Assistant.EngineUI.MainWindow.HotKeyTreeView.Nodes[0].Nodes[2].Nodes.Add("Restock");
             keylist = RazorEnhanced.Settings.HotKey.ReadGroup("AgentRestock");
             foreach (HotKeyData keydata in keylist)
-                Engine.MainWindow.HotKeyTreeView.Nodes[0].Nodes[2].Nodes[6].Nodes.Add(GenerateNode(keydata));
+                global::Assistant.EngineUI.MainWindow.HotKeyTreeView.Nodes[0].Nodes[2].Nodes[6].Nodes.Add(GenerateNode(keydata));
 
             // Bandage Heal agent
-            Engine.MainWindow.HotKeyTreeView.Nodes[0].Nodes[2].Nodes.Add("Bandage Heal");
+            global::Assistant.EngineUI.MainWindow.HotKeyTreeView.Nodes[0].Nodes[2].Nodes.Add("Bandage Heal");
             keylist = RazorEnhanced.Settings.HotKey.ReadGroup("AgentBandage");
             foreach (HotKeyData keydata in keylist)
-                Engine.MainWindow.HotKeyTreeView.Nodes[0].Nodes[2].Nodes[7].Nodes.Add(GenerateNode(keydata));
+                global::Assistant.EngineUI.MainWindow.HotKeyTreeView.Nodes[0].Nodes[2].Nodes[7].Nodes.Add(GenerateNode(keydata));
 
             // BoneCutter agent
-            Engine.MainWindow.HotKeyTreeView.Nodes[0].Nodes[2].Nodes.Add("Bone Cutter");
+            global::Assistant.EngineUI.MainWindow.HotKeyTreeView.Nodes[0].Nodes[2].Nodes.Add("Bone Cutter");
             keylist = RazorEnhanced.Settings.HotKey.ReadGroup("AgentBoneCutter");
             foreach (HotKeyData keydata in keylist)
-                Engine.MainWindow.HotKeyTreeView.Nodes[0].Nodes[2].Nodes[8].Nodes.Add(GenerateNode(keydata));
+                global::Assistant.EngineUI.MainWindow.HotKeyTreeView.Nodes[0].Nodes[2].Nodes[8].Nodes.Add(GenerateNode(keydata));
 
             // AutoCarver agent
-            Engine.MainWindow.HotKeyTreeView.Nodes[0].Nodes[2].Nodes.Add("Auto Carver");
+            global::Assistant.EngineUI.MainWindow.HotKeyTreeView.Nodes[0].Nodes[2].Nodes.Add("Auto Carver");
             keylist = RazorEnhanced.Settings.HotKey.ReadGroup("AgentAutoCarver");
             foreach (HotKeyData keydata in keylist)
-                Engine.MainWindow.HotKeyTreeView.Nodes[0].Nodes[2].Nodes[9].Nodes.Add(GenerateNode(keydata));
+                global::Assistant.EngineUI.MainWindow.HotKeyTreeView.Nodes[0].Nodes[2].Nodes[9].Nodes.Add(GenerateNode(keydata));
 
             // AutoRemount agent
-            Engine.MainWindow.HotKeyTreeView.Nodes[0].Nodes[2].Nodes.Add("Auto Remount");
+            global::Assistant.EngineUI.MainWindow.HotKeyTreeView.Nodes[0].Nodes[2].Nodes.Add("Auto Remount");
             keylist = RazorEnhanced.Settings.HotKey.ReadGroup("AgentAutoRemount");
             foreach (HotKeyData keydata in keylist)
-                Engine.MainWindow.HotKeyTreeView.Nodes[0].Nodes[2].Nodes[10].Nodes.Add(GenerateNode(keydata));
+                global::Assistant.EngineUI.MainWindow.HotKeyTreeView.Nodes[0].Nodes[2].Nodes[10].Nodes.Add(GenerateNode(keydata));
 
             // AutoRemount agent
-            Engine.MainWindow.HotKeyTreeView.Nodes[0].Nodes[2].Nodes.Add("Graphics Filter");
+            global::Assistant.EngineUI.MainWindow.HotKeyTreeView.Nodes[0].Nodes[2].Nodes.Add("Graphics Filter");
             keylist = RazorEnhanced.Settings.HotKey.ReadGroup("AgentGraphFilter");
             foreach (HotKeyData keydata in keylist)
-                Engine.MainWindow.HotKeyTreeView.Nodes[0].Nodes[2].Nodes[11].Nodes.Add(GenerateNode(keydata));
+                global::Assistant.EngineUI.MainWindow.HotKeyTreeView.Nodes[0].Nodes[2].Nodes[11].Nodes.Add(GenerateNode(keydata));
 
             // Friend  agent
-            Engine.MainWindow.HotKeyTreeView.Nodes[0].Nodes[2].Nodes.Add("Friend");
+            global::Assistant.EngineUI.MainWindow.HotKeyTreeView.Nodes[0].Nodes[2].Nodes.Add("Friend");
             keylist = RazorEnhanced.Settings.HotKey.ReadGroup("AgentFriend");
             foreach (HotKeyData keydata in keylist)
-                Engine.MainWindow.HotKeyTreeView.Nodes[0].Nodes[2].Nodes[12].Nodes.Add(GenerateNode(keydata));
+                global::Assistant.EngineUI.MainWindow.HotKeyTreeView.Nodes[0].Nodes[2].Nodes[12].Nodes.Add(GenerateNode(keydata));
 
 
             // Combats
-            Engine.MainWindow.HotKeyTreeView.Nodes[0].Nodes.Add("Combat");
+            global::Assistant.EngineUI.MainWindow.HotKeyTreeView.Nodes[0].Nodes.Add("Combat");
 
             // Combat  --> Abilities
-            Engine.MainWindow.HotKeyTreeView.Nodes[0].Nodes[3].Nodes.Add("Abilities");
+            global::Assistant.EngineUI.MainWindow.HotKeyTreeView.Nodes[0].Nodes[3].Nodes.Add("Abilities");
             keylist = RazorEnhanced.Settings.HotKey.ReadGroup("Abilities");
             foreach (HotKeyData keydata in keylist)
-                Engine.MainWindow.HotKeyTreeView.Nodes[0].Nodes[3].Nodes[0].Nodes.Add(GenerateNode(keydata));
+                global::Assistant.EngineUI.MainWindow.HotKeyTreeView.Nodes[0].Nodes[3].Nodes[0].Nodes.Add(GenerateNode(keydata));
 
             // Combat  --> Attack
-            Engine.MainWindow.HotKeyTreeView.Nodes[0].Nodes[3].Nodes.Add("Attack");
+            global::Assistant.EngineUI.MainWindow.HotKeyTreeView.Nodes[0].Nodes[3].Nodes.Add("Attack");
             keylist = RazorEnhanced.Settings.HotKey.ReadGroup("Attack");
             foreach (HotKeyData keydata in keylist)
-                Engine.MainWindow.HotKeyTreeView.Nodes[0].Nodes[3].Nodes[1].Nodes.Add(GenerateNode(keydata));
+                global::Assistant.EngineUI.MainWindow.HotKeyTreeView.Nodes[0].Nodes[3].Nodes[1].Nodes.Add(GenerateNode(keydata));
 
             // Combat  --> Bandage
-            Engine.MainWindow.HotKeyTreeView.Nodes[0].Nodes[3].Nodes.Add("Bandage");
+            global::Assistant.EngineUI.MainWindow.HotKeyTreeView.Nodes[0].Nodes[3].Nodes.Add("Bandage");
             keylist = RazorEnhanced.Settings.HotKey.ReadGroup("Bandage");
             foreach (HotKeyData keydata in keylist)
-                Engine.MainWindow.HotKeyTreeView.Nodes[0].Nodes[3].Nodes[2].Nodes.Add(GenerateNode(keydata));
+                global::Assistant.EngineUI.MainWindow.HotKeyTreeView.Nodes[0].Nodes[3].Nodes[2].Nodes.Add(GenerateNode(keydata));
 
             // Combat  --> Consumable
-            Engine.MainWindow.HotKeyTreeView.Nodes[0].Nodes[3].Nodes.Add("Consumable");
+            global::Assistant.EngineUI.MainWindow.HotKeyTreeView.Nodes[0].Nodes[3].Nodes.Add("Consumable");
 
             // Combat  --> Consumable --> Potions
-            Engine.MainWindow.HotKeyTreeView.Nodes[0].Nodes[3].Nodes[3].Nodes.Add("Potions");
+            global::Assistant.EngineUI.MainWindow.HotKeyTreeView.Nodes[0].Nodes[3].Nodes[3].Nodes.Add("Potions");
             keylist = RazorEnhanced.Settings.HotKey.ReadGroup("Potions");
             foreach (HotKeyData keydata in keylist)
-                Engine.MainWindow.HotKeyTreeView.Nodes[0].Nodes[3].Nodes[3].Nodes[0].Nodes.Add(GenerateNode(keydata));
+                global::Assistant.EngineUI.MainWindow.HotKeyTreeView.Nodes[0].Nodes[3].Nodes[3].Nodes[0].Nodes.Add(GenerateNode(keydata));
 
             // Combat --> Consumable --> Other
-            Engine.MainWindow.HotKeyTreeView.Nodes[0].Nodes[3].Nodes[3].Nodes.Add("Other");
+            global::Assistant.EngineUI.MainWindow.HotKeyTreeView.Nodes[0].Nodes[3].Nodes[3].Nodes.Add("Other");
             keylist = RazorEnhanced.Settings.HotKey.ReadGroup("Other");
             foreach (HotKeyData keydata in keylist)
-                Engine.MainWindow.HotKeyTreeView.Nodes[0].Nodes[3].Nodes[3].Nodes[1].Nodes.Add(GenerateNode(keydata));
+                global::Assistant.EngineUI.MainWindow.HotKeyTreeView.Nodes[0].Nodes[3].Nodes[3].Nodes[1].Nodes.Add(GenerateNode(keydata));
 
             // Combat --> Hands
-            Engine.MainWindow.HotKeyTreeView.Nodes[0].Nodes[3].Nodes.Add("Hands");
+            global::Assistant.EngineUI.MainWindow.HotKeyTreeView.Nodes[0].Nodes[3].Nodes.Add("Hands");
             keylist = RazorEnhanced.Settings.HotKey.ReadGroup("Hands");
             foreach (HotKeyData keydata in keylist)
-                Engine.MainWindow.HotKeyTreeView.Nodes[0].Nodes[3].Nodes[4].Nodes.Add(GenerateNode(keydata));
+                global::Assistant.EngineUI.MainWindow.HotKeyTreeView.Nodes[0].Nodes[3].Nodes[4].Nodes.Add(GenerateNode(keydata));
 
             // Combat --> Hands -> Equip Wands
-            Engine.MainWindow.HotKeyTreeView.Nodes[0].Nodes[3].Nodes.Add("Equip Wands");
+            global::Assistant.EngineUI.MainWindow.HotKeyTreeView.Nodes[0].Nodes[3].Nodes.Add("Equip Wands");
             keylist = RazorEnhanced.Settings.HotKey.ReadGroup("Equip Wands");
             foreach (HotKeyData keydata in keylist)
-                Engine.MainWindow.HotKeyTreeView.Nodes[0].Nodes[3].Nodes[5].Nodes.Add(GenerateNode(keydata));
+                global::Assistant.EngineUI.MainWindow.HotKeyTreeView.Nodes[0].Nodes[3].Nodes[5].Nodes.Add(GenerateNode(keydata));
 
             // Skills
-            Engine.MainWindow.HotKeyTreeView.Nodes[0].Nodes.Add("Skills");
+            global::Assistant.EngineUI.MainWindow.HotKeyTreeView.Nodes[0].Nodes.Add("Skills");
             keylist = RazorEnhanced.Settings.HotKey.ReadGroup("Skills");
             foreach (HotKeyData keydata in keylist)
-                Engine.MainWindow.HotKeyTreeView.Nodes[0].Nodes[4].Nodes.Add(GenerateNode(keydata));
+                global::Assistant.EngineUI.MainWindow.HotKeyTreeView.Nodes[0].Nodes[4].Nodes.Add(GenerateNode(keydata));
 
             // Spells
-            Engine.MainWindow.HotKeyTreeView.Nodes[0].Nodes.Add("Spells");
+            global::Assistant.EngineUI.MainWindow.HotKeyTreeView.Nodes[0].Nodes.Add("Spells");
             keylist = RazorEnhanced.Settings.HotKey.ReadGroup("SpellsAgent");
             foreach (HotKeyData keydata in keylist)
-                Engine.MainWindow.HotKeyTreeView.Nodes[0].Nodes[5].Nodes.Add(GenerateNode(keydata));
+                global::Assistant.EngineUI.MainWindow.HotKeyTreeView.Nodes[0].Nodes[5].Nodes.Add(GenerateNode(keydata));
 
             // Spells -- > Magery
-            Engine.MainWindow.HotKeyTreeView.Nodes[0].Nodes[5].Nodes.Add("Magery");
+            global::Assistant.EngineUI.MainWindow.HotKeyTreeView.Nodes[0].Nodes[5].Nodes.Add("Magery");
             keylist = RazorEnhanced.Settings.HotKey.ReadGroup("SpellsMagery");
             foreach (HotKeyData keydata in keylist)
-                Engine.MainWindow.HotKeyTreeView.Nodes[0].Nodes[5].Nodes[6].Nodes.Add(GenerateNode(keydata));
+                global::Assistant.EngineUI.MainWindow.HotKeyTreeView.Nodes[0].Nodes[5].Nodes[6].Nodes.Add(GenerateNode(keydata));
 
             // Spells -- > Necro
-            Engine.MainWindow.HotKeyTreeView.Nodes[0].Nodes[5].Nodes.Add("Necro");
+            global::Assistant.EngineUI.MainWindow.HotKeyTreeView.Nodes[0].Nodes[5].Nodes.Add("Necro");
             keylist = RazorEnhanced.Settings.HotKey.ReadGroup("SpellsNecro");
             foreach (HotKeyData keydata in keylist)
-                Engine.MainWindow.HotKeyTreeView.Nodes[0].Nodes[5].Nodes[7].Nodes.Add(GenerateNode(keydata));
+                global::Assistant.EngineUI.MainWindow.HotKeyTreeView.Nodes[0].Nodes[5].Nodes[7].Nodes.Add(GenerateNode(keydata));
 
             // Spells -- > Bushido
-            Engine.MainWindow.HotKeyTreeView.Nodes[0].Nodes[5].Nodes.Add("Bushido");
+            global::Assistant.EngineUI.MainWindow.HotKeyTreeView.Nodes[0].Nodes[5].Nodes.Add("Bushido");
             keylist = RazorEnhanced.Settings.HotKey.ReadGroup("SpellsBushido");
             foreach (HotKeyData keydata in keylist)
-                Engine.MainWindow.HotKeyTreeView.Nodes[0].Nodes[5].Nodes[8].Nodes.Add(GenerateNode(keydata));
+                global::Assistant.EngineUI.MainWindow.HotKeyTreeView.Nodes[0].Nodes[5].Nodes[8].Nodes.Add(GenerateNode(keydata));
 
             // Spells -- > Ninjitsu
-            Engine.MainWindow.HotKeyTreeView.Nodes[0].Nodes[5].Nodes.Add("Ninjitsu");
+            global::Assistant.EngineUI.MainWindow.HotKeyTreeView.Nodes[0].Nodes[5].Nodes.Add("Ninjitsu");
             keylist = RazorEnhanced.Settings.HotKey.ReadGroup("SpellsNinjitsu");
             foreach (HotKeyData keydata in keylist)
-                Engine.MainWindow.HotKeyTreeView.Nodes[0].Nodes[5].Nodes[9].Nodes.Add(GenerateNode(keydata));
+                global::Assistant.EngineUI.MainWindow.HotKeyTreeView.Nodes[0].Nodes[5].Nodes[9].Nodes.Add(GenerateNode(keydata));
 
             // Spells -- > Spellweaving
-            Engine.MainWindow.HotKeyTreeView.Nodes[0].Nodes[5].Nodes.Add("Spellweaving");
+            global::Assistant.EngineUI.MainWindow.HotKeyTreeView.Nodes[0].Nodes[5].Nodes.Add("Spellweaving");
             keylist = RazorEnhanced.Settings.HotKey.ReadGroup("SpellsSpellweaving");
             foreach (HotKeyData keydata in keylist)
-                Engine.MainWindow.HotKeyTreeView.Nodes[0].Nodes[5].Nodes[10].Nodes.Add(GenerateNode(keydata));
+                global::Assistant.EngineUI.MainWindow.HotKeyTreeView.Nodes[0].Nodes[5].Nodes[10].Nodes.Add(GenerateNode(keydata));
 
             // Spells -- > Mysticism
-            Engine.MainWindow.HotKeyTreeView.Nodes[0].Nodes[5].Nodes.Add("Mysticism");
+            global::Assistant.EngineUI.MainWindow.HotKeyTreeView.Nodes[0].Nodes[5].Nodes.Add("Mysticism");
             keylist = RazorEnhanced.Settings.HotKey.ReadGroup("SpellsMysticism");
             foreach (HotKeyData keydata in keylist)
-                Engine.MainWindow.HotKeyTreeView.Nodes[0].Nodes[5].Nodes[11].Nodes.Add(GenerateNode(keydata));
+                global::Assistant.EngineUI.MainWindow.HotKeyTreeView.Nodes[0].Nodes[5].Nodes[11].Nodes.Add(GenerateNode(keydata));
 
             // Spells -- > Chivalry
-            Engine.MainWindow.HotKeyTreeView.Nodes[0].Nodes[5].Nodes.Add("Chivalry");
+            global::Assistant.EngineUI.MainWindow.HotKeyTreeView.Nodes[0].Nodes[5].Nodes.Add("Chivalry");
             keylist = RazorEnhanced.Settings.HotKey.ReadGroup("SpellsChivalry");
             foreach (HotKeyData keydata in keylist)
-                Engine.MainWindow.HotKeyTreeView.Nodes[0].Nodes[5].Nodes[12].Nodes.Add(GenerateNode(keydata));
+                global::Assistant.EngineUI.MainWindow.HotKeyTreeView.Nodes[0].Nodes[5].Nodes[12].Nodes.Add(GenerateNode(keydata));
 
             // Spells -- > Mastery
-            Engine.MainWindow.HotKeyTreeView.Nodes[0].Nodes[5].Nodes.Add("Mastery");
+            global::Assistant.EngineUI.MainWindow.HotKeyTreeView.Nodes[0].Nodes[5].Nodes.Add("Mastery");
             keylist = RazorEnhanced.Settings.HotKey.ReadGroup("SpellsMastery");
             foreach (HotKeyData keydata in keylist)
-                Engine.MainWindow.HotKeyTreeView.Nodes[0].Nodes[5].Nodes[13].Nodes.Add(GenerateNode(keydata));
+                global::Assistant.EngineUI.MainWindow.HotKeyTreeView.Nodes[0].Nodes[5].Nodes[13].Nodes.Add(GenerateNode(keydata));
 
             // Spells -- > Cleric
-            Engine.MainWindow.HotKeyTreeView.Nodes[0].Nodes[5].Nodes.Add("Cleric");
+            global::Assistant.EngineUI.MainWindow.HotKeyTreeView.Nodes[0].Nodes[5].Nodes.Add("Cleric");
             keylist = RazorEnhanced.Settings.HotKey.ReadGroup("SpellsCleric");
             foreach (HotKeyData keydata in keylist)
-                Engine.MainWindow.HotKeyTreeView.Nodes[0].Nodes[5].Nodes[14].Nodes.Add(GenerateNode(keydata));
+                global::Assistant.EngineUI.MainWindow.HotKeyTreeView.Nodes[0].Nodes[5].Nodes[14].Nodes.Add(GenerateNode(keydata));
 
             // Spells -- > Druid
-            Engine.MainWindow.HotKeyTreeView.Nodes[0].Nodes[5].Nodes.Add("Druid");
+            global::Assistant.EngineUI.MainWindow.HotKeyTreeView.Nodes[0].Nodes[5].Nodes.Add("Druid");
             keylist = RazorEnhanced.Settings.HotKey.ReadGroup("SpellsDruid");
             foreach (HotKeyData keydata in keylist)
-                Engine.MainWindow.HotKeyTreeView.Nodes[0].Nodes[5].Nodes[15].Nodes.Add(GenerateNode(keydata));
+                global::Assistant.EngineUI.MainWindow.HotKeyTreeView.Nodes[0].Nodes[5].Nodes[15].Nodes.Add(GenerateNode(keydata));
 
             // Target
-            Engine.MainWindow.HotKeyTreeView.Nodes[0].Nodes.Add("Target");
+            global::Assistant.EngineUI.MainWindow.HotKeyTreeView.Nodes[0].Nodes.Add("Target");
             keylist = RazorEnhanced.Settings.HotKey.ReadGroup("Target");
             foreach (HotKeyData keydata in keylist)
-                Engine.MainWindow.HotKeyTreeView.Nodes[0].Nodes[6].Nodes.Add(GenerateNode(keydata));
+                global::Assistant.EngineUI.MainWindow.HotKeyTreeView.Nodes[0].Nodes[6].Nodes.Add(GenerateNode(keydata));
 
             // Target -> List
-            Engine.MainWindow.HotKeyTreeView.Nodes[0].Nodes[6].Nodes.Add("TList", "List");
+            global::Assistant.EngineUI.MainWindow.HotKeyTreeView.Nodes[0].Nodes[6].Nodes.Add("TList", "List");
             keylist = RazorEnhanced.Settings.HotKey.ReadTarget();
             foreach (HotKeyData keydata in keylist)
-                Engine.MainWindow.HotKeyTreeView.Nodes[0].Nodes[6].Nodes[9].Nodes.Add(GenerateNode(keydata));
+                global::Assistant.EngineUI.MainWindow.HotKeyTreeView.Nodes[0].Nodes[6].Nodes[9].Nodes.Add(GenerateNode(keydata));
 
             // Script
-            Engine.MainWindow.HotKeyTreeView.Nodes[0].Nodes.Add("Script");
+            global::Assistant.EngineUI.MainWindow.HotKeyTreeView.Nodes[0].Nodes.Add("Script");
             keylist = RazorEnhanced.Settings.HotKey.ReadGroup("Script");
             foreach (HotKeyData keydata in keylist)
-                Engine.MainWindow.HotKeyTreeView.Nodes[0].Nodes[7].Nodes.Add(GenerateNode(keydata));
+                global::Assistant.EngineUI.MainWindow.HotKeyTreeView.Nodes[0].Nodes[7].Nodes.Add(GenerateNode(keydata));
 
             // Script -> List
-            Engine.MainWindow.HotKeyTreeView.Nodes[0].Nodes[7].Nodes.Add("SList", "List");
+            global::Assistant.EngineUI.MainWindow.HotKeyTreeView.Nodes[0].Nodes[7].Nodes.Add("SList", "List");
             keylist = RazorEnhanced.Settings.HotKey.ReadScript();
-            Engine.MainWindow.GridScriptComboBox.Items.Clear();
+            global::Assistant.EngineUI.MainWindow.GridScriptComboBox.Items.Clear();
             foreach (HotKeyData keydata in keylist)
             {
-                Engine.MainWindow.GridScriptComboBox.Items.Add(keydata.Name); // refresh script spellgrid
-                Engine.MainWindow.HotKeyTreeView.Nodes[0].Nodes[7].Nodes[1].Nodes.Add(GenerateNode(keydata));
+                global::Assistant.EngineUI.MainWindow.GridScriptComboBox.Items.Add(keydata.Name); // refresh script spellgrid
+                global::Assistant.EngineUI.MainWindow.HotKeyTreeView.Nodes[0].Nodes[7].Nodes[1].Nodes.Add(GenerateNode(keydata));
             }
 
             // Virtue
-            Engine.MainWindow.HotKeyTreeView.Nodes[0].Nodes.Add("Virtue");
+            global::Assistant.EngineUI.MainWindow.HotKeyTreeView.Nodes[0].Nodes.Add("Virtue");
             keylist = RazorEnhanced.Settings.HotKey.ReadGroup("UseVirtue");
             foreach (HotKeyData keydata in keylist)
-                Engine.MainWindow.HotKeyTreeView.Nodes[0].Nodes[8].Nodes.Add(GenerateNode(keydata));
+                global::Assistant.EngineUI.MainWindow.HotKeyTreeView.Nodes[0].Nodes[8].Nodes.Add(GenerateNode(keydata));
 
             // Macro
-            Engine.MainWindow.HotKeyTreeView.Nodes[0].Nodes.Add("Macro");
+            global::Assistant.EngineUI.MainWindow.HotKeyTreeView.Nodes[0].Nodes.Add("Macro");
 
             // Macro -> List
-            Engine.MainWindow.HotKeyTreeView.Nodes[0].Nodes[9].Nodes.Add("MList", "List");
+            global::Assistant.EngineUI.MainWindow.HotKeyTreeView.Nodes[0].Nodes[9].Nodes.Add("MList", "List");
             keylist = RazorEnhanced.Settings.HotKey.ReadMacro();
             foreach (HotKeyData keydata in keylist)
-                Engine.MainWindow.HotKeyTreeView.Nodes[0].Nodes[9].Nodes[0].Nodes.Add(GenerateNode(keydata));
+                global::Assistant.EngineUI.MainWindow.HotKeyTreeView.Nodes[0].Nodes[9].Nodes[0].Nodes.Add(GenerateNode(keydata));
 
-            Engine.MainWindow.HotKeyTreeView.Nodes[0].Expand();
+            global::Assistant.EngineUI.MainWindow.HotKeyTreeView.Nodes[0].Expand();
         }
 
         private static TreeNode GenerateNode(HotKeyData keydata)
@@ -1992,7 +1992,7 @@ namespace RazorEnhanced
         {
             try
             {
-                var mlistNode = Engine.MainWindow.HotKeyTreeView.Nodes[0].Nodes[9].Nodes[0]; // MList
+                var mlistNode = global::Assistant.EngineUI.MainWindow.HotKeyTreeView.Nodes[0].Nodes[9].Nodes[0]; // MList
                 foreach (TreeNode node in mlistNode.Nodes)
                 {
                     if (node.Name == macroName)
@@ -2025,7 +2025,7 @@ namespace RazorEnhanced
                 {
                     RazorEnhanced.Settings.HotKey.UnassignKey(m_key);
                     RazorEnhanced.Settings.HotKey.UpdateKey(name, m_key, passkey);
-                    UpdateOldTreeView(Assistant.Engine.MainWindow.HotKeyTreeView.Nodes, m_key);
+                    UpdateOldTreeView(global::Assistant.EngineUI.MainWindow.HotKeyTreeView.Nodes, m_key);
                     node.Text = node.Name + " ( " + KeyString(m_key) + " )";
                     node.ForeColor = System.Drawing.Color.DarkGreen;
                 }
@@ -2051,7 +2051,7 @@ namespace RazorEnhanced
                 {
                     RazorEnhanced.Settings.HotKey.UnassignKey(m_key);
                     RazorEnhanced.Settings.HotKey.UpdateTargetKey(name, m_key, passkey);
-                    UpdateOldTreeView(Assistant.Engine.MainWindow.HotKeyTreeView.Nodes, m_key);
+                    UpdateOldTreeView(global::Assistant.EngineUI.MainWindow.HotKeyTreeView.Nodes, m_key);
                     node.Text = node.Name + " ( " + KeyString(m_key) + " )";
                     node.ForeColor = System.Drawing.Color.DarkGreen;
                 }
@@ -2076,7 +2076,7 @@ namespace RazorEnhanced
                 {
                     RazorEnhanced.Settings.HotKey.UnassignKey(m_key);
                     RazorEnhanced.Settings.HotKey.UpdateDressKey(name, m_key, passkey);
-                    UpdateOldTreeView(Assistant.Engine.MainWindow.HotKeyTreeView.Nodes, m_key);
+                    UpdateOldTreeView(global::Assistant.EngineUI.MainWindow.HotKeyTreeView.Nodes, m_key);
                     node.Text = node.Name + " ( " + KeyString(m_key) + " )";
                     node.ForeColor = System.Drawing.Color.DarkGreen;
                 }
@@ -2101,12 +2101,12 @@ namespace RazorEnhanced
                 {
                     RazorEnhanced.Settings.HotKey.UnassignKey(m_key);
                     Scripts.UpdateScriptKey(name, m_key, passkey);
-                    UpdateOldTreeView(Assistant.Engine.MainWindow.HotKeyTreeView.Nodes, m_key);
+                    UpdateOldTreeView(global::Assistant.EngineUI.MainWindow.HotKeyTreeView.Nodes, m_key);
                     node.Text = node.Name + " ( " + KeyString(m_key) + " )";
                     node.ForeColor = System.Drawing.Color.DarkGreen;
                 }
             }
-            Assistant.Engine.MainWindow.UpdateScriptGridKey();
+            global::Assistant.EngineUI.MainWindow.UpdateScriptGridKey();
         }
 
         internal static void UpdateMacroKey(TreeNode node, bool passkey)
@@ -2127,7 +2127,7 @@ namespace RazorEnhanced
                 {
                     RazorEnhanced.Settings.HotKey.UnassignKey(m_key);
                     Macros.MacroManager.UpdateMacroKey(name, m_key, passkey);
-                    UpdateOldTreeView(Assistant.Engine.MainWindow.HotKeyTreeView.Nodes, m_key);
+                    UpdateOldTreeView(global::Assistant.EngineUI.MainWindow.HotKeyTreeView.Nodes, m_key);
                     node.Text = node.Name + " ( " + KeyString(m_key) + " )";
                     node.ForeColor = System.Drawing.Color.DarkGreen;
                 }
@@ -2139,7 +2139,7 @@ namespace RazorEnhanced
             if (!RazorEnhanced.Settings.HotKey.AssignedKey(m_masterkey))
             {
                 RazorEnhanced.Settings.General.WriteKey("HotKeyMasterKey", RazorEnhanced.HotKey.m_masterkey);
-                Assistant.Engine.MainWindow.HotKeyKeyMasterLabel.Text = "ON/OFF Key: " + KeyString(RazorEnhanced.HotKey.m_masterkey);
+                global::Assistant.EngineUI.MainWindow.HotKeyKeyMasterLabel.Text = "ON/OFF Key: " + KeyString(RazorEnhanced.HotKey.m_masterkey);
             }
             else
             {
@@ -2150,7 +2150,7 @@ namespace RazorEnhanced
                 {
                     RazorEnhanced.Settings.HotKey.UnassignKey(m_masterkey);
                     RazorEnhanced.Settings.General.WriteKey("HotKeyMasterKey", RazorEnhanced.HotKey.m_masterkey);
-                    Assistant.Engine.MainWindow.HotKeyKeyMasterLabel.Text = "ON/OFF Key: " + KeyString(RazorEnhanced.HotKey.m_masterkey);
+                    global::Assistant.EngineUI.MainWindow.HotKeyKeyMasterLabel.Text = "ON/OFF Key: " + KeyString(RazorEnhanced.HotKey.m_masterkey);
                 }
             }
         }
@@ -2161,7 +2161,7 @@ namespace RazorEnhanced
             if (group == "SList")
             {
                 Scripts.UpdateScriptKey(name, Keys.None, true);
-                Assistant.Engine.MainWindow.UpdateScriptGridKey();
+                global::Assistant.EngineUI.MainWindow.UpdateScriptGridKey();
             }
             else if (group == "MList")
             {
@@ -2181,7 +2181,7 @@ namespace RazorEnhanced
         internal static void ClearMasterKey()
         {
             RazorEnhanced.Settings.General.WriteKey("HotKeyMasterKey", Keys.None);
-            Assistant.Engine.MainWindow.HotKeyKeyMasterLabel.Text = "ON/OFF Key: " + KeyString(RazorEnhanced.Settings.General.ReadKey("HotKeyMasterKey"));
+            global::Assistant.EngineUI.MainWindow.HotKeyKeyMasterLabel.Text = "ON/OFF Key: " + KeyString(RazorEnhanced.Settings.General.ReadKey("HotKeyMasterKey"));
         }
 
         private static bool UseItemByIdHue(Assistant.Item cont, ushort find, int hue)

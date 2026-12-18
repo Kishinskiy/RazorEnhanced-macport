@@ -611,8 +611,12 @@
     <Compile Include="RazorEnhanced\Gumps.cs" />
     <Compile Include="Core\DLLImport.cs" />
     <Compile Include="RazorEnhanced\MacDefaults.cs" />
+    <Compile Include="Core\EngineUI.cs" />
+    <Compile Include="RazorEnhanced\NativeUI.cs" />
     <Compile Include="RazorEnhanced\Shards.cs" />
     <Compile Include="RazorEnhanced\Trade.cs" />
+    <Compile Include="RazorEnhanced\UI\MsgBox.cs" />
+    <Compile Include="RazorEnhanced\UI\NativeFileDialog.cs" />
     <Compile Include="RazorEnhanced\UI\RE_MessageBox.cs">
       <SubType>Form</SubType>
     </Compile>

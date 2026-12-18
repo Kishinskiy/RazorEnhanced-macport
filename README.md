@@ -18,72 +18,48 @@ Curently Requires: **.Net Framework 4.8**
 
 This branch is focused exclusively on macOS. Windows/Linux platform backends,
 the Windows-only classic OSI client injection (`Loader.dll` / `Crypt.dll`) and
-their build files have been removed. Razor Enhanced runs its launcher UI under
-Mono/WinForms through XQuartz and starts **ClassicUO directly** with Razor
-loaded as a plugin — **ClassicUOLauncher is not required**.
+their build files have been removed. **XQuartz/X11 is not required**: the UI is
+hosted by a native SwiftUI/AppKit application and starts **ClassicUO directly**
+with Razor loaded as a plugin — **ClassicUOLauncher is not required**.
 
 Requirements:
 
-- [Mono MDK](https://www.mono-project.com/download/stable/) (mono + msbuild)
-- [XQuartz](https://www.xquartz.org/) (log out and back in after installing)
+- [Mono MDK](https://www.mono-project.com/download/stable/)
+- Xcode command line tools (`swiftc` with SwiftUI/AppKit)
 - [ClassicUO](https://www.classicuo.org/) installed with its native
   `ClassicUO.bin.osx` binary (for example in `/Applications/ClassicUO`)
 - Ultima Online data files (for example `~/UOClassic` containing `client.exe`)
 
-Build and run:
+Build and install:
 
 ```sh
 make            # restores NuGet packages and builds bin/x64/Debug
-make run        # launches the Razor Enhanced macOS launcher
 make app        # packages dist/Razor Enhanced.app
 make install-app # packages and installs /Applications/Razor Enhanced.app
+make run        # builds the app and opens the launcher
 ```
 
-The `.app` bundle contains all managed binaries, configs, profiles, the
-X11-enabled `libgdiplus` and a native launcher script that starts the Mono
-WinForms UI through XQuartz. It can also be launched from Finder, Spotlight or
-`open -a "Razor Enhanced"`.
+Launch **Razor Enhanced** from Applications/Finder/Spotlight. The native
+launcher lets you manage shards and starts `ClassicUO.bin.osx` with
+`-plugins .../RazorEnhanced.exe`.
 
-If Mono is installed in a non-standard location, pass its prefix:
+### Architecture
 
-```sh
-make MONO_PREFIX=$HOME/mono/Library/Frameworks/Mono.framework/Versions/Current
-```
-
-### Standalone macOS launcher
-
-`make run` opens the Razor Enhanced Launcher. It auto-detects the UO folder
-(`~/UOClassic`, `~/uo`, ...) and the ClassicUO native binary
-(`/Applications/ClassicUO/ClassicUO.bin.osx`), and migrates old Windows-style
-shard entries to the macOS paths. If ClassicUO's own `settings_*.json` is
-present, its profile name, server, port and UO directory are used as defaults;
-existing shard values can still be edited in the launcher or via
-`Profiles/RazorEnhanced.shards`.
-
-Pressing **Launch ClassicUO** starts `ClassicUO.bin.osx` directly with
-`-plugins .../RazorEnhanced.exe`, without ClassicUOLauncher, using the required
-macOS environment:
-
-- `MONO_CONFIG` pointing at ClassicUO's own `monoconfig` (never the system
-  Mono machine config, which breaks ClassicUO's embedded runtime);
-- `MONO_MWF_MAC_FORCE_X11=1`, `DISPLAY` from XQuartz's launchd socket, and
-  `DYLD_FALLBACK_LIBRARY_PATH` including Razor's output directory, XQuartz and
-  the Mono framework libraries;
-- working directory set to the ClassicUO installation directory.
-
-ClassicUO then loads Razor Enhanced in-process and the Razor window opens.
-
-### macOS specifics
-
-- The stock macOS `libgdiplus` shipped with Mono has **no X11 support**, so
-  the repository carries `macos/libgdiplus-x11.dylib` (libgdiplus 6.1 rebuilt
-  against Mono's bundled cairo/glib/etc. and XQuartz). `make` copies it into
-  the output, creates the `libgdiplus.0.dylib` / `libgdiplus.dylib` symlinks
-  expected by ClassicUO's Mono dllmap, and generates a Mono machine config
-  (`MONO_CONFIG`) that maps `gdiplus` to it and `libX11` to `/opt/X11/lib`.
-  See `macos/README.md` for rebuild instructions.
-- `make run` forces the X11 WinForms backend (`MONO_MWF_MAC_FORCE_X11=1`)
-  and uses the socket registered by XQuartz with launchd.
+- `RazorEnhancedUI` — native SwiftUI/AppKit executable in the app bundle. It
+  renders the launcher, starts a loopback TCP bridge and launches ClassicUO.
+- `RazorEnhanced.exe` — the .NET plugin loaded into ClassicUO's embedded Mono.
+  Its existing WinForms UI code runs as a **headless control model** on a
+  dedicated UI thread (no X11, no window handles). It serializes form/control
+  snapshots to the native host and applies user actions back to the headless
+  controls, so all existing Razor logic and event handlers are reused.
+- The native host renders standard controls (buttons, checkboxes, text fields,
+  lists, tables, tabs, dialogs, …) as macOS controls. Modal dialogs such as
+  `Select a Hue`, autoloot list editors and message boxes open as native windows.
+- Mono's stock CoreGraphics `libgdiplus.0.dylib` is bundled — no XQuartz library
+  is needed. ClassicUO itself is native Cocoa/SDL and never required XQuartz.
+- If ClassicUO is started without the Razor Enhanced launcher, the plugin still
+  runs in headless native mode (the game works, but no Razor windows are shown);
+  use the Razor Enhanced app to get the full native UI.
 
 macOS permissions (System Settings → Privacy & Security):
 
@@ -97,10 +73,10 @@ Notes:
   the platform-independent `Config/LinuxKeyMap.json`. The key map is loaded
   without `FileSystemWatcher` (unsupported for app-bundle paths on Mono/macOS
   and previously crashed the plugin on the first hotkey).
-- XQuartz does not follow macOS input-source switches. The launcher configures
-  US/Russian X11 layouts and keeps the active layout in sync with the current
-  macOS input source. Inside Razor Enhanced switch with **Ctrl+Space** or
-  **Alt+Shift**.
+- The native host uses the macOS input source directly, so standard macOS
+  layout switching works without X11-specific workarounds.
+- The stock macOS `libgdiplus`/Mono WinForms are used only as a headless object
+  model. File/folder pickers use native macOS panels (via `osascript`).
 - Screenshots use `CGWindowListCreateImage`; video recording (Accord FFMPEG,
   Windows x86 natives) is disabled on macOS.
 - `Misc.SendToClient` synthesizes CGEvents on macOS, since X11 `SendKeys`

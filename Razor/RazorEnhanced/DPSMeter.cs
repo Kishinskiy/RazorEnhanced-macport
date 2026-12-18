@@ -101,24 +101,24 @@ namespace RazorEnhanced
         /// </summary>
         public static void Start()
         {
-            if (Assistant.Engine.MainWindow.DPSMeterStartB.Enabled)
-                Engine.MainWindow.SafeAction(s => s.DPSMeterStartB.PerformClick());
+            if (global::Assistant.EngineUI.MainWindow.DPSMeterStartB.Enabled)
+                global::Assistant.EngineUI.MainWindow.SafeAction(s => s.DPSMeterStartB.PerformClick());
         }
         /// <summary>
         /// Stop DPSMeter engine.
         /// </summary>
         public static void Stop()
         {
-            if (Assistant.Engine.MainWindow.DPSMeterStopB.Enabled)
-                Engine.MainWindow.SafeAction(s => s.DPSMeterStopB.PerformClick());
+            if (global::Assistant.EngineUI.MainWindow.DPSMeterStopB.Enabled)
+                global::Assistant.EngineUI.MainWindow.SafeAction(s => s.DPSMeterStopB.PerformClick());
         }
         /// <summary>
         /// Pause DPSMeter data recording.
         /// </summary>
         public static void Pause()
         {
-            if (Assistant.Engine.MainWindow.DPSMeterPauseB.Enabled)
-                Engine.MainWindow.SafeAction(s => s.DPSMeterPauseB.PerformClick());
+            if (global::Assistant.EngineUI.MainWindow.DPSMeterPauseB.Enabled)
+                global::Assistant.EngineUI.MainWindow.SafeAction(s => s.DPSMeterPauseB.PerformClick());
         }
 
         /// <summary>

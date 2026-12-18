@@ -6,7 +6,7 @@ using System.Windows.Forms;
 
 namespace Assistant
 {
-    public partial class MainForm : System.Windows.Forms.Form
+    public partial class MainForm : NativeForm
     {
         internal ListBox FriendLogBox { get { return friendLogBox; } }
         internal ListView FriendListView { get { return friendlistView; } }
@@ -22,7 +22,7 @@ namespace Assistant
 
         private void friendButtonAddList_Click(object sender, EventArgs e)
         {
-            foreach (Form f in Application.OpenForms)
+            foreach (Form f in Assistant.NativeUI.OpenForms)
             {
                 if (f is EnhancedAgentAddList af)
                 {

@@ -7,7 +7,7 @@ namespace RazorEnhanced.UI
 {
     // Implemented our own message box because the standard font was 
     // unchangable, and didnt work on linux
-    internal partial class RE_MessageBox : Form
+    internal partial class RE_MessageBox : NativeForm
     {
 
         // remove close button
@@ -62,7 +62,8 @@ namespace RazorEnhanced.UI
 
             this.Text = title;
             message.Text = msg;
-            using (Graphics g = this.CreateGraphics())
+            using (Bitmap measureBitmap = new(1, 1))
+            using (Graphics g = Graphics.FromImage(measureBitmap))
             {
                 // Measure the size of the text in the label
                 SizeF textSize = g.MeasureString(message.Text, message.Font);

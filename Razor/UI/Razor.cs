@@ -1,4 +1,4 @@
-using AutoUpdaterDotNET;
+﻿using AutoUpdaterDotNET;
 using JsonData;
 using RazorEnhanced;
 using RazorEnhanced.UI;
@@ -12,7 +12,7 @@ using System.Windows.Forms;
 
 namespace Assistant
 {
-    public partial class MainForm : System.Windows.Forms.Form
+    public partial class MainForm : NativeForm
     {
         #region Class Variables
         private System.Windows.Forms.TabControl tabs;
@@ -193,7 +193,7 @@ namespace Assistant
         private ComboBox dressListSelect;
         private Label label28;
         private NotifyIcon m_NotifyIcon;
-        private OpenFileDialog openFileDialogscript;
+        private RazorEnhanced.UI.NativeOpenFileDialog openFileDialogscript;
         private System.Timers.Timer m_SystemTimer;
         private System.Windows.Forms.Button dressStopButton;
         private System.Windows.Forms.Timer timerupdatestatus;
@@ -484,7 +484,7 @@ namespace Assistant
         private Label label72;
         private TextBox enhancedmappathTextBox;
         private System.Windows.Forms.Button setpathmapbutton;
-        private OpenFileDialog openmaplocation;
+        private RazorEnhanced.UI.NativeOpenFileDialog openmaplocation;
         private System.Windows.Forms.CheckBox autolootautostartCheckBox;
         private System.Windows.Forms.CheckBox scavengerautostartCheckBox;
         private System.Windows.Forms.CheckBox filterNPC;
@@ -1555,7 +1555,7 @@ namespace Assistant
             this.label71 = new System.Windows.Forms.Label();
             this.labelHotride = new System.Windows.Forms.Label();
             this.m_NotifyIcon = new System.Windows.Forms.NotifyIcon(this.components);
-            this.openFileDialogscript = new System.Windows.Forms.OpenFileDialog();
+            this.openFileDialogscript = new RazorEnhanced.UI.NativeOpenFileDialog();
             this.timerupdatestatus = new System.Windows.Forms.Timer(this.components);
             this.scriptgridMenuStrip = new System.Windows.Forms.ContextMenuStrip(this.components);
             this.modifyToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
@@ -1573,7 +1573,7 @@ namespace Assistant
             this.playToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.stopToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.timertitlestatusbar = new System.Windows.Forms.Timer(this.components);
-            this.openmaplocation = new System.Windows.Forms.OpenFileDialog();
+            this.openmaplocation = new RazorEnhanced.UI.NativeOpenFileDialog();
             this.m_Tip = new System.Windows.Forms.ToolTip(this.components);
             this.tabs.SuspendLayout();
             this.moreOptTab.SuspendLayout();
@@ -9999,7 +9999,8 @@ namespace Assistant
 
             UpdateTitle();
 
-            if (!Assistant.Client.Instance.InstallHooks(this.Handle)) // WaitForInputIdle done here
+            IntPtr hookHandle = Assistant.NativeUI.Enabled ? IntPtr.Zero : this.Handle;
+            if (!Assistant.Client.Instance.InstallHooks(hookHandle)) // WaitForInputIdle done here
             {
                 m_CanClose = true;
                 //SplashScreen.End();
@@ -10013,7 +10014,7 @@ namespace Assistant
             this.Show();
             this.BringToFront();
 
-            Engine.ActiveWindow = this;
+            global::Assistant.EngineUI.ActiveWindow = this;
 
             tabs_IndexChanged(this, null); // load first tab
 
@@ -10124,16 +10125,16 @@ namespace Assistant
             msglvl.SelectedIndex = RazorEnhanced.Settings.General.ReadInt("MessageLevel");
 
             this.Location = new System.Drawing.Point(RazorEnhanced.Settings.General.ReadInt("WindowX"), RazorEnhanced.Settings.General.ReadInt("WindowY"));
-            Assistant.Engine.MainWindowX = RazorEnhanced.Settings.General.ReadInt("WindowX");
-            Assistant.Engine.MainWindowY = RazorEnhanced.Settings.General.ReadInt("WindowY");
+            global::Assistant.Engine.MainWindowX = RazorEnhanced.Settings.General.ReadInt("WindowX");
+            global::Assistant.Engine.MainWindowY = RazorEnhanced.Settings.General.ReadInt("WindowY");
 
             this.TopLevel = true;
 
             bool onScreen = false;
-            foreach (Screen s in Screen.AllScreens)
+            foreach (System.Drawing.Rectangle sBounds in Assistant.NativeUI.GetScreenBounds())
             {
-                if (s.Bounds.Contains(this.Location.X + this.Width, this.Location.Y + this.Height) ||
-                    s.Bounds.Contains(this.Location.X - this.Width, this.Location.Y - this.Height))
+                if (sBounds.Contains(this.Location.X + this.Width, this.Location.Y + this.Height) ||
+                    sBounds.Contains(this.Location.X - this.Width, this.Location.Y - this.Height))
                 {
                     onScreen = true;
                     break;
@@ -10389,8 +10390,8 @@ namespace Assistant
             if (this.WindowState != FormWindowState.Minimized)
             {
                 windowspt = this.Location;
-                Assistant.Engine.MainWindowX = this.Location.X;
-                Assistant.Engine.MainWindowY = this.Location.Y;
+                global::Assistant.Engine.MainWindowX = this.Location.X;
+                global::Assistant.Engine.MainWindowY = this.Location.Y;
             }
         }
 
@@ -10774,7 +10775,7 @@ namespace Assistant
 
         private void InspectGump_Click(object sender, EventArgs e)
         {
-            foreach (Form f in Application.OpenForms)
+            foreach (Form f in Assistant.NativeUI.OpenForms)
             {
                 if (f is EnhancedGumpInspector af)
                 {
@@ -10789,7 +10790,7 @@ namespace Assistant
         }
         private static void Gumpinspector_close(object sender, EventArgs e)
         {
-            Assistant.Engine.MainWindow.GumpInspectorEnable = false;
+            global::Assistant.EngineUI.MainWindow.GumpInspectorEnable = false;
         }
 
         private void InspectContext_Click(object sender, EventArgs e)

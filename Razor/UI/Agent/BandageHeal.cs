@@ -7,7 +7,7 @@ using System.Windows.Forms;
 
 namespace Assistant
 {
-    public partial class MainForm : System.Windows.Forms.Form
+    public partial class MainForm : NativeForm
     {
         internal ListBox BandageHealLogBox { get { return bandagehealLogBox; } }
         internal CheckBox BandageHealenableCheckBox { get { return bandagehealenableCheckBox; } }
@@ -275,7 +275,7 @@ namespace Assistant
             if (bandagehealusetext.Focused)
             {
                 Settings.General.WriteBool("BandageHealUseText", bandagehealusetext.Checked);
-                Engine.MainWindow.SafeAction(s => { s.SetBandSelfState(); });
+                global::Assistant.EngineUI.MainWindow.SafeAction(s => { s.SetBandSelfState(); });
             }
         }
 

@@ -5,7 +5,7 @@ using System.Windows.Forms;
 
 namespace RazorEnhanced.UI
 {
-    public partial class EnhancedScavengerEditItemProps : Form
+    public partial class EnhancedScavengerEditItemProps : NativeForm
     {
         private readonly List<Scavenger.ScavengerItem.Property> m_proplist = new();
         private readonly string m_name;

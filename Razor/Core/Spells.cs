@@ -99,13 +99,13 @@ namespace Assistant
                 switch (Flag)
                 {
                     case SpellFlag.Beneficial:
-                        return Engine.MainWindow.BeneficialSpellHue;
+                        return global::Assistant.EngineUI.MainWindow.BeneficialSpellHue;
 
                     case SpellFlag.Harmful:
-                        return Engine.MainWindow.HarmfulSpellHue;
+                        return global::Assistant.EngineUI.MainWindow.HarmfulSpellHue;
 
                     case SpellFlag.Neutral:
-                        return Engine.MainWindow.NeutralSpellHue;
+                        return global::Assistant.EngineUI.MainWindow.NeutralSpellHue;
 
                     default:
                         return def;
@@ -181,7 +181,7 @@ namespace Assistant
 
             if (!File.Exists(filename))
             {
-                //Engine.MainWindow.SafeAction({ MessageBox.Show(Engine.ActiveWindow, Language.GetString(LocString.NoSpells), "Spells.def", MessageBoxButtons.OK, MessageBoxIcon.Warning); });
+                //global::Assistant.EngineUI.MainWindow.SafeAction({ global::RazorEnhanced.UI.MsgBox.Show(global::Assistant.EngineUI.ActiveWindow, Language.GetString(LocString.NoSpells), "Spells.def", MessageBoxButtons.OK, MessageBoxIcon.Warning); });
                 RazorEnhanced.UI.RE_MessageBox.Show("Spells.def",
                         Language.GetString(LocString.NoSpells),
                         ok: "Ok", no: null, cancel: null, backColor: null);

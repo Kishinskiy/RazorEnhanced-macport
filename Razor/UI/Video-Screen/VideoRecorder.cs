@@ -8,7 +8,7 @@ using System.Windows.Forms;
 
 namespace Assistant
 {
-    public partial class MainForm : System.Windows.Forms.Form
+    public partial class MainForm : NativeForm
     {
         internal TextBox VideoPathTextBox { get { return videoPathTextBox; } }
 
@@ -32,7 +32,7 @@ namespace Assistant
 
         private void videoPathButton_Click(object sender, EventArgs e)
         {
-            FolderBrowserDialog folder = new()
+            RazorEnhanced.UI.NativeFolderBrowserDialog folder = new()
             {
                 Description = "Select a folder to store Razor video file",
                 SelectedPath = RazorEnhanced.Settings.General.ReadString("VideoPath"),
@@ -173,15 +173,15 @@ namespace Assistant
                 return;
             }
             RazorEnhanced.Misc.SendMessage("Start Video Record", false);
-            Engine.MainWindow.videoRecStatuslabel.Text = "Recording";
-            Engine.MainWindow.videoRecStatuslabel.ForeColor = Color.Red;
+            global::Assistant.EngineUI.MainWindow.videoRecStatuslabel.Text = "Recording";
+            global::Assistant.EngineUI.MainWindow.videoRecStatuslabel.ForeColor = Color.Red;
 
-            Engine.MainWindow.videosettinggroupBox.Enabled = false;
+            global::Assistant.EngineUI.MainWindow.videosettinggroupBox.Enabled = false;
             int fps = 30;
             if (Settings.General.ReadInt("VideoFPS") < 30)
                 fps = Settings.General.ReadInt("VideoFPS");
 
-            VideoCapture.Record(fps, Engine.MainWindow.videoCodecComboBox.SelectedIndex);
+            VideoCapture.Record(fps, global::Assistant.EngineUI.MainWindow.videoCodecComboBox.SelectedIndex);
         }
 
         internal static void StopVideoRecorder()
@@ -190,11 +190,11 @@ namespace Assistant
                 return;
 
             RazorEnhanced.Misc.SendMessage("Stop Video Record", false);
-            Engine.MainWindow.videoRecStatuslabel.Text = "Idle";
-            Engine.MainWindow.videoRecStatuslabel.ForeColor = Color.Green;
+            global::Assistant.EngineUI.MainWindow.videoRecStatuslabel.Text = "Idle";
+            global::Assistant.EngineUI.MainWindow.videoRecStatuslabel.ForeColor = Color.Green;
             VideoCapture.Stop();
-            Engine.MainWindow.ReloadVideoList();
-            Engine.MainWindow.videosettinggroupBox.Enabled = true;
+            global::Assistant.EngineUI.MainWindow.ReloadVideoList();
+            global::Assistant.EngineUI.MainWindow.videosettinggroupBox.Enabled = true;
         }
 
         private void videoCodecComboBox_SelectedIndexChanged(object sender, EventArgs e)

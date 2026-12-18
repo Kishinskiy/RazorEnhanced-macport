@@ -3,7 +3,7 @@ using System.Windows.Forms;
 
 namespace RazorEnhanced.UI
 {
-    public partial class EnhancedDressAddUndressLayer : Form
+    public partial class EnhancedDressAddUndressLayer : NativeForm
     {
         private const string m_Title = "Enhanced Dress Add Clear Layer";
 
@@ -25,7 +25,7 @@ namespace RazorEnhanced.UI
             if (layerlist.Text != String.Empty)
             {
                 Dress.DressItemNew toinsert = new("UNDRESS", (Assistant.Layer)layerlist.SelectedItem, 0, true);
-                Settings.Dress.ItemInsertByLayer(Assistant.Engine.MainWindow.DressListSelect.Text, toinsert);
+                Settings.Dress.ItemInsertByLayer(global::Assistant.EngineUI.MainWindow.DressListSelect.Text, toinsert);
                 Dress.InitGrid();
                 Close();
             }

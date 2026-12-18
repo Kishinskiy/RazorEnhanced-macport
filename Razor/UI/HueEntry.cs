@@ -1,4 +1,4 @@
-using System.Drawing;
+﻿using System.Drawing;
 using System.Windows.Forms;
 
 namespace Assistant
@@ -6,7 +6,7 @@ namespace Assistant
     /// <summary>
     /// Summary description for HueEntry.
     /// </summary>
-    internal class HueEntry : System.Windows.Forms.Form
+    internal class HueEntry : NativeForm
     {
         private System.Windows.Forms.Label label1;
         private System.Windows.Forms.TextBox hueNum;
@@ -181,7 +181,7 @@ namespace Assistant
             hueNum.Text = hue.ToString();
             Callback = null;
 
-            //Engine.MainWindow.ShowMe();
+            //global::Assistant.EngineUI.MainWindow.ShowMe();
             this.Hide();
             this.SendToBack();
             this.WindowState = FormWindowState.Normal;

@@ -6,7 +6,7 @@ using System.Windows.Forms;
 
 namespace Assistant
 {
-    public partial class MainForm : System.Windows.Forms.Form
+    public partial class MainForm : NativeForm
     {
         internal CheckBox DressCheckBox { get { return dressConflictCheckB; } }
         internal CheckBox DressUseUo3D { get { return useUo3D; } }
@@ -35,7 +35,7 @@ namespace Assistant
 
         private void dressAddListB_Click(object sender, EventArgs e)
         {
-            foreach (Form f in Application.OpenForms)
+            foreach (Form f in Assistant.NativeUI.OpenForms)
             {
                 if (f is EnhancedAgentAddList af)
                 {
@@ -135,7 +135,7 @@ namespace Assistant
                 RazorEnhanced.Dress.DressBag = (int)World.Player.Backpack.Serial.Value;
             }
 
-            this.Invoke((MethodInvoker)delegate
+            Assistant.NativeUI.Invoke((MethodInvoker)delegate
             {
                 RazorEnhanced.Settings.Dress.ListUpdate(dressListSelect.Text, RazorEnhanced.Dress.DressDelay, RazorEnhanced.Dress.DressBag, RazorEnhanced.Dress.DressConflict, RazorEnhanced.Dress.DressUseUO3D, true);
                 RazorEnhanced.Dress.RefreshLists();
@@ -199,7 +199,7 @@ namespace Assistant
         {
             Assistant.Item dressItem = Assistant.World.FindItem(serial);
             if (dressItem != null && dressItem.Serial.IsItem)
-                this.Invoke((MethodInvoker)delegate { RazorEnhanced.Dress.AddItemByTarger(dressItem); });
+                Assistant.NativeUI.Invoke((MethodInvoker)delegate { RazorEnhanced.Dress.AddItemByTarger(dressItem); });
             else
             {
                 if (showagentmessageCheckBox.Checked)
@@ -265,7 +265,7 @@ namespace Assistant
                 organizerDragDelay.InvokeRequired)
             {
                 UndressFinishWorkCallback d = new(UndressFinishWork);
-                this.Invoke(d, null);
+                Assistant.NativeUI.Invoke(d, null);
             }
             else
             {
@@ -294,7 +294,7 @@ namespace Assistant
                 organizerDragDelay.InvokeRequired)
             {
                 UndressStartWorkCallback d = new(UndressStartWork);
-                this.Invoke(d, null);
+                Assistant.NativeUI.Invoke(d, null);
             }
             else
             {

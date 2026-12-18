@@ -747,40 +747,11 @@ namespace Assistant
 
         #endregion
 
-        #region X11 window activation (Razor WinForms windows via XQuartz)
-
-        [DllImport("libX11")]
-        private static extern IntPtr XOpenDisplay(IntPtr display);
-
-        [DllImport("libX11")]
-        private static extern int XRaiseWindow(IntPtr display, IntPtr window);
-
-        private static IntPtr m_X11Display;
-
-        private static IntPtr X11Display
-        {
-            get
-            {
-                if (m_X11Display == IntPtr.Zero)
-                    m_X11Display = XOpenDisplay(IntPtr.Zero);
-                return m_X11Display;
-            }
-        }
-
         internal static void BringToFrontWindow(IntPtr window)
         {
-            try
-            {
-                if (window != IntPtr.Zero)
-                    XRaiseWindow(X11Display, window);
-            }
-            catch (Exception e)
-            {
-                Utility.Logger.Debug($"MacOSPlatform.BringToFrontWindow failed: {e.Message}");
-            }
+            // Native Razor Enhanced windows are managed by the SwiftUI host;
+            // there is no X11 window to raise.
         }
-
-        #endregion
     }
 
     internal static unsafe class Platform

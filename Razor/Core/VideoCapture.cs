@@ -21,7 +21,7 @@ namespace Assistant
             {
                 path = Assistant.Engine.RootPath;
                 RazorEnhanced.Settings.General.WriteString("VideoPath", path);
-                Assistant.Engine.MainWindow.VideoPathTextBox.Text = path;
+                global::Assistant.EngineUI.MainWindow.VideoPathTextBox.Text = path;
             }
 
             list.Items.Clear();

@@ -4,7 +4,7 @@ using System.Windows.Forms;
 
 namespace RazorEnhanced.UI
 {
-    public partial class EnhancedAgentAddList : Form
+    public partial class EnhancedAgentAddList : NativeForm
     {
         // Agent ID
         // 1- Autoloot

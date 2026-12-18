@@ -5,7 +5,7 @@ using System.Windows.Forms;
 
 namespace RazorEnhanced.UI
 {
-    internal partial class EnhancedLauncher : Form
+    internal partial class EnhancedLauncher : NativeForm
     {
         private const string m_Title = "Razor Enhanced Launcher";
 
@@ -172,7 +172,7 @@ namespace RazorEnhanced.UI
 
         private void Button1_Click(object sender, EventArgs e)
         {
-            FolderBrowserDialog folder = new()
+            RazorEnhanced.UI.NativeFolderBrowserDialog folder = new()
             {
                 Description = "Select the Ultima Online data directory (contains client.exe / tiledata.mul)...",
                 ShowNewFolderButton = false
@@ -223,7 +223,7 @@ namespace RazorEnhanced.UI
 
         private void CuoClient_Click(object sender, EventArgs e)
         {
-            FolderBrowserDialog folder = new()
+            RazorEnhanced.UI.NativeFolderBrowserDialog folder = new()
             {
                 Description = "Select the ClassicUO directory (contains ClassicUO.bin.osx)...",
                 ShowNewFolderButton = false

@@ -56,7 +56,7 @@ namespace Assistant
 
                 path = Assistant.Engine.RootPath; //  Path.GetDirectoryName(Application.ExecutablePath);
                 RazorEnhanced.Settings.General.WriteString("CapPath", path);
-                Assistant.Engine.MainWindow.ScreenPath.Text = path;
+                global::Assistant.EngineUI.MainWindow.ScreenPath.Text = path;
             }
 
 
@@ -78,8 +78,8 @@ namespace Assistant
             {
             }
 
-            //Engine.MainWindow.ReloadScreenShotsList();
-            Engine.MainWindow.SafeAction(s => s.ReloadScreenShotsList());
+            //global::Assistant.EngineUI.MainWindow.ReloadScreenShotsList();
+            global::Assistant.EngineUI.MainWindow.SafeAction(s => s.ReloadScreenShotsList());
             return filename;
         }
 
@@ -115,13 +115,13 @@ namespace Assistant
             {
                 path = Assistant.Engine.RootPath; //Path.GetDirectoryName(Application.ExecutablePath);
                 RazorEnhanced.Settings.General.WriteString("CapPath", path);
-                Assistant.Engine.MainWindow.ScreenPath.Text = path;
+                global::Assistant.EngineUI.MainWindow.ScreenPath.Text = path;
             }
 
             // Credzba look here
             if (lb.InvokeRequired)
             {
-                lb.BeginInvoke(new MethodInvoker(delegate
+                Assistant.NativeUI.Post(new MethodInvoker(delegate
                 {
                     lock (m_lock)
                     {

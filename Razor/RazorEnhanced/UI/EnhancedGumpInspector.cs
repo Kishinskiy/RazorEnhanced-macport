@@ -3,7 +3,7 @@ using System.Windows.Forms;
 
 namespace RazorEnhanced.UI
 {
-    public partial class EnhancedGumpInspector : Form
+    public partial class EnhancedGumpInspector : NativeForm
     {
         private System.ComponentModel.BackgroundWorker backgroundWorker1;
         private System.Windows.Forms.Button close;
@@ -34,7 +34,7 @@ namespace RazorEnhanced.UI
 
         private void EnhancedGumpInspector_Load(object sender, EventArgs e)
         {
-            Assistant.Engine.MainWindow.GumpInspectorEnable = true;
+            global::Assistant.EngineUI.MainWindow.GumpInspectorEnable = true;
         }
 
         private void razorButton1_Click(object sender, EventArgs e)

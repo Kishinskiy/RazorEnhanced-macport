@@ -5,7 +5,7 @@ using System.Windows.Forms;
 
 namespace Assistant
 {
-    public partial class MainForm : System.Windows.Forms.Form
+    public partial class MainForm : NativeForm
     {
         internal RazorAgentNumOnlyTextBox OrganizerDragDelay { get { return organizerDragDelay; } }
         internal Label OrganizerSourceLabel { get { return organizerSourceLabel; } }
@@ -18,7 +18,7 @@ namespace Assistant
 
         private void organizerAddList_Click(object sender, EventArgs e)
         {
-            foreach (Form f in Application.OpenForms)
+            foreach (Form f in Assistant.NativeUI.OpenForms)
             {
                 if (f is EnhancedAgentAddList af)
                 {
@@ -32,7 +32,7 @@ namespace Assistant
 
         private void organizerCloneListB_Click(object sender, EventArgs e)
         {
-            foreach (Form f in Application.OpenForms)
+            foreach (Form f in Assistant.NativeUI.OpenForms)
             {
                 if (f is EnhancedAgentAddList af)
                 {
@@ -112,7 +112,7 @@ namespace Assistant
                 RazorEnhanced.Organizer.OrganizerSource = (int)World.Player.Backpack.Serial.Value;
             }
 
-            this.Invoke((MethodInvoker)delegate
+            Assistant.NativeUI.Invoke((MethodInvoker)delegate
             {
                 RazorEnhanced.Settings.Organizer.ListUpdate(organizerListSelect.Text, RazorEnhanced.Organizer.OrganizerDelay, serial, RazorEnhanced.Organizer.OrganizerDestination, true);
                 RazorEnhanced.Organizer.RefreshLists();
@@ -163,7 +163,7 @@ namespace Assistant
                 RazorEnhanced.Organizer.OrganizerDestination = (int)World.Player.Backpack.Serial.Value;
             }
 
-            this.Invoke((MethodInvoker)delegate
+            Assistant.NativeUI.Invoke((MethodInvoker)delegate
             {
                 RazorEnhanced.Settings.Organizer.ListUpdate(organizerListSelect.Text, RazorEnhanced.Organizer.OrganizerDelay, RazorEnhanced.Organizer.OrganizerSource, serial, true);
                 RazorEnhanced.Organizer.RefreshLists();
@@ -207,7 +207,7 @@ namespace Assistant
                 if (showagentmessageCheckBox.Checked)
                     RazorEnhanced.Misc.SendMessage("Organizer item added: " + organizerItem.ToString(), false);
                 RazorEnhanced.Organizer.AddLog("Organizer item added: " + organizerItem.ToString());
-                this.Invoke((MethodInvoker)delegate { RazorEnhanced.Organizer.AddItemToList(organizerItem.Name, organizerItem.TypeID, organizerItem.Hue); });
+                Assistant.NativeUI.Invoke((MethodInvoker)delegate { RazorEnhanced.Organizer.AddItemToList(organizerItem.Name, organizerItem.TypeID, organizerItem.Hue); });
             }
             else
             {
@@ -319,7 +319,7 @@ namespace Assistant
                 organizerDragDelay.InvokeRequired)
             {
                 OrganizerStartWorkCallback d = new(OrganizerStartWork);
-                this.Invoke(d, null);
+                Assistant.NativeUI.Invoke(d, null);
             }
             else
             {
@@ -345,7 +345,7 @@ namespace Assistant
                 organizerDragDelay.InvokeRequired)
             {
                 OrganizerFinishWorkCallback d = new(OrganizerFinishWork);
-                this.Invoke(d, null);
+                Assistant.NativeUI.Invoke(d, null);
             }
             else
             {

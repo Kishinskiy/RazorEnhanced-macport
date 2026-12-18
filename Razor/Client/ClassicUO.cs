@@ -1,4 +1,4 @@
-using Assistant.UI;
+﻿using Assistant.UI;
 using CUO_API;
 using RazorEnhanced;
 using System;
@@ -38,17 +38,40 @@ namespace Assistant
             };
 
 
+            // Prefer the Mono framework's classic WinForms/System.Drawing
+            // assemblies over ClassicUO's bundled newer variants. In headless
+            // object-model mode those behave predictably and do not try to
+            // obtain Cocoa/X11 graphics contexts for controls. Keep this method
+            // free of Utility/NativeUI type references: they would force NLog
+            // resolution before AssemblyResolve is attached.
+            foreach (string name in new[] { "System.Drawing.dll", "System.Windows.Forms.dll" })
+            {
+                try
+                {
+                    string candidate = Path.Combine(RootPath, name);
+                    if (File.Exists(candidate))
+                        Assembly.LoadFrom(candidate);
+                }
+                catch (Exception e)
+                {
+                    Console.Error.WriteLine("NativeUI assembly preload failed: " + name + " " + e.Message);
+                }
+            }
+
             //ClassicUO.Configuration.Settings settings = ClassicUO.Configuration.Settings.Get();
             Install2(plugin);
         }
 
         public static unsafe void Install2(PluginHeader* plugin)
         {
-            Application.EnableVisualStyles();
-            Application.SetCompatibleTextRenderingDefault(false);
+            if (!NativeUI.Enabled)
+            {
+                Application.EnableVisualStyles();
+                Application.SetCompatibleTextRenderingDefault(false);
 
-            //SplashScreen.Start();
-            m_ActiveWnd = SplashScreen.Instance;
+                //SplashScreen.Start();
+                EngineUI.ActiveWindow = SplashScreen.Instance;
+            }
 
             ClassicUOClient.UOFilePath =
                 ((OnGetUOFilePath)Marshal.GetDelegateForFunctionPointer(plugin->GetUOFilePath, typeof(OnGetUOFilePath))
@@ -128,8 +151,6 @@ namespace Assistant
                 return false;
             }
 
-            MacDefaults.EnsureRuntimeLinks();
-
             string cuoDirectory = Path.GetDirectoryName(cuoBinary);
             string monoconfig = Path.Combine(cuoDirectory, "monoconfig");
 
@@ -150,14 +171,16 @@ namespace Assistant
                 ShortFileName(System.Reflection.Assembly.GetExecutingAssembly().Location));
 
             var env = startInfo.EnvironmentVariables;
-            env["MONO_MWF_MAC_FORCE_X11"] = "1";
+            // Native macOS UI: no XQuartz/X11 environment is required.
+            env.Remove("MONO_MWF_MAC_FORCE_X11");
+            env.Remove("DISPLAY");
+            env["RAZOR_NATIVE_UI"] = "1";
             // ClassicUO embeds its own Mono runtime; it must use its own
             // monoconfig instead of Razor's generated machine config.
             if (File.Exists(monoconfig))
                 env["MONO_CONFIG"] = monoconfig;
             else
                 env.Remove("MONO_CONFIG");
-            env["DISPLAY"] = MacDefaults.GetLaunchDisplay();
             env["DYLD_FALLBACK_LIBRARY_PATH"] = MacDefaults.BuildDyldFallbackPath();
 
             cuo.StartInfo = startInfo;
@@ -261,7 +284,7 @@ namespace Assistant
 
         public unsafe override bool InstallHooks(IntPtr pluginPtr)
         {
-            //Engine.MainWindow.SafeAction((s) => { Engine.MainWindow.MainForm_EndLoad(); });
+            //global::Assistant.EngineUI.MainWindow.SafeAction((s) => { global::Assistant.EngineUI.MainWindow.MainForm_EndLoad(); });
             return true;
         }
 
@@ -286,15 +309,30 @@ namespace Assistant
 
         internal static void RunTheUI()
         {
+            if (NativeUI.Enabled)
+            {
+                NativeUI.Start();
+                AutoDocIO.UpdateDocs();
+                global::Assistant.EngineUI.MainWnd = new MainForm();
+                if (!IsOSI)
+                {
+                    global::Assistant.EngineUI.MainWindow.SafeAction(s => { s.DisableRecorder(); });
+                    global::Assistant.EngineUI.MainWindow.SafeAction(s => { s.DisableSmartCpu(); });
+                    global::Assistant.EngineUI.MainWindow.SafeAction(s => { s.DisableGameSize(); });
+                }
+                NativeUI.RunMainLoop(global::Assistant.EngineUI.MainWnd);
+                return;
+            }
+
             AutoDocIO.UpdateDocs();
-            Engine.MainWnd = new MainForm();
+            global::Assistant.EngineUI.MainWnd = new MainForm();
             if (!IsOSI)
             {
-                Engine.MainWindow.SafeAction(s => { s.DisableRecorder(); });
-                Engine.MainWindow.SafeAction(s => { s.DisableSmartCpu(); });
-                Engine.MainWindow.SafeAction(s => { s.DisableGameSize(); });
+                global::Assistant.EngineUI.MainWindow.SafeAction(s => { s.DisableRecorder(); });
+                global::Assistant.EngineUI.MainWindow.SafeAction(s => { s.DisableSmartCpu(); });
+                global::Assistant.EngineUI.MainWindow.SafeAction(s => { s.DisableGameSize(); });
             }
-            Application.Run(Engine.MainWnd);
+            Application.Run(global::Assistant.EngineUI.MainWnd);
         }
         public override void RunUI()
         {
@@ -464,12 +502,12 @@ namespace Assistant
         {
             base.OnConnected();
             bool ReWindowVisible = false;
-            foreach (Screen screen in Screen.AllScreens)
+            foreach (System.Drawing.Rectangle screenBounds in NativeUI.GetScreenBounds())
             {
-                System.Drawing.Rectangle screenArea = new(screen.Bounds.Location, screen.Bounds.Size);
-                screenArea.Width -= (Engine.MainWindow.Width / 2);
-                screenArea.Height -= (Engine.MainWindow.Height / 2);
-                if (screenArea.Contains(Engine.MainWindow.Location))
+                System.Drawing.Rectangle screenArea = new(screenBounds.Location, screenBounds.Size);
+                screenArea.Width -= (global::Assistant.EngineUI.MainWindow.Width / 2);
+                screenArea.Height -= (global::Assistant.EngineUI.MainWindow.Height / 2);
+                if (screenArea.Contains(global::Assistant.EngineUI.MainWindow.Location))
                 {
                     ReWindowVisible = true;
                 }
@@ -477,7 +515,7 @@ namespace Assistant
             if (!ReWindowVisible)
             {
                 System.Drawing.Rectangle cuoWindow = Client.Instance.GetUoWindowPos();
-                Engine.MainWindow.SafeAction(s => { s.Location = cuoWindow.Location; });
+                global::Assistant.EngineUI.MainWindow.SafeAction(s => { s.Location = cuoWindow.Location; });
             }
 
             m_ConnectionStart = DateTime.UtcNow;

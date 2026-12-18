@@ -1067,7 +1067,7 @@ namespace Assistant
             : base(0x78)
         {
             int count = m.Contains.Count;
-            int ltHue = Engine.MainWindow.LTHilight;
+            int ltHue = global::Assistant.EngineUI.MainWindow.LTHilight;
             int hue = m.Hue;
 
             if (ltHue != 0 && Targeting.IsLastTarget(m))
@@ -1806,7 +1806,7 @@ namespace Assistant
             Write((int)m.Serial);
             Write((ushort)m.TypeID);
             Write((byte)0);
-            int ltHue = Engine.MainWindow.LTHilight;
+            int ltHue = global::Assistant.EngineUI.MainWindow.LTHilight;
             if (ltHue != 0 && Targeting.IsLastTarget(m))
                 Write((short)(ltHue | 0x8000));
             else

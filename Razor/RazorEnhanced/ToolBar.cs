@@ -6,7 +6,7 @@ using System.Windows.Forms;
 
 namespace RazorEnhanced
 {
-    internal partial class ToolBarForm : Form
+    internal partial class ToolBarForm : NativeForm
     {
         internal ToolBarForm()
         {
@@ -50,8 +50,8 @@ namespace RazorEnhanced
             set { m_lock = value; }
         }
 
-        private static Form m_form;
-        internal static Form ToolBarForm
+        private static NativeForm m_form;
+        internal static NativeForm ToolBarForm
         {
             get { return m_form; }
             set { m_form = value; }
@@ -340,23 +340,23 @@ namespace RazorEnhanced
                 m_slot = slotlimit;
 
             List<RazorEnhanced.ToolBar.ToolBarItem> items = Settings.Toolbar.ReadItems();
-            Assistant.Engine.MainWindow.ToolBoxCountComboBox.Items.Clear();
+            global::Assistant.EngineUI.MainWindow.ToolBoxCountComboBox.Items.Clear();
             int i = 0;
             foreach (RazorEnhanced.ToolBar.ToolBarItem item in items)
             {
-                Assistant.Engine.MainWindow.ToolBoxCountComboBox.Items.Add("Slot " + i + ": " + item.Name);
+                global::Assistant.EngineUI.MainWindow.ToolBoxCountComboBox.Items.Add("Slot " + i + ": " + item.Name);
                 i++;
                 if (i >= m_slot)
                     break;
             }
             if (index > slotlimit && slotlimit != 0)
-                Assistant.Engine.MainWindow.ToolBoxCountComboBox.SelectedIndex = slotlimit - 1;
+                global::Assistant.EngineUI.MainWindow.ToolBoxCountComboBox.SelectedIndex = slotlimit - 1;
             else
             {
-                if (Assistant.Engine.MainWindow.ToolBoxCountComboBox.Items.Count > index)
-                    Assistant.Engine.MainWindow.ToolBoxCountComboBox.SelectedIndex = index;
+                if (global::Assistant.EngineUI.MainWindow.ToolBoxCountComboBox.Items.Count > index)
+                    global::Assistant.EngineUI.MainWindow.ToolBoxCountComboBox.SelectedIndex = index;
                 else
-                    Assistant.Engine.MainWindow.ToolBoxCountComboBox.SelectedIndex = -1;
+                    global::Assistant.EngineUI.MainWindow.ToolBoxCountComboBox.SelectedIndex = -1;
             }
         }
 
@@ -427,7 +427,7 @@ namespace RazorEnhanced
             if (Assistant.World.Player == null)
                 return;
 
-            if (Engine.MainWindow.ToolBoxStyleComboBox.Text == "TitleBar")
+            if (global::Assistant.EngineUI.MainWindow.ToolBoxStyleComboBox.Text == "TitleBar")
             {
                 TitleBar.UpdateTitleBar();
                 return;
@@ -468,33 +468,33 @@ namespace RazorEnhanced
         //////////////// Load settings ////////////////
         internal static void LoadSettings()
         {
-            //  Assistant.Engine.MainWindow.ToolBoxCountComboBox.Items.Clear();
+            //  global::Assistant.EngineUI.MainWindow.ToolBoxCountComboBox.Items.Clear();
 
-            Assistant.Engine.MainWindow.ToolBoxSizeComboBox.Items.Clear();
-            Assistant.Engine.MainWindow.ToolBoxSizeComboBox.Items.Add("Big");
-            Assistant.Engine.MainWindow.ToolBoxSizeComboBox.Items.Add("Small");
+            global::Assistant.EngineUI.MainWindow.ToolBoxSizeComboBox.Items.Clear();
+            global::Assistant.EngineUI.MainWindow.ToolBoxSizeComboBox.Items.Add("Big");
+            global::Assistant.EngineUI.MainWindow.ToolBoxSizeComboBox.Items.Add("Small");
 
-            Assistant.Engine.MainWindow.ToolBoxStyleComboBox.Items.Clear();
-            Assistant.Engine.MainWindow.ToolBoxStyleComboBox.Items.Add("TitleBar");
-            Assistant.Engine.MainWindow.ToolBoxStyleComboBox.Items.Add("Horizontal");
-            Assistant.Engine.MainWindow.ToolBoxStyleComboBox.Items.Add("Vertical");
+            global::Assistant.EngineUI.MainWindow.ToolBoxStyleComboBox.Items.Clear();
+            global::Assistant.EngineUI.MainWindow.ToolBoxStyleComboBox.Items.Add("TitleBar");
+            global::Assistant.EngineUI.MainWindow.ToolBoxStyleComboBox.Items.Add("Horizontal");
+            global::Assistant.EngineUI.MainWindow.ToolBoxStyleComboBox.Items.Add("Vertical");
 
-            Assistant.Engine.MainWindow.LockToolBarCheckBox.Checked = m_lock = Settings.General.ReadBool("LockToolBarCheckBox");
-            Assistant.Engine.MainWindow.AutoopenToolBarCheckBox.Checked = Settings.General.ReadBool("AutoopenToolBarCheckBox");
-            Assistant.Engine.MainWindow.LocationToolBarLabel.Text = "X: " + Settings.General.ReadInt("PosXToolBar") + " - Y:" + Settings.General.ReadInt("PosYToolBar");
+            global::Assistant.EngineUI.MainWindow.LockToolBarCheckBox.Checked = m_lock = Settings.General.ReadBool("LockToolBarCheckBox");
+            global::Assistant.EngineUI.MainWindow.AutoopenToolBarCheckBox.Checked = Settings.General.ReadBool("AutoopenToolBarCheckBox");
+            global::Assistant.EngineUI.MainWindow.LocationToolBarLabel.Text = "X: " + Settings.General.ReadInt("PosXToolBar") + " - Y:" + Settings.General.ReadInt("PosYToolBar");
             Assistant.Engine.ToolBarX = Settings.General.ReadInt("PosXToolBar");
             Assistant.Engine.ToolBarY = Settings.General.ReadInt("PosYToolBar");
 
-            Assistant.Engine.MainWindow.ToolBoxSizeComboBox.SelectedItem = Settings.General.ReadString("ToolBoxSizeComboBox");
-            Assistant.Engine.MainWindow.ToolBoxStyleComboBox.SelectedItem = Settings.General.ReadString("ToolBoxStyleComboBox");
-            Assistant.Engine.MainWindow.ToolBoxSlotsLabel.Text = Settings.General.ReadInt("ToolBoxSlotsTextBox").ToString();
+            global::Assistant.EngineUI.MainWindow.ToolBoxSizeComboBox.SelectedItem = Settings.General.ReadString("ToolBoxSizeComboBox");
+            global::Assistant.EngineUI.MainWindow.ToolBoxStyleComboBox.SelectedItem = Settings.General.ReadString("ToolBoxStyleComboBox");
+            global::Assistant.EngineUI.MainWindow.ToolBoxSlotsLabel.Text = Settings.General.ReadInt("ToolBoxSlotsTextBox").ToString();
             m_slot = Settings.General.ReadInt("ToolBoxSlotsTextBox");
-            Assistant.Engine.MainWindow.ShowHitsToolBarCheckBox.Checked = Settings.General.ReadBool("ShowHitsToolBarCheckBox");
-            Assistant.Engine.MainWindow.ShowStaminaToolBarCheckBox.Checked = Settings.General.ReadBool("ShowStaminaToolBarCheckBox");
-            Assistant.Engine.MainWindow.ShowManaToolBarCheckBox.Checked = Settings.General.ReadBool("ShowManaToolBarCheckBox");
-            Assistant.Engine.MainWindow.ShowWeightToolBarCheckBox.Checked = Settings.General.ReadBool("ShowWeightToolBarCheckBox");
-            Assistant.Engine.MainWindow.ShowFollowerToolBarCheckBox.Checked = Settings.General.ReadBool("ShowFollowerToolBarCheckBox");
-            Assistant.Engine.MainWindow.ShowTitheToolBarCheckBox.Checked = Settings.General.ReadBool("ShowTitheToolBarCheckBox");
+            global::Assistant.EngineUI.MainWindow.ShowHitsToolBarCheckBox.Checked = Settings.General.ReadBool("ShowHitsToolBarCheckBox");
+            global::Assistant.EngineUI.MainWindow.ShowStaminaToolBarCheckBox.Checked = Settings.General.ReadBool("ShowStaminaToolBarCheckBox");
+            global::Assistant.EngineUI.MainWindow.ShowManaToolBarCheckBox.Checked = Settings.General.ReadBool("ShowManaToolBarCheckBox");
+            global::Assistant.EngineUI.MainWindow.ShowWeightToolBarCheckBox.Checked = Settings.General.ReadBool("ShowWeightToolBarCheckBox");
+            global::Assistant.EngineUI.MainWindow.ShowFollowerToolBarCheckBox.Checked = Settings.General.ReadBool("ShowFollowerToolBarCheckBox");
+            global::Assistant.EngineUI.MainWindow.ShowTitheToolBarCheckBox.Checked = Settings.General.ReadBool("ShowTitheToolBarCheckBox");
             List<RazorEnhanced.ToolBar.ToolBarItem> items = Settings.Toolbar.ReadItems();
 
             UptateToolBarComboBox(0);
@@ -572,14 +572,14 @@ namespace RazorEnhanced
         {
             LockUnlock();
             Settings.General.WriteBool("LockToolBarCheckBox", m_lock);
-            Engine.MainWindow.LockToolBarCheckBox.Checked = m_lock;
+            global::Assistant.EngineUI.MainWindow.LockToolBarCheckBox.Checked = m_lock;
 
         }
         private static void menuItemLock_Click(object sender, System.EventArgs e)
         {
             LockUnlock();
             Settings.General.WriteBool("LockToolBarCheckBox", m_lock);
-            Engine.MainWindow.LockToolBarCheckBox.Checked = m_lock;
+            global::Assistant.EngineUI.MainWindow.LockToolBarCheckBox.Checked = m_lock;
         }
 
         //////////////////////////////////////////////////////////////
@@ -1672,7 +1672,7 @@ namespace RazorEnhanced
             Point pt = m_form.Location;
             if (m_form.WindowState != FormWindowState.Minimized)
             {
-                Assistant.Engine.MainWindow.LocationToolBarLabel.Text = "X: " + pt.X + " - Y:" + pt.Y;
+                global::Assistant.EngineUI.MainWindow.LocationToolBarLabel.Text = "X: " + pt.X + " - Y:" + pt.Y;
                 Assistant.Engine.ToolBarX = pt.X;
                 Assistant.Engine.ToolBarY = pt.Y;
             }

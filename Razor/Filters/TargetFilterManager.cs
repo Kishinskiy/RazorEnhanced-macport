@@ -26,7 +26,7 @@ namespace Assistant.Filters
 
         public static void OnAddFriendTargetFilter(bool location, Serial serial, Point3D loc, ushort gfx)
         {
-            Engine.MainWindow.SafeAction(s => s.ShowMe());
+            global::Assistant.EngineUI.MainWindow.SafeAction(s => s.ShowMe());
 
             if (!location && serial.IsMobile && serial != World.Player.Serial)
             {

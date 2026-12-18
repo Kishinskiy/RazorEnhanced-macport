@@ -55,7 +55,7 @@ namespace RazorEnhanced
         }
     }
 
-    internal partial class SpellGridForm : Form
+    internal partial class SpellGridForm : NativeForm
     {
         internal SpellGridForm()
         {
@@ -133,7 +133,7 @@ namespace RazorEnhanced
             Skills
         }
 
-        private static Form m_form;
+        private static NativeForm m_form;
         private static bool m_lock = false;
         internal static bool Lock
         {
@@ -154,7 +154,7 @@ namespace RazorEnhanced
             get { return m_hslot; }
             set { m_hslot = value; }
         }
-        internal static Form SpellGridForm
+        internal static NativeForm SpellGridForm
         {
             get { return m_form; }
             set { m_form = value; }
@@ -171,7 +171,7 @@ namespace RazorEnhanced
             System.Drawing.Point pt = m_form.Location;
             if (m_form.WindowState != FormWindowState.Minimized)
             {
-                Assistant.Engine.MainWindow.GridLocationLabel.Text = "X: " + pt.X + " - Y:" + pt.Y;
+                global::Assistant.EngineUI.MainWindow.GridLocationLabel.Text = "X: " + pt.X + " - Y:" + pt.Y;
                 Assistant.Engine.GridX = pt.X;
                 Assistant.Engine.GridY = pt.Y;
             }
@@ -217,7 +217,7 @@ namespace RazorEnhanced
                     DrawSpellGrid();
 
                 UpdatePanelImage();
-                Engine.MainWindow.SafeAction(s => { s.GridLocationLabel.Text = "X: " + Engine.GridX + " - Y:" + Engine.GridY; });
+                global::Assistant.EngineUI.MainWindow.SafeAction(s => { s.GridLocationLabel.Text = "X: " + Engine.GridX + " - Y:" + Engine.GridY; });
                 Assistant.Platform.ShowWindow(m_form.Handle, 8);
                 m_form.Location = new System.Drawing.Point(Settings.General.ReadInt("PosXGrid"), Settings.General.ReadInt("PosYGrid"));
                 m_form.Opacity = RazorEnhanced.Settings.General.ReadInt("GridOpacity") / 100.0;
@@ -247,11 +247,11 @@ namespace RazorEnhanced
             List<SpellGridItem> items = Settings.SpellGrid.ReadItems();
 
             int i = 0;
-            int oldindex = Engine.MainWindow.GridSlotComboBox.SelectedIndex;
-            Engine.MainWindow.GridSlotComboBox.Items.Clear();
+            int oldindex = global::Assistant.EngineUI.MainWindow.GridSlotComboBox.SelectedIndex;
+            global::Assistant.EngineUI.MainWindow.GridSlotComboBox.Items.Clear();
             foreach (SpellGridItem item in items)
             {
-                Engine.MainWindow.GridSlotComboBox.Items.Add("Slot: " + i);
+                global::Assistant.EngineUI.MainWindow.GridSlotComboBox.Items.Add("Slot: " + i);
                 if (i == (m_hslot * m_vslot) - 1)
                     break;
                 i++;
@@ -259,7 +259,7 @@ namespace RazorEnhanced
                     break;
             }
 
-            Engine.MainWindow.GridSlotComboBox.SelectedIndex = oldindex < i ? oldindex : 0;
+            global::Assistant.EngineUI.MainWindow.GridSlotComboBox.SelectedIndex = oldindex < i ? oldindex : 0;
 
         }
 
@@ -577,7 +577,7 @@ namespace RazorEnhanced
                     Settings.General.WriteInt("PosXGrid", Engine.GridX);
                     Engine.GridY = y;
                     Settings.General.WriteInt("PosYGrid", Engine.GridY);
-                    Engine.MainWindow.SafeAction(s => { s.GridLocationLabel.Text = "X: " + Engine.GridX + " - Y:" + Engine.GridY; });
+                    global::Assistant.EngineUI.MainWindow.SafeAction(s => { s.GridLocationLabel.Text = "X: " + Engine.GridX + " - Y:" + Engine.GridY; });
                 }
             }
             if (m_save_state)
@@ -930,39 +930,39 @@ namespace RazorEnhanced
         {
             LockUnlock();
             Settings.General.WriteBool("LockGridCheckBox", m_lock);
-            Engine.MainWindow.GridLockCheckBox.Checked = m_lock;
+            global::Assistant.EngineUI.MainWindow.GridLockCheckBox.Checked = m_lock;
         }
 
         private static void menuItemLock_Click(object sender, System.EventArgs e)
         {
             LockUnlock();
             Settings.General.WriteBool("LockGridCheckBox", m_lock);
-            Engine.MainWindow.GridLockCheckBox.Checked = m_lock;
+            global::Assistant.EngineUI.MainWindow.GridLockCheckBox.Checked = m_lock;
         }
 
         //////////////// Load settings ////////////////
         internal static void LoadSettings()
         {
-            Engine.MainWindow.GridSlotComboBox.Items.Clear();
-            Engine.MainWindow.GridLockCheckBox.Checked = m_lock = Settings.General.ReadBool("LockGridCheckBox");
-            Engine.MainWindow.SpellGridStyleComboBox.SelectedIndex = Settings.General.ReadInt("SpellGridStyle");
-            Engine.MainWindow.GridOpenLoginCheckBox.Checked = Settings.General.ReadBool("GridOpenLoginCheckBox");
-            Engine.MainWindow.GridLocationLabel.Text = "X: " + Settings.General.ReadInt("PosXGrid") + " - Y:" + RazorEnhanced.Settings.General.ReadInt("PosYGrid");
+            global::Assistant.EngineUI.MainWindow.GridSlotComboBox.Items.Clear();
+            global::Assistant.EngineUI.MainWindow.GridLockCheckBox.Checked = m_lock = Settings.General.ReadBool("LockGridCheckBox");
+            global::Assistant.EngineUI.MainWindow.SpellGridStyleComboBox.SelectedIndex = Settings.General.ReadInt("SpellGridStyle");
+            global::Assistant.EngineUI.MainWindow.GridOpenLoginCheckBox.Checked = Settings.General.ReadBool("GridOpenLoginCheckBox");
+            global::Assistant.EngineUI.MainWindow.GridLocationLabel.Text = "X: " + Settings.General.ReadInt("PosXGrid") + " - Y:" + RazorEnhanced.Settings.General.ReadInt("PosYGrid");
             Engine.GridX = Settings.General.ReadInt("PosXGrid");
             Engine.GridY = Settings.General.ReadInt("PosYGrid");
             m_vslot = Settings.General.ReadInt("GridVSlot");
             m_hslot = Settings.General.ReadInt("GridHSlot");
-            Engine.MainWindow.GridVSlotLabel.Text = m_vslot.ToString();
-            Engine.MainWindow.GridHSlotLabel.Text = m_hslot.ToString();
+            global::Assistant.EngineUI.MainWindow.GridVSlotLabel.Text = m_vslot.ToString();
+            global::Assistant.EngineUI.MainWindow.GridHSlotLabel.Text = m_hslot.ToString();
 
-            Engine.MainWindow.GridGroupComboBox.DataSource = m_group_list;
+            global::Assistant.EngineUI.MainWindow.GridGroupComboBox.DataSource = m_group_list;
 
             // Color Picked Combobox
-            Engine.MainWindow.GridBorderComboBox.Items.Clear();
+            global::Assistant.EngineUI.MainWindow.GridBorderComboBox.Items.Clear();
             Type colorType = typeof(System.Drawing.Color);
             PropertyInfo[] propInfoList = colorType.GetProperties(BindingFlags.Static | BindingFlags.DeclaredOnly | BindingFlags.Public);
             foreach (PropertyInfo c in propInfoList)
-                Engine.MainWindow.GridBorderComboBox.Items.Add(c.Name);
+                global::Assistant.EngineUI.MainWindow.GridBorderComboBox.Items.Add(c.Name);
 
             // Carico Item
             List<SpellGridItem> items = Settings.SpellGrid.ReadItems();
@@ -970,14 +970,14 @@ namespace RazorEnhanced
             int i = 0;
             foreach (SpellGridItem item in items)
             {
-                Engine.MainWindow.GridSlotComboBox.Items.Add("Slot " + i);
+                global::Assistant.EngineUI.MainWindow.GridSlotComboBox.Items.Add("Slot " + i);
                 if (i == (m_hslot * m_vslot) - 1)
                     break;
                 i++;
                 if (i > 99)
                     break;
             }
-            Engine.MainWindow.GridSlotComboBox.SelectedIndex = 0;
+            global::Assistant.EngineUI.MainWindow.GridSlotComboBox.SelectedIndex = 0;
         }
 
         //////////////////////////////////////////////////////////////

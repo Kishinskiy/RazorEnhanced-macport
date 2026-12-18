@@ -97,21 +97,21 @@ namespace RazorEnhanced
             if (!Client.Running)
                 return;
 
-            Engine.MainWindow.SafeAction(s => s.FriendLogBox.Items.Add(addlog));
-            Engine.MainWindow.SafeAction(s => s.FriendLogBox.SelectedIndex = s.FriendLogBox.Items.Count - 1);
-            if (Engine.MainWindow.FriendLogBox.Items.Count > 300)
-                Engine.MainWindow.SafeAction(s => s.FriendLogBox.Items.Clear());
+            global::Assistant.EngineUI.MainWindow.SafeAction(s => s.FriendLogBox.Items.Add(addlog));
+            global::Assistant.EngineUI.MainWindow.SafeAction(s => s.FriendLogBox.SelectedIndex = s.FriendLogBox.Items.Count - 1);
+            if (global::Assistant.EngineUI.MainWindow.FriendLogBox.Items.Count > 300)
+                global::Assistant.EngineUI.MainWindow.SafeAction(s => s.FriendLogBox.Items.Clear());
         }
 
         internal static bool IncludeParty
         {
             get
             {
-                return Engine.MainWindow.FriendIncludePartyCheckBox.Checked;
+                return global::Assistant.EngineUI.MainWindow.FriendIncludePartyCheckBox.Checked;
             }
             set
             {
-                Engine.MainWindow.FriendIncludePartyCheckBox.Checked = value;
+                global::Assistant.EngineUI.MainWindow.FriendIncludePartyCheckBox.Checked = value;
             }
         }
 
@@ -119,11 +119,11 @@ namespace RazorEnhanced
         {
             get
             {
-                return Engine.MainWindow.FriendAttackCheckBox.Checked;
+                return global::Assistant.EngineUI.MainWindow.FriendAttackCheckBox.Checked;
             }
             set
             {
-                Engine.MainWindow.FriendAttackCheckBox.Checked = value;
+                global::Assistant.EngineUI.MainWindow.FriendAttackCheckBox.Checked = value;
             }
         }
 
@@ -131,11 +131,11 @@ namespace RazorEnhanced
         {
             get
             {
-                return Engine.MainWindow.FriendPartyCheckBox.Checked;
+                return global::Assistant.EngineUI.MainWindow.FriendPartyCheckBox.Checked;
             }
             set
             {
-                Engine.MainWindow.FriendPartyCheckBox.Checked = value;
+                global::Assistant.EngineUI.MainWindow.FriendPartyCheckBox.Checked = value;
             }
         }
 
@@ -143,11 +143,11 @@ namespace RazorEnhanced
         {
             get
             {
-                return Engine.MainWindow.FriendSLCheckBox.Checked;
+                return global::Assistant.EngineUI.MainWindow.FriendSLCheckBox.Checked;
             }
             set
             {
-                Engine.MainWindow.FriendSLCheckBox.Checked = value;
+                global::Assistant.EngineUI.MainWindow.FriendSLCheckBox.Checked = value;
             }
         }
 
@@ -155,11 +155,11 @@ namespace RazorEnhanced
         {
             get
             {
-                return Engine.MainWindow.FriendTBCheckBox.Checked;
+                return global::Assistant.EngineUI.MainWindow.FriendTBCheckBox.Checked;
             }
             set
             {
-                Engine.MainWindow.FriendTBCheckBox.Checked = value;
+                global::Assistant.EngineUI.MainWindow.FriendTBCheckBox.Checked = value;
             }
         }
 
@@ -167,11 +167,11 @@ namespace RazorEnhanced
         {
             get
             {
-                return Engine.MainWindow.FriendCOMCheckBox.Checked;
+                return global::Assistant.EngineUI.MainWindow.FriendCOMCheckBox.Checked;
             }
             set
             {
-                Engine.MainWindow.FriendCOMCheckBox.Checked = value;
+                global::Assistant.EngineUI.MainWindow.FriendCOMCheckBox.Checked = value;
             }
         }
 
@@ -179,11 +179,11 @@ namespace RazorEnhanced
         {
             get
             {
-                return Engine.MainWindow.FriendMINCheckBox.Checked;
+                return global::Assistant.EngineUI.MainWindow.FriendMINCheckBox.Checked;
             }
             set
             {
-                Engine.MainWindow.FriendMINCheckBox.Checked = value;
+                global::Assistant.EngineUI.MainWindow.FriendMINCheckBox.Checked = value;
             }
         }
 
@@ -193,10 +193,10 @@ namespace RazorEnhanced
             {
                 try
                 {
-                    if (Engine.MainWindow.FriendListSelect.InvokeRequired)
-                        return (string)Engine.MainWindow.FriendListSelect.Invoke(new Func<string>(() => Engine.MainWindow.FriendListSelect.Text));
+                    if (global::Assistant.EngineUI.MainWindow.FriendListSelect.InvokeRequired)
+                        return (string)Assistant.NativeUI.Invoke(new Func<string>(() => global::Assistant.EngineUI.MainWindow.FriendListSelect.Text));
                     else
-                        return Engine.MainWindow.FriendListSelect.Text;
+                        return global::Assistant.EngineUI.MainWindow.FriendListSelect.Text;
                 }
                 catch (System.ComponentModel.InvalidAsynchronousStateException)
                 {
@@ -206,7 +206,7 @@ namespace RazorEnhanced
 
             set
             {
-                Engine.MainWindow.FriendListSelect.Text = value;
+                global::Assistant.EngineUI.MainWindow.FriendListSelect.Text = value;
             }
         }
 
@@ -217,30 +217,30 @@ namespace RazorEnhanced
 
             if (lists.Count == 0)
             {
-                Engine.MainWindow.FriendListView.Items.Clear();
-                Engine.MainWindow.FriendAttackCheckBox.Checked = false;
-                Engine.MainWindow.FriendIncludePartyCheckBox.Checked = false;
-                Engine.MainWindow.FriendPartyCheckBox.Checked = false;
-                Engine.MainWindow.FriendSLCheckBox.Checked = false;
-                Engine.MainWindow.FriendTBCheckBox.Checked = false;
-                Engine.MainWindow.FriendCOMCheckBox.Checked = false;
-                Engine.MainWindow.FriendMINCheckBox.Checked = false;
+                global::Assistant.EngineUI.MainWindow.FriendListView.Items.Clear();
+                global::Assistant.EngineUI.MainWindow.FriendAttackCheckBox.Checked = false;
+                global::Assistant.EngineUI.MainWindow.FriendIncludePartyCheckBox.Checked = false;
+                global::Assistant.EngineUI.MainWindow.FriendPartyCheckBox.Checked = false;
+                global::Assistant.EngineUI.MainWindow.FriendSLCheckBox.Checked = false;
+                global::Assistant.EngineUI.MainWindow.FriendTBCheckBox.Checked = false;
+                global::Assistant.EngineUI.MainWindow.FriendCOMCheckBox.Checked = false;
+                global::Assistant.EngineUI.MainWindow.FriendMINCheckBox.Checked = false;
 
             }
 
             FriendList selectedList = lists.FirstOrDefault(l => l.Selected);
-            if (selectedList != null && selectedList.Description == Engine.MainWindow.FriendListSelect.Text)
+            if (selectedList != null && selectedList.Description == global::Assistant.EngineUI.MainWindow.FriendListSelect.Text)
                 return;
 
-            Engine.MainWindow.FriendListSelect.Items.Clear();
+            global::Assistant.EngineUI.MainWindow.FriendListSelect.Items.Clear();
             foreach (FriendList l in lists)
             {
-                Engine.MainWindow.FriendListSelect.Items.Add(l.Description);
+                global::Assistant.EngineUI.MainWindow.FriendListSelect.Items.Add(l.Description);
 
                 if (!l.Selected)
                     continue;
 
-                Engine.MainWindow.FriendListSelect.SelectedIndex = Engine.MainWindow.FriendListSelect.Items.IndexOf(l.Description);
+                global::Assistant.EngineUI.MainWindow.FriendListSelect.SelectedIndex = global::Assistant.EngineUI.MainWindow.FriendListSelect.Items.IndexOf(l.Description);
                 IncludeParty = l.IncludeParty;
                 PreventAttack = l.PreventAttack;
                 AutoacceptParty = l.AutoacceptParty;
@@ -255,7 +255,7 @@ namespace RazorEnhanced
         {
             List<FriendList> lists = Settings.Friend.ListsRead();
 
-            Engine.MainWindow.SafeAction(s => s.FriendListView.Items.Clear());
+            global::Assistant.EngineUI.MainWindow.SafeAction(s => s.FriendListView.Items.Clear());
 
             foreach (FriendList l in lists)
             {
@@ -274,7 +274,7 @@ namespace RazorEnhanced
                     listitem.SubItems.Add(player.Name);
                     listitem.SubItems.Add("0x" + player.Serial.ToString("X8"));
 
-                    Engine.MainWindow.SafeAction(s => s.FriendListView.Items.Add(listitem));
+                    global::Assistant.EngineUI.MainWindow.SafeAction(s => s.FriendListView.Items.Add(listitem));
                 }
             }
         }
@@ -283,7 +283,7 @@ namespace RazorEnhanced
         {
             List<FriendList> lists = Settings.Friend.ListsRead();
 
-            Engine.MainWindow.FriendGuildListView.Items.Clear();
+            global::Assistant.EngineUI.MainWindow.FriendGuildListView.Items.Clear();
             foreach (FriendList l in lists)
             {
                 if (!l.Selected)
@@ -300,7 +300,7 @@ namespace RazorEnhanced
 
                     listitem.SubItems.Add(guild.Name);
 
-                    Engine.MainWindow.FriendGuildListView.Items.Add(listitem);
+                    global::Assistant.EngineUI.MainWindow.FriendGuildListView.Items.Add(listitem);
                 }
             }
         }
@@ -326,7 +326,7 @@ namespace RazorEnhanced
 
         internal static void AddPlayerToList(string name, int serial)
         {
-            string selection = Engine.MainWindow.FriendListSelect.Text;
+            string selection = global::Assistant.EngineUI.MainWindow.FriendListSelect.Text;
             FriendPlayer player = new(name, serial, true);
 
             if (RazorEnhanced.Settings.Friend.ListExists(selection))
@@ -350,7 +350,7 @@ namespace RazorEnhanced
 
         internal static void AddGuildToList(string name)
         {
-            string selection = Engine.MainWindow.FriendListSelect.Text;
+            string selection = global::Assistant.EngineUI.MainWindow.FriendListSelect.Text;
             FriendGuild guild = new(name, true);
 
             if (RazorEnhanced.Settings.Friend.ListExists(selection))
@@ -364,11 +364,11 @@ namespace RazorEnhanced
         internal static void UpdateSelectedGuild(int i)
         {
             RazorEnhanced.Settings.Friend.GuildRead(FriendListName, out List<RazorEnhanced.Friend.FriendGuild> guilds);
-            if (guilds.Count != Engine.MainWindow.FriendGuildListView.Items.Count)
+            if (guilds.Count != global::Assistant.EngineUI.MainWindow.FriendGuildListView.Items.Count)
             {
                 return;
             }
-            ListViewItem lvi = Engine.MainWindow.FriendGuildListView.Items[i];
+            ListViewItem lvi = global::Assistant.EngineUI.MainWindow.FriendGuildListView.Items[i];
             FriendGuild old = guilds[i];
             if (lvi != null && old != null)
             {
@@ -382,12 +382,12 @@ namespace RazorEnhanced
         {
             RazorEnhanced.Settings.Friend.PlayersRead(FriendListName, out List<FriendPlayer> players);
 
-            if (players.Count != Engine.MainWindow.FriendListView.Items.Count)
+            if (players.Count != global::Assistant.EngineUI.MainWindow.FriendListView.Items.Count)
             {
                 return;
             }
 
-            ListViewItem lvi = Engine.MainWindow.FriendListView.Items[i];
+            ListViewItem lvi = global::Assistant.EngineUI.MainWindow.FriendListView.Items[i];
             FriendPlayer old = players[i];
 
             if (lvi != null && old != null)
@@ -418,25 +418,25 @@ namespace RazorEnhanced
                 return true;
 
 
-            if (Engine.MainWindow.FriendSLCheckBox.Checked)
+            if (global::Assistant.EngineUI.MainWindow.FriendSLCheckBox.Checked)
             {
                 if (GetFaction("SL", serial))
                     return true;
             }
 
-            if (Engine.MainWindow.FriendTBCheckBox.Checked)
+            if (global::Assistant.EngineUI.MainWindow.FriendTBCheckBox.Checked)
             {
                 if (GetFaction("TB", serial))
                     return true;
             }
 
-            if (Engine.MainWindow.FriendCOMCheckBox.Checked)
+            if (global::Assistant.EngineUI.MainWindow.FriendCOMCheckBox.Checked)
             {
                 if (GetFaction("CoM", serial))
                     return true;
             }
 
-            if (Engine.MainWindow.FriendMINCheckBox.Checked)
+            if (global::Assistant.EngineUI.MainWindow.FriendMINCheckBox.Checked)
             {
                 if (GetFaction("MiN", serial))
                     return true;
@@ -561,13 +561,13 @@ namespace RazorEnhanced
         /// <param name="friendlist">Name of the list of friend.</param>
         public static void ChangeList(string friendlist)
         {
-            if (!Engine.MainWindow.FriendListSelect.Items.Contains(friendlist))
+            if (!global::Assistant.EngineUI.MainWindow.FriendListSelect.Items.Contains(friendlist))
             {
                 Scripts.SendMessageScriptError("Script Error: Friend.ChangeList: Friend List: " + friendlist + " not exist");
             }
             else
             {
-                Engine.MainWindow.SafeAction(s => s.FriendListSelect.SelectedIndex = s.FriendListSelect.Items.IndexOf(friendlist));
+                global::Assistant.EngineUI.MainWindow.SafeAction(s => s.FriendListSelect.SelectedIndex = s.FriendListSelect.Items.IndexOf(friendlist));
 
             }
         }
@@ -580,7 +580,7 @@ namespace RazorEnhanced
         public static List<int> GetList(string friendlist)
         {
             List<int> friendserials = new();
-            if (!Engine.MainWindow.FriendListSelect.Items.Contains(friendlist))
+            if (!global::Assistant.EngineUI.MainWindow.FriendListSelect.Items.Contains(friendlist))
             {
                 Scripts.SendMessageScriptError("Script Error: Friend.GetList: Friend List: " + friendlist + " not exist");
             }
@@ -597,7 +597,7 @@ namespace RazorEnhanced
         // Fiend target callback
         public static void AddFriendTarget()
         {
-            if (Engine.MainWindow.FriendListSelect.Text == string.Empty)
+            if (global::Assistant.EngineUI.MainWindow.FriendListSelect.Text == string.Empty)
             {
                 Friend.AddLog("Friends list not selected!");
             }
@@ -612,11 +612,11 @@ namespace RazorEnhanced
             Assistant.Mobile friendplayer = World.FindMobile(serial);
             if (friendplayer != null && friendplayer.Serial.IsMobile && friendplayer.Serial != World.Player.Serial)
             {
-                Engine.MainWindow.SafeAction(s => { Friend.AddPlayerToList(friendplayer.Name, friendplayer.Serial); });
+                global::Assistant.EngineUI.MainWindow.SafeAction(s => { Friend.AddPlayerToList(friendplayer.Name, friendplayer.Serial); });
             }
             else
             {
-                if (Engine.MainWindow.ShowAgentMessageCheckBox.Checked)
+                if (global::Assistant.EngineUI.MainWindow.ShowAgentMessageCheckBox.Checked)
                     Misc.SendMessage("Invalid target", false);
                 Friend.AddLog("Invalid target");
             }

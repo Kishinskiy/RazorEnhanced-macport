@@ -71,10 +71,10 @@ namespace RazorEnhanced
             if (!Client.Running)
                 return;
 
-            Engine.MainWindow.SafeAction(s => s.DressLogBox.Items.Add(addlog));
-            Engine.MainWindow.SafeAction(s => s.DressLogBox.SelectedIndex = s.DressLogBox.Items.Count - 1);
-            if (Assistant.Engine.MainWindow.DressLogBox.Items.Count > 300)
-                Engine.MainWindow.SafeAction(s => s.DressLogBox.Items.Clear());
+            global::Assistant.EngineUI.MainWindow.SafeAction(s => s.DressLogBox.Items.Add(addlog));
+            global::Assistant.EngineUI.MainWindow.SafeAction(s => s.DressLogBox.SelectedIndex = s.DressLogBox.Items.Count - 1);
+            if (global::Assistant.EngineUI.MainWindow.DressLogBox.Items.Count > 300)
+                global::Assistant.EngineUI.MainWindow.SafeAction(s => s.DressLogBox.Items.Clear());
         }
 
         private static int
@@ -86,7 +86,7 @@ namespace RazorEnhanced
             set
             {
                 m_dressdelay = value;
-                Engine.MainWindow.SafeAction(s => s.DressDragDelay.Text = value.ToString());
+                global::Assistant.EngineUI.MainWindow.SafeAction(s => s.DressDragDelay.Text = value.ToString());
             }
         }
 
@@ -98,7 +98,7 @@ namespace RazorEnhanced
             set
             {
                 m_dressbag = value;
-                Engine.MainWindow.SafeAction(s => s.DressBagLabel.Text = "0x" + value.ToString("X8"));
+                global::Assistant.EngineUI.MainWindow.SafeAction(s => s.DressBagLabel.Text = "0x" + value.ToString("X8"));
 
             }
         }
@@ -111,7 +111,7 @@ namespace RazorEnhanced
             set
             {
                 m_dressconflict = value;
-                Engine.MainWindow.SafeAction(s => s.DressCheckBox.Checked = value);
+                global::Assistant.EngineUI.MainWindow.SafeAction(s => s.DressCheckBox.Checked = value);
             }
         }
 
@@ -123,7 +123,7 @@ namespace RazorEnhanced
             set
             {
                 m_dressUseUo3D = value;
-                Engine.MainWindow.SafeAction(s => s.DressUseUo3D.Checked = value);
+                global::Assistant.EngineUI.MainWindow.SafeAction(s => s.DressUseUo3D.Checked = value);
             }
         }
 
@@ -139,20 +139,20 @@ namespace RazorEnhanced
             List<DressList> lists = Settings.Dress.ListsRead();
 
             if (lists.Count == 0)
-                Assistant.Engine.MainWindow.DressListView.Items.Clear();
+                global::Assistant.EngineUI.MainWindow.DressListView.Items.Clear();
 
             DressList selectedList = lists.FirstOrDefault(l => l.Selected);
-            if (selectedList != null && selectedList.Description == Assistant.Engine.MainWindow.DressListSelect.Text)
+            if (selectedList != null && selectedList.Description == global::Assistant.EngineUI.MainWindow.DressListSelect.Text)
                 return;
 
-            Assistant.Engine.MainWindow.DressListSelect.Items.Clear();
+            global::Assistant.EngineUI.MainWindow.DressListSelect.Items.Clear();
             foreach (DressList l in lists)
             {
-                Assistant.Engine.MainWindow.DressListSelect.Items.Add(l.Description);
+                global::Assistant.EngineUI.MainWindow.DressListSelect.Items.Add(l.Description);
 
                 if (l.Selected)
                 {
-                    Assistant.Engine.MainWindow.DressListSelect.SelectedIndex = Assistant.Engine.MainWindow.DressListSelect.Items.IndexOf(l.Description);
+                    global::Assistant.EngineUI.MainWindow.DressListSelect.SelectedIndex = global::Assistant.EngineUI.MainWindow.DressListSelect.Items.IndexOf(l.Description);
                     DressDelay = l.Delay;
                     DressBag = l.Bag;
                     DressConflict = l.Conflict;
@@ -183,12 +183,12 @@ namespace RazorEnhanced
         {
             List<DressItemNew> items = RazorEnhanced.Settings.Dress.ItemsRead(DressListName);
 
-            if (items.Count != Assistant.Engine.MainWindow.DressListView.Items.Count)
+            if (items.Count != global::Assistant.EngineUI.MainWindow.DressListView.Items.Count)
             {
                 return;
             }
 
-            ListViewItem lvi = Assistant.Engine.MainWindow.DressListView.Items[i];
+            ListViewItem lvi = global::Assistant.EngineUI.MainWindow.DressListView.Items[i];
             DressItemNew old = items[i];
 
             if (lvi != null && old != null)
@@ -213,7 +213,7 @@ namespace RazorEnhanced
 
         internal static void InitGrid(string listName)
         {
-            Assistant.Engine.MainWindow.DressListView.Items.Clear();
+            global::Assistant.EngineUI.MainWindow.DressListView.Items.Clear();
             List<Dress.DressItemNew> items = RazorEnhanced.Settings.Dress.ItemsRead(listName);
 
             foreach (DressItemNew item in items)
@@ -233,7 +233,7 @@ namespace RazorEnhanced
                     listitem.SubItems.Add("UNDRESS");
                     listitem.SubItems.Add("UNDRESS");
                 }
-                Assistant.Engine.MainWindow.DressListView.Items.Add(listitem);
+                global::Assistant.EngineUI.MainWindow.DressListView.Items.Add(listitem);
             }
         }
 
@@ -247,7 +247,7 @@ namespace RazorEnhanced
                 return;
             }
 
-            RazorEnhanced.Settings.Dress.ItemClear(Assistant.Engine.MainWindow.DressListSelect.Text);
+            RazorEnhanced.Settings.Dress.ItemClear(global::Assistant.EngineUI.MainWindow.DressListSelect.Text);
 
             foreach (Layer l in LayerList)
             {
@@ -256,7 +256,7 @@ namespace RazorEnhanced
                     continue;
 
                 RazorEnhanced.Dress.DressItemNew itemtoinsert = new(layeritem.Name, l, layeritem.Serial, true);
-                RazorEnhanced.Settings.Dress.ItemInsert(Assistant.Engine.MainWindow.DressListSelect.Text, itemtoinsert);
+                RazorEnhanced.Settings.Dress.ItemInsert(global::Assistant.EngineUI.MainWindow.DressListSelect.Text, itemtoinsert);
             }
 
             RazorEnhanced.Dress.InitGrid();
@@ -267,7 +267,7 @@ namespace RazorEnhanced
             if (dressItem.Layer != Layer.Invalid)
             {
                 RazorEnhanced.Dress.DressItemNew toinsert = new(dressItem.Name, dressItem.Layer, dressItem.Serial, true);
-                RazorEnhanced.Settings.Dress.ItemInsertByLayer(Assistant.Engine.MainWindow.DressListSelect.Text, toinsert);
+                RazorEnhanced.Settings.Dress.ItemInsertByLayer(global::Assistant.EngineUI.MainWindow.DressListSelect.Text, toinsert);
                 RazorEnhanced.Dress.InitGrid();
             }
             else
@@ -309,9 +309,9 @@ namespace RazorEnhanced
                     }
                 }
                 RazorEnhanced.Dress.AddLog("Finish!");
-                if (Assistant.Engine.MainWindow.ShowAgentMessageCheckBox.Checked)
+                if (global::Assistant.EngineUI.MainWindow.ShowAgentMessageCheckBox.Checked)
                     RazorEnhanced.Misc.SendMessage("Enhanced Dress: Finish!", 945, true);
-                Assistant.Engine.MainWindow.UndressFinishWork();
+                global::Assistant.EngineUI.MainWindow.UndressFinishWork();
 
             }
             catch { }
@@ -353,7 +353,7 @@ namespace RazorEnhanced
                 Assistant.Item bag = Assistant.World.FindItem(m_dressbag);
                 if (bag == null)
                 {
-                    if (Assistant.Engine.MainWindow.ShowAgentMessageCheckBox.Checked)
+                    if (global::Assistant.EngineUI.MainWindow.ShowAgentMessageCheckBox.Checked)
                         Misc.SendMessage("Dress: Invalid Bag, Switch to backpack", 945, true);
                     AddLog("Invalid Bag, Switch to backpack");
                     DressBag = (int)World.Player.Backpack.Serial.Value;
@@ -601,9 +601,9 @@ namespace RazorEnhanced
                     }
                 }
                 RazorEnhanced.Dress.AddLog("Finish!");
-                if (Assistant.Engine.MainWindow.ShowAgentMessageCheckBox.Checked)
+                if (global::Assistant.EngineUI.MainWindow.ShowAgentMessageCheckBox.Checked)
                     RazorEnhanced.Misc.SendMessage("Enhanced Dress: Finish!", 945, true);
-                Assistant.Engine.MainWindow.UndressFinishWork();
+                global::Assistant.EngineUI.MainWindow.UndressFinishWork();
             }
 
             catch { }
@@ -619,7 +619,7 @@ namespace RazorEnhanced
                 Assistant.Item bag = Assistant.World.FindItem(m_dressbag);
                 if (bag == null)
                 {
-                    if (Assistant.Engine.MainWindow.ShowAgentMessageCheckBox.Checked)
+                    if (global::Assistant.EngineUI.MainWindow.ShowAgentMessageCheckBox.Checked)
                         Misc.SendMessage("Dress: Invalid Bag, Switch to backpack", 945, true);
                     AddLog("Invalid Bag, Switch to backpack");
                     DressBag = (int)World.Player.Backpack.Serial.Value;
@@ -716,8 +716,8 @@ namespace RazorEnhanced
         /// </summary>
         public static void DressFStart()
         {
-            if (Assistant.Engine.MainWindow.DressExecuteButton.Enabled == true)
-                Assistant.Engine.MainWindow.DressStart();
+            if (global::Assistant.EngineUI.MainWindow.DressExecuteButton.Enabled == true)
+                global::Assistant.EngineUI.MainWindow.DressStart();
             else
             {
                 Scripts.SendMessageScriptError("Script Error: Dress.DressFStart: Dress already running");
@@ -729,8 +729,8 @@ namespace RazorEnhanced
         /// </summary>
         public static void UnDressFStart()
         {
-            if (Assistant.Engine.MainWindow.UnDressExecuteButton.Enabled == true)
-                Assistant.Engine.MainWindow.UndressStart();
+            if (global::Assistant.EngineUI.MainWindow.UnDressExecuteButton.Enabled == true)
+                global::Assistant.EngineUI.MainWindow.UndressStart();
             else
             {
                 Scripts.SendMessageScriptError("Script Error: Dress.UnDressFStart: Undress already running");
@@ -742,8 +742,8 @@ namespace RazorEnhanced
         /// </summary>
         public static void DressFStop()
         {
-            if (Assistant.Engine.MainWindow.DressStopButton.Enabled == true)
-                Assistant.Engine.MainWindow.DressStop();
+            if (global::Assistant.EngineUI.MainWindow.DressStopButton.Enabled == true)
+                global::Assistant.EngineUI.MainWindow.DressStop();
             else
             {
                 Scripts.SendMessageScriptError("Script Error: Dress.DressFStop: Dress not running");
@@ -755,8 +755,8 @@ namespace RazorEnhanced
         /// </summary>
         public static void UnDressFStop()
         {
-            if (Assistant.Engine.MainWindow.DressStopButton.Enabled == true)
-                Assistant.Engine.MainWindow.DressStop();
+            if (global::Assistant.EngineUI.MainWindow.DressStopButton.Enabled == true)
+                global::Assistant.EngineUI.MainWindow.DressStop();
             else
             {
                 Scripts.SendMessageScriptError("Script Error: Dress.DressFStop: UnDress not running");
@@ -776,15 +776,15 @@ namespace RazorEnhanced
             }
             else
             {
-                if (Assistant.Engine.MainWindow.DressStopButton.Enabled == true) // Se è in esecuzione forza stop change list e restart
+                if (global::Assistant.EngineUI.MainWindow.DressStopButton.Enabled == true) // Se è in esecuzione forza stop change list e restart
                 {
-                    Engine.MainWindow.SafeAction(s => s.DressStopButton.PerformClick());
-                    Engine.MainWindow.SafeAction(s => { s.DressListSelect.SelectedIndex = s.DressListSelect.Items.IndexOf(dresslist); InitGrid(dresslist); });  // change list
-                    Engine.MainWindow.SafeAction(s => s.DressExecuteButton.PerformClick());
+                    global::Assistant.EngineUI.MainWindow.SafeAction(s => s.DressStopButton.PerformClick());
+                    global::Assistant.EngineUI.MainWindow.SafeAction(s => { s.DressListSelect.SelectedIndex = s.DressListSelect.Items.IndexOf(dresslist); InitGrid(dresslist); });  // change list
+                    global::Assistant.EngineUI.MainWindow.SafeAction(s => s.DressExecuteButton.PerformClick());
                 }
                 else
                 {
-                    Engine.MainWindow.SafeAction(s => { s.DressListSelect.SelectedIndex = s.DressListSelect.Items.IndexOf(dresslist); InitGrid(dresslist); });  // change list
+                    global::Assistant.EngineUI.MainWindow.SafeAction(s => { s.DressListSelect.SelectedIndex = s.DressListSelect.Items.IndexOf(dresslist); InitGrid(dresslist); });  // change list
                 }
             }
         }

@@ -10,7 +10,7 @@ using System.Windows.Forms;
 
 namespace Assistant
 {
-    public partial class MainForm : System.Windows.Forms.Form
+    public partial class MainForm : NativeForm
     {
         private void autoScriptReload_CheckedChanged(object sender, System.EventArgs e)
         {

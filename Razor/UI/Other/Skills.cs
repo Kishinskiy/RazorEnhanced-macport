@@ -6,7 +6,7 @@ using System.Windows.Forms;
 
 namespace Assistant
 {
-    public partial class MainForm : System.Windows.Forms.Form
+    public partial class MainForm : NativeForm
     {
         internal void RedrawSkills()
         {
@@ -269,7 +269,7 @@ namespace Assistant
             }
 
             if (sb.Length > 0)
-                Clipboard.SetDataObject(sb.ToString(), true);
+                Assistant.NativeUI.ClipboardText((sb.ToString()).ToString());
         }
 
         private void skillCopyAll_Click(object sender, System.EventArgs e)
@@ -285,7 +285,7 @@ namespace Assistant
             }
 
             if (sb.Length > 0)
-                Clipboard.SetDataObject(sb.ToString(), true);
+                Assistant.NativeUI.ClipboardText((sb.ToString()).ToString());
         }
     }
 }

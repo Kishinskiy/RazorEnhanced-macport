@@ -494,12 +494,12 @@ namespace Assistant
 
             if (this == World.Player)
             {
-                if (Engine.MainWindow.ColorFlagsSelfHighlightCheckBox.Checked)
+                if (global::Assistant.EngineUI.MainWindow.ColorFlagsSelfHighlightCheckBox.Checked)
                     RazorEnhanced.Filters.ApplyColor(this);
             }
             else
             {
-                if (Engine.MainWindow.ColorFlagsHighlightCheckBox.Checked)
+                if (global::Assistant.EngineUI.MainWindow.ColorFlagsHighlightCheckBox.Checked)
                     RazorEnhanced.Filters.ApplyColor(this);
             }
         }
@@ -527,12 +527,12 @@ namespace Assistant
 
         internal void OverheadMessage(string text)
         {
-            OverheadMessage(Engine.MainWindow.SysColor, text);
+            OverheadMessage(global::Assistant.EngineUI.MainWindow.SysColor, text);
         }
 
         internal void OverheadMessage(string format, params object[] args)
         {
-            OverheadMessage(Engine.MainWindow.SysColor, String.Format(format, args));
+            OverheadMessage(global::Assistant.EngineUI.MainWindow.SysColor, String.Format(format, args));
         }
 
         internal void OverheadMessage(int hue, string format, params object[] args)

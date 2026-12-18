@@ -7,7 +7,7 @@ using System.Windows.Forms;
 
 namespace RazorEnhanced.UI
 {
-    internal partial class EnhancedMobileInspector : Form
+    internal partial class EnhancedMobileInspector : NativeForm
     {
         private Thread m_ProcessInfo;
         private readonly Assistant.Mobile m_mobile;
@@ -43,15 +43,15 @@ namespace RazorEnhanced.UI
                     Mobiles.WaitForStats(m_mobile.Serial, 5000);
 
                     // Details
-                    lHits.Invoke(new Action(() => lHits.Text = m_mobile.Hits + " / " + m_mobile.HitsMax));
-                    pHits.Invoke(new Action(() => pHits.Value = m_mobile.Hits * 100 / (m_mobile.HitsMax == 0 ? (ushort)1 : m_mobile.HitsMax)));
+                    Assistant.NativeUI.Invoke(new Action(() => lHits.Text = m_mobile.Hits + " / " + m_mobile.HitsMax));
+                    Assistant.NativeUI.Invoke(new Action(() => pHits.Value = m_mobile.Hits * 100 / (m_mobile.HitsMax == 0 ? (ushort)1 : m_mobile.HitsMax)));
 
-                    lMana.Invoke(new Action(() => lMana.Text = m_mobile.Mana + " / " + m_mobile.ManaMax));
-                    pMana.Invoke(new Action(() => pMana.Value = m_mobile.Mana * 100 / (m_mobile.ManaMax == 0 ? (ushort)1 : m_mobile.ManaMax)));
+                    Assistant.NativeUI.Invoke(new Action(() => lMana.Text = m_mobile.Mana + " / " + m_mobile.ManaMax));
+                    Assistant.NativeUI.Invoke(new Action(() => pMana.Value = m_mobile.Mana * 100 / (m_mobile.ManaMax == 0 ? (ushort)1 : m_mobile.ManaMax)));
 
-                    lStam.Invoke(new Action(() => lStam.Text = m_mobile.Stam + " / " + m_mobile.StamMax));
+                    Assistant.NativeUI.Invoke(new Action(() => lStam.Text = m_mobile.Stam + " / " + m_mobile.StamMax));
                     lStam.Text = m_mobile.Stam + " / " + m_mobile.StamMax;
-                    pStam.Invoke(new Action(() => pStam.Value = m_mobile.Stam * 100 / (m_mobile.StamMax == 0 ? (ushort)1 : m_mobile.StamMax)));
+                    Assistant.NativeUI.Invoke(new Action(() => pStam.Value = m_mobile.Stam * 100 / (m_mobile.StamMax == 0 ? (ushort)1 : m_mobile.StamMax)));
                 }
             }
             catch { }
@@ -63,7 +63,7 @@ namespace RazorEnhanced.UI
             {
                 if (Client.Running)
                 {
-                    listBoxAttributes.Invoke(new Action(() => listBoxAttributes.Items.Add(value)));
+                    Assistant.NativeUI.Invoke(new Action(() => listBoxAttributes.Items.Add(value)));
                 }
             }
             catch { }

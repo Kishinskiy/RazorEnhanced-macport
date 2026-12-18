@@ -5,7 +5,7 @@ using System.Windows.Forms;
 
 namespace Assistant
 {
-    public partial class MainForm : System.Windows.Forms.Form
+    public partial class MainForm : NativeForm
     {
         internal CheckBox ScavengerCheckBox { get { return scavengerCheckBox; } }
         internal RazorAgentNumOnlyTextBox ScavengerDragDelay { get { return scavengerDragDelay; } }
@@ -64,7 +64,7 @@ namespace Assistant
                 if (showagentmessageCheckBox.Checked)
                     Misc.SendMessage("Scavenger item added: " + scavengerItem.ToString(), false);
                 Scavenger.AddLog("Scavenger item added: " + scavengerItem.ToString());
-                this.Invoke((MethodInvoker)delegate { Scavenger.AddItemToList(scavengerItem.Name, scavengerItem.TypeID, scavengerItem.Hue); });
+                Assistant.NativeUI.Invoke((MethodInvoker)delegate { Scavenger.AddItemToList(scavengerItem.Name, scavengerItem.TypeID, scavengerItem.Hue); });
             }
             else
             {
@@ -117,7 +117,7 @@ namespace Assistant
                 Scavenger.ScavengerBag = (int)World.Player.Backpack.Serial.Value;
             }
 
-            this.Invoke((MethodInvoker)delegate
+            Assistant.NativeUI.Invoke((MethodInvoker)delegate
             {
                 RazorEnhanced.Settings.Scavenger.ListUpdate(scavengerListSelect.Text, RazorEnhanced.Scavenger.ScavengerDelay, serial, true, Scavenger.MaxRange);
                 RazorEnhanced.Scavenger.RefreshLists();
@@ -126,7 +126,7 @@ namespace Assistant
 
         private void scavengerAddList_Click(object sender, EventArgs e)
         {
-            foreach (Form f in Application.OpenForms)
+            foreach (Form f in Assistant.NativeUI.OpenForms)
             {
                 if (f is EnhancedAgentAddList af)
                 {
@@ -140,7 +140,7 @@ namespace Assistant
 
         private void scavengerButtonClone_Click(object sender, EventArgs e)
         {
-            foreach (Form f in Application.OpenForms)
+            foreach (Form f in Assistant.NativeUI.OpenForms)
             {
                 if (f is EnhancedAgentAddList af)
                 {

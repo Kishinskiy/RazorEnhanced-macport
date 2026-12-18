@@ -757,7 +757,7 @@ namespace RazorEnhanced
 
         internal static void TargetMessage(int serial, bool wait)
         {
-            if (Assistant.Engine.MainWindow.ShowHeadTargetCheckBox.Checked)
+            if (global::Assistant.EngineUI.MainWindow.ShowHeadTargetCheckBox.Checked)
             {
                 if (Friend.IsFriend(serial))
                     Mobiles.Message(World.Player.Serial, 63, "Target: [" + GetPlayerName(serial) + "]", wait);
@@ -765,13 +765,13 @@ namespace RazorEnhanced
                     Mobiles.Message(World.Player.Serial, GetPlayerColor(Mobiles.FindBySerial(serial)), "Target: [" + GetPlayerName(serial) + "]", wait);
             }
 
-            if (Assistant.Engine.MainWindow.HighlightTargetCheckBox.Checked)
+            if (global::Assistant.EngineUI.MainWindow.HighlightTargetCheckBox.Checked)
                 Mobiles.Message(serial, 10, "* Target *", wait);
         }
 
         internal static void AttackMessage(int serial, bool wait)
         {
-            if (Assistant.Engine.MainWindow.ShowHeadTargetCheckBox.Checked)
+            if (global::Assistant.EngineUI.MainWindow.ShowHeadTargetCheckBox.Checked)
             {
                 if (Friend.IsFriend(serial))
                     Mobiles.Message(World.Player.Serial, 63, "Attack: [" + GetPlayerName(serial) + "]", wait);
@@ -779,7 +779,7 @@ namespace RazorEnhanced
                     Mobiles.Message(World.Player.Serial, GetPlayerColor(Mobiles.FindBySerial(serial)), "Attack: [" + GetPlayerName(serial) + "]", wait);
             }
 
-            if (Assistant.Engine.MainWindow.HighlightTargetCheckBox.Checked)
+            if (global::Assistant.EngineUI.MainWindow.HighlightTargetCheckBox.Checked)
                 Mobiles.Message(serial, 10, "* Target *", wait);
         }
 

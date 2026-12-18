@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Windows.Forms;
 
 namespace Assistant.UI
@@ -7,6 +7,11 @@ namespace Assistant.UI
     {
         public static void SafeAction<TControl>(this TControl control, Action<TControl> action) where TControl : Control
         {
+            if (Assistant.NativeUI.Enabled)
+            {
+                Assistant.NativeUI.Invoke(() => action(control));
+                return;
+            }
             if (control.InvokeRequired)
             {
                 control.Invoke(action, control);

@@ -250,7 +250,7 @@ namespace RazorEnhanced
         /// <param name="profileName">Name of profile to load</param>
         public static void ChangeProfile(string profileName)
         {
-            Engine.MainWindow.SafeAction(s => s.changeProfile(profileName));
+            global::Assistant.EngineUI.MainWindow.SafeAction(s => s.changeProfile(profileName));
         }
 
         //General
@@ -1234,7 +1234,7 @@ namespace RazorEnhanced
         /// <param name="enable">True: enable the option.</param>
         public static void NoRunStealthToggle(bool enable)
         {
-            Engine.MainWindow.SafeAction(s => s.ChkNoRunStealth.Checked = enable);
+            global::Assistant.EngineUI.MainWindow.SafeAction(s => s.ChkNoRunStealth.Checked = enable);
         }
 
         /// <summary>
@@ -1243,7 +1243,7 @@ namespace RazorEnhanced
         /// <returns>True: Open is active - False: otherwise.</returns>
         public static bool NoRunStealthStatus()
         {
-            return Engine.MainWindow.ChkNoRunStealth.Checked;
+            return global::Assistant.EngineUI.MainWindow.ChkNoRunStealth.Checked;
         }
 
         /// <summary>
@@ -1322,7 +1322,7 @@ namespace RazorEnhanced
                 {
                     World.Player.ForcedSeason = (byte)seasonFlag;
                     // Setting the Checked box on the Seasons Filter enabling or disabling the Filter
-                    System.Windows.Forms.CheckedListBox checkbox = Engine.MainWindow.Controls["tabs"].Controls["generalTab"].Controls["groupBox1"].Controls["filters"] as System.Windows.Forms.CheckedListBox;
+                    System.Windows.Forms.CheckedListBox checkbox = global::Assistant.EngineUI.MainWindow.Controls["tabs"].Controls["generalTab"].Controls["groupBox1"].Controls["filters"] as System.Windows.Forms.CheckedListBox;
                     Client.Instance.ForceSendToClient(new SeasonChange(World.Player.ForcedSeason, true));
                     checkbox.SetItemCheckState(cnt, checkState);
                     break;

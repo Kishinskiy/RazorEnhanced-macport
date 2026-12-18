@@ -6,7 +6,7 @@ using System.Windows.Forms;
 
 namespace Assistant
 {
-    public partial class MainForm : System.Windows.Forms.Form
+    public partial class MainForm : NativeForm
     {
         internal Label GridLocationLabel { get { return gridlocation_label; } }
         internal CheckBox GridLockCheckBox { get { return gridlock_CheckBox; } }

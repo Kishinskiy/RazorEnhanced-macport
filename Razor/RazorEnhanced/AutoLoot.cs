@@ -178,7 +178,7 @@ namespace RazorEnhanced
             set
             {
                 m_maxrange = value;
-                Assistant.Engine.MainWindow.SafeAction(s => s.AutoLootTextBoxMaxRange.Text = value.ToString());
+                global::Assistant.EngineUI.MainWindow.SafeAction(s => s.AutoLootTextBoxMaxRange.Text = value.ToString());
             }
         }
 
@@ -189,7 +189,7 @@ namespace RazorEnhanced
             set
             {
                 m_lootdelay = value;
-                Assistant.Engine.MainWindow.SafeAction(s => s.AutolootLabelDelay.Text = value.ToString());
+                global::Assistant.EngineUI.MainWindow.SafeAction(s => s.AutolootLabelDelay.Text = value.ToString());
             }
         }
 
@@ -200,7 +200,7 @@ namespace RazorEnhanced
             set
             {
                 m_autolootbag = value;
-                Assistant.Engine.MainWindow.SafeAction(s => s.AutoLootContainerLabel.Text = "0x" + value.ToString("X8"));
+                global::Assistant.EngineUI.MainWindow.SafeAction(s => s.AutoLootContainerLabel.Text = "0x" + value.ToString("X8"));
 
             }
         }
@@ -212,7 +212,7 @@ namespace RazorEnhanced
             set
             {
                 m_noopencorpse = value;
-                Assistant.Engine.MainWindow.SafeAction(s => s.AutoLootNoOpenCheckBox.Checked = value);
+                global::Assistant.EngineUI.MainWindow.SafeAction(s => s.AutoLootNoOpenCheckBox.Checked = value);
             }
         }
 
@@ -221,10 +221,10 @@ namespace RazorEnhanced
             if (!Client.Running)
                 return;
 
-            Assistant.Engine.MainWindow.SafeAction(s => s.AutoLootLogBox.Items.Add(addlog));
-            Assistant.Engine.MainWindow.SafeAction(s => s.AutoLootLogBox.SelectedIndex = s.AutoLootLogBox.Items.Count - 1);
-            if (Assistant.Engine.MainWindow.AutoLootLogBox.Items.Count > 300)
-                Assistant.Engine.MainWindow.SafeAction(s => s.AutoLootLogBox.Items.Clear());
+            global::Assistant.EngineUI.MainWindow.SafeAction(s => s.AutoLootLogBox.Items.Add(addlog));
+            global::Assistant.EngineUI.MainWindow.SafeAction(s => s.AutoLootLogBox.SelectedIndex = s.AutoLootLogBox.Items.Count - 1);
+            if (global::Assistant.EngineUI.MainWindow.AutoLootLogBox.Items.Count > 300)
+                global::Assistant.EngineUI.MainWindow.SafeAction(s => s.AutoLootLogBox.Items.Clear());
         }
 
         internal static void RefreshLists()
@@ -232,17 +232,17 @@ namespace RazorEnhanced
             List<AutoLootList> lists = Settings.AutoLoot.ListsRead();
 
             AutoLootList selectedList = lists.FirstOrDefault(l => l.Selected);
-            if (selectedList != null && selectedList.Description == Assistant.Engine.MainWindow.AutoLootListSelect.Text)
+            if (selectedList != null && selectedList.Description == global::Assistant.EngineUI.MainWindow.AutoLootListSelect.Text)
                 return;
 
-            Assistant.Engine.MainWindow.AutoLootListSelect.Items.Clear();
+            global::Assistant.EngineUI.MainWindow.AutoLootListSelect.Items.Clear();
             foreach (AutoLootList l in lists)
             {
-                Assistant.Engine.MainWindow.AutoLootListSelect.Items.Add(l.Description);
+                global::Assistant.EngineUI.MainWindow.AutoLootListSelect.Items.Add(l.Description);
 
                 if (l.Selected)
                 {
-                    Assistant.Engine.MainWindow.AutoLootListSelect.SelectedIndex = Assistant.Engine.MainWindow.AutoLootListSelect.Items.IndexOf(l.Description);
+                    global::Assistant.EngineUI.MainWindow.AutoLootListSelect.SelectedIndex = global::Assistant.EngineUI.MainWindow.AutoLootListSelect.Items.IndexOf(l.Description);
                     AutoLootDelay = l.Delay;
                     AutoLootBag = l.Bag;
                     NoOpenCorpse = l.NoOpenCorpse;
@@ -268,7 +268,7 @@ namespace RazorEnhanced
 
         internal static void InitGrid(string listName)
         {
-            Assistant.Engine.MainWindow.AutoLootDataGridView.Rows.Clear();
+            global::Assistant.EngineUI.MainWindow.AutoLootDataGridView.Rows.Clear();
             Dictionary<int, List<AutoLoot.AutoLootItem>> items = Settings.AutoLoot.ItemsRead(listName, null, false);
             if (items == null)
                 return;
@@ -285,7 +285,7 @@ namespace RazorEnhanced
                         itemid = "0x" + item.Graphics.ToString("X4");
                     string lootBag = "0x" + item.LootBagOverride.ToString("X4");
 
-                    Assistant.Engine.MainWindow.AutoLootDataGridView.Rows.Add(new object[] { item.Selected.ToString(), item.Name, itemid, color, lootBag, item.Properties });
+                    global::Assistant.EngineUI.MainWindow.AutoLootDataGridView.Rows.Add(new object[] { item.Selected.ToString(), item.Name, itemid, color, lootBag, item.Properties });
                 }
             }
         }
@@ -293,9 +293,9 @@ namespace RazorEnhanced
         internal static void CopyTable()
         {
             LockTable = true;
-            Settings.AutoLoot.ClearList(Assistant.Engine.MainWindow.AutoLootListSelect.Text); // Rimuove vecchi dati dal save
+            Settings.AutoLoot.ClearList(global::Assistant.EngineUI.MainWindow.AutoLootListSelect.Text); // Rimuove vecchi dati dal save
 
-            foreach (DataGridViewRow row in Assistant.Engine.MainWindow.AutoLootDataGridView.Rows)
+            foreach (DataGridViewRow row in global::Assistant.EngineUI.MainWindow.AutoLootDataGridView.Rows)
             {
                 if (row.IsNewRow)
                     continue;
@@ -318,9 +318,9 @@ namespace RazorEnhanced
                 int lootbagOverride = Convert.ToInt32((string)row.Cells[4].Value, 16);
 
                 if (row.Cells[5].Value != null)
-                    Settings.AutoLoot.ItemInsert(Assistant.Engine.MainWindow.AutoLootListSelect.Text, new AutoLootItem((string)row.Cells[1].Value, itemID, color, check, lootbagOverride, (List<AutoLootItem.Property>)row.Cells[5].Value));
+                    Settings.AutoLoot.ItemInsert(global::Assistant.EngineUI.MainWindow.AutoLootListSelect.Text, new AutoLootItem((string)row.Cells[1].Value, itemID, color, check, lootbagOverride, (List<AutoLootItem.Property>)row.Cells[5].Value));
                 else
-                    Settings.AutoLoot.ItemInsert(Assistant.Engine.MainWindow.AutoLootListSelect.Text, new AutoLootItem((string)row.Cells[1].Value, itemID, color, check, lootbagOverride, new List<AutoLootItem.Property>()));
+                    Settings.AutoLoot.ItemInsert(global::Assistant.EngineUI.MainWindow.AutoLootListSelect.Text, new AutoLootItem((string)row.Cells[1].Value, itemID, color, check, lootbagOverride, new List<AutoLootItem.Property>()));
             }
             Settings.Save(); // Salvo dati
             LockTable = false;
@@ -338,7 +338,7 @@ namespace RazorEnhanced
         {
             RazorEnhanced.Settings.AutoLoot.ListInsert(newList, RazorEnhanced.AutoLoot.AutoLootDelay, RazorEnhanced.AutoLoot.AutoLootBag, RazorEnhanced.AutoLoot.NoOpenCorpse, RazorEnhanced.AutoLoot.MaxRange);
 
-            foreach (DataGridViewRow row in Assistant.Engine.MainWindow.AutoLootDataGridView.Rows)
+            foreach (DataGridViewRow row in global::Assistant.EngineUI.MainWindow.AutoLootDataGridView.Rows)
             {
                 if (row.IsNewRow)
                     continue;
@@ -376,7 +376,7 @@ namespace RazorEnhanced
 
         internal static void AddItemToList(string name, int graphics, int color)
         {
-            Assistant.Engine.MainWindow.AutoLootDataGridView.Rows.Add(new object[] { "True", name, "0x" + graphics.ToString("X4"), "0x" + color.ToString("X4"), "0x" + 0.ToString("X4"), new List<AutoLootItem.Property>() });
+            global::Assistant.EngineUI.MainWindow.AutoLootDataGridView.Rows.Add(new object[] { "True", name, "0x" + graphics.ToString("X4"), "0x" + color.ToString("X4"), "0x" + 0.ToString("X4"), new List<AutoLootItem.Property>() });
             CopyTable();
         }
 
@@ -627,7 +627,7 @@ namespace RazorEnhanced
         /// <param name="filter">Item filter</param>
         public static void RunOnce(string lootListName, int millisec, Items.Filter filter)
         {
-            if (Assistant.Engine.MainWindow.AutolootCheckBox.Checked == true)
+            if (global::Assistant.EngineUI.MainWindow.AutolootCheckBox.Checked == true)
             {
                 Scripts.SendMessageScriptError("Script Error: Autoloot.Start: Autoloot already running");
                 return;
@@ -662,7 +662,7 @@ namespace RazorEnhanced
             // Only if the check box is manually changed is the change persisted
             bool oldValue = m_noopencorpse;
             m_noopencorpse = noOpen;
-            Assistant.Engine.MainWindow.SafeAction(s => s.AutoLootNoOpenCheckBox.Checked = noOpen);
+            global::Assistant.EngineUI.MainWindow.SafeAction(s => s.AutoLootNoOpenCheckBox.Checked = noOpen);
             return oldValue;
         }
 
@@ -751,11 +751,11 @@ namespace RazorEnhanced
         /// </summary>
         public static void Start()
         {
-            if (Assistant.Engine.MainWindow.AutolootCheckBox.Checked == true)
+            if (global::Assistant.EngineUI.MainWindow.AutolootCheckBox.Checked == true)
                 Scripts.SendMessageScriptError("Script Error: Autoloot.Start: Autoloot already running");
             else
             {
-                Assistant.Engine.MainWindow.SafeAction(s => s.AutolootCheckBox.Checked = true);
+                global::Assistant.EngineUI.MainWindow.SafeAction(s => s.AutolootCheckBox.Checked = true);
             }
         }
 
@@ -764,10 +764,10 @@ namespace RazorEnhanced
         /// </summary>
         public static void Stop()
         {
-            if (Assistant.Engine.MainWindow.AutolootCheckBox.Checked == false)
+            if (global::Assistant.EngineUI.MainWindow.AutolootCheckBox.Checked == false)
                 Scripts.SendMessageScriptError("Script Error: Autoloot.Stop: Autoloot already sleeping");
             else
-                Assistant.Engine.MainWindow.SafeAction(s => s.AutolootCheckBox.Checked = false);
+                global::Assistant.EngineUI.MainWindow.SafeAction(s => s.AutolootCheckBox.Checked = false);
         }
 
         /// <summary>
@@ -776,7 +776,7 @@ namespace RazorEnhanced
         /// <returns>True: if the Autoloot is running - False: otherwise</returns>
         public static bool Status()
         {
-            return Assistant.Engine.MainWindow.AutolootCheckBox.Checked;
+            return global::Assistant.EngineUI.MainWindow.AutolootCheckBox.Checked;
         }
 
         /// <summary>
@@ -793,15 +793,15 @@ namespace RazorEnhanced
             else
             {
                 m_autolootlist = listName;
-                if (Assistant.Engine.MainWindow.AutolootCheckBox.Checked == true) // If it is running force stop list change and restart
+                if (global::Assistant.EngineUI.MainWindow.AutolootCheckBox.Checked == true) // If it is running force stop list change and restart
                 {
-                    Assistant.Engine.MainWindow.SafeAction(s => s.AutolootCheckBox.Checked = false);
-                    Assistant.Engine.MainWindow.SafeAction(s => { s.AutoLootListSelect.SelectedIndex = s.AutoLootListSelect.Items.IndexOf(listName); InitGrid(listName); }); // Change list
-                    Assistant.Engine.MainWindow.SafeAction(s => s.AutolootCheckBox.Checked = true);
+                    global::Assistant.EngineUI.MainWindow.SafeAction(s => s.AutolootCheckBox.Checked = false);
+                    global::Assistant.EngineUI.MainWindow.SafeAction(s => { s.AutoLootListSelect.SelectedIndex = s.AutoLootListSelect.Items.IndexOf(listName); InitGrid(listName); }); // Change list
+                    global::Assistant.EngineUI.MainWindow.SafeAction(s => s.AutolootCheckBox.Checked = true);
                 }
                 else
                 {
-                    Assistant.Engine.MainWindow.SafeAction(s => { s.AutoLootListSelect.SelectedIndex = s.AutoLootListSelect.Items.IndexOf(listName); InitGrid(listName); });  // Change List
+                    global::Assistant.EngineUI.MainWindow.SafeAction(s => { s.AutoLootListSelect.SelectedIndex = s.AutoLootListSelect.Items.IndexOf(listName); InitGrid(listName); });  // Change List
                 }
             }
         }

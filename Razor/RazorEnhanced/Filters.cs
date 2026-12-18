@@ -34,7 +34,7 @@ namespace RazorEnhanced
                     wall.TypeID = WallStaticIDStone;
                     wall.Hue = (ushort)WallColor.Stone;
                     Assistant.Client.Instance.SendToClient(new WorldItem(wall));
-                    if (Engine.MainWindow.ShowMessageFieldCheckBox.Checked)
+                    if (global::Assistant.EngineUI.MainWindow.ShowMessageFieldCheckBox.Checked)
                         Assistant.Client.Instance.SendToClient(new UnicodeMessage(wall.Serial, wall.TypeID, MessageType.Regular, (ushort)WallColor.Stone, 3,
                             Language.CliLocName, wall.Name, "[Wall Of Stone]"));
                     return true;
@@ -43,7 +43,7 @@ namespace RazorEnhanced
                     wall.TypeID = WallStaticID;
                     wall.Hue = (ushort)WallColor.Fire;
                     Assistant.Client.Instance.SendToClient(new WorldItem(wall));
-                    if (Engine.MainWindow.ShowMessageFieldCheckBox.Checked)
+                    if (global::Assistant.EngineUI.MainWindow.ShowMessageFieldCheckBox.Checked)
                         Assistant.Client.Instance.SendToClient(new UnicodeMessage(wall.Serial, wall.TypeID, MessageType.Regular, (ushort)WallColor.Fire, 3, Language.CliLocName, wall.Name, "[Fire Field]"));
                     return true;
                 case 0x3915:
@@ -52,7 +52,7 @@ namespace RazorEnhanced
                     wall.TypeID = WallStaticID;
                     wall.Hue = (ushort)WallColor.Poison;
                     Assistant.Client.Instance.SendToClient(new WorldItem(wall));
-                    if (Engine.MainWindow.ShowMessageFieldCheckBox.Checked)
+                    if (global::Assistant.EngineUI.MainWindow.ShowMessageFieldCheckBox.Checked)
                         Assistant.Client.Instance.SendToClient(new UnicodeMessage(wall.Serial, wall.TypeID, MessageType.Regular, (ushort)WallColor.Poison, 3, Language.CliLocName, wall.Name, "[Poison Field]"));
                     return true;
                 case 0x3967:
@@ -60,7 +60,7 @@ namespace RazorEnhanced
                     wall.TypeID = WallStaticID;
                     wall.Hue = (ushort)WallColor.Paralyze;
                     Assistant.Client.Instance.SendToClient(new WorldItem(wall));
-                    if (Engine.MainWindow.ShowMessageFieldCheckBox.Checked)
+                    if (global::Assistant.EngineUI.MainWindow.ShowMessageFieldCheckBox.Checked)
                         Assistant.Client.Instance.SendToClient(new UnicodeMessage(wall.Serial, wall.TypeID, MessageType.Regular, (ushort)WallColor.Paralyze, 3, Language.CliLocName, wall.Name, "[Paralyze Field]"));
                     return true;
                 case 0x3946:
@@ -68,7 +68,7 @@ namespace RazorEnhanced
                     wall.TypeID = WallStaticID;
                     wall.Hue = (ushort)WallColor.Energy;
                     Assistant.Client.Instance.SendToClient(new WorldItem(wall));
-                    if (Engine.MainWindow.ShowMessageFieldCheckBox.Checked)
+                    if (global::Assistant.EngineUI.MainWindow.ShowMessageFieldCheckBox.Checked)
                         Assistant.Client.Instance.SendToClient(new UnicodeMessage(wall.Serial, wall.TypeID, MessageType.Regular, (ushort)WallColor.Energy, 3, Language.CliLocName, wall.Name, "[Energy Field]"));
                     return true;
                 default:
@@ -84,7 +84,7 @@ namespace RazorEnhanced
             if (m.Serial == World.Player.Serial)      // Skip Self
                 return;
 
-            if (Engine.MainWindow.FlagsHighlightCheckBox.Checked)
+            if (global::Assistant.EngineUI.MainWindow.FlagsHighlightCheckBox.Checked)
             {
                 if (m.Poisoned)
                     Mobiles.Message(m.Serial, 10, "[Poisoned]", false);
@@ -99,7 +99,7 @@ namespace RazorEnhanced
                     Mobiles.Message(m.Serial, 10, "[Mortalled]", false);
             }
 
-            /*  if (Engine.MainWindow.HighlightTargetCheckBox.Checked)
+            /*  if (global::Assistant.EngineUI.MainWindow.HighlightTargetCheckBox.Checked)
                 {
                     if (Targeting.IsLastTarget(m))
                         Mobiles.Message(m.Serial, 10, "*[Target]*", false);
@@ -138,7 +138,7 @@ namespace RazorEnhanced
         {
             Settings.JournalFilter.ClearList();
 
-            foreach (DataGridViewRow gridRow in Assistant.Engine.MainWindow.JournalFilterDataGrid.Rows)
+            foreach (DataGridViewRow gridRow in global::Assistant.EngineUI.MainWindow.JournalFilterDataGrid.Rows)
             {
                 if (gridRow.IsNewRow)
                     continue;
@@ -152,7 +152,7 @@ namespace RazorEnhanced
         {
             Settings.GraphFilter.ClearList(); // Rimuove vecchi dati dal save
 
-            foreach (DataGridViewRow row in Assistant.Engine.MainWindow.GraphFilterDataGrid.Rows)
+            foreach (DataGridViewRow row in global::Assistant.EngineUI.MainWindow.GraphFilterDataGrid.Rows)
             {
                 if (row.IsNewRow)
                     continue;
@@ -175,24 +175,24 @@ namespace RazorEnhanced
 
         internal static void InitJournalFilterGrid()
         {
-            Assistant.Engine.MainWindow.JournalFilterDataGrid.Rows.Clear();
+            global::Assistant.EngineUI.MainWindow.JournalFilterDataGrid.Rows.Clear();
             foreach (string text in RazorEnhanced.Settings.JournalFilter.ReadAll())
             {
-                Assistant.Engine.MainWindow.JournalFilterDataGrid.Rows.Add(new object[] { text });
+                global::Assistant.EngineUI.MainWindow.JournalFilterDataGrid.Rows.Add(new object[] { text });
             }
         }
 
         internal static void InitGraphGrid()
         {
             ReloadGraphFilterData();
-            Assistant.Engine.MainWindow.GraphFilterDataGrid.Rows.Clear();
+            global::Assistant.EngineUI.MainWindow.GraphFilterDataGrid.Rows.Clear();
             foreach (GraphChangeData item in m_graphfilterdata)
             {
                 string color = "No Change";
                 if (item.ColorNew != -1)
                     color = "0x" + item.ColorNew.ToString("X4");
 
-                Assistant.Engine.MainWindow.GraphFilterDataGrid.Rows.Add(new object[] { item.Selected.ToString(), "0x" + item.GraphReal.ToString("X4"), "0x" + item.GraphNew.ToString("X4"), color });
+                global::Assistant.EngineUI.MainWindow.GraphFilterDataGrid.Rows.Add(new object[] { item.Selected.ToString(), "0x" + item.GraphReal.ToString("X4"), "0x" + item.GraphNew.ToString("X4"), color });
             }
         }
 
@@ -246,7 +246,7 @@ namespace RazorEnhanced
             set
             {
                 m_carverblade = value;
-                Engine.MainWindow.SafeAction(s => s.AutoCarverBladeLabel.Text = "0x" + value.ToString("X8"));
+                global::Assistant.EngineUI.MainWindow.SafeAction(s => s.AutoCarverBladeLabel.Text = "0x" + value.ToString("X8"));
             }
         }
 
@@ -308,7 +308,7 @@ namespace RazorEnhanced
             set
             {
                 m_bonecutterblade = value;
-                Engine.MainWindow.SafeAction(s => s.BoneBladeLabel.Text = "0x" + value.ToString("X8"));
+                global::Assistant.EngineUI.MainWindow.SafeAction(s => s.BoneBladeLabel.Text = "0x" + value.ToString("X8"));
             }
         }
 
@@ -403,7 +403,7 @@ namespace RazorEnhanced
             set
             {
                 m_autoremountdelay = value;
-                Engine.MainWindow.SafeAction(s => s.RemountDelay.Text = value.ToString());
+                global::Assistant.EngineUI.MainWindow.SafeAction(s => s.RemountDelay.Text = value.ToString());
             }
         }
 
@@ -414,7 +414,7 @@ namespace RazorEnhanced
             set
             {
                 m_autoremountedelay = value;
-                Engine.MainWindow.SafeAction(s => s.RemountEDelay.Text = value.ToString());
+                global::Assistant.EngineUI.MainWindow.SafeAction(s => s.RemountEDelay.Text = value.ToString());
             }
         }
 
@@ -425,7 +425,7 @@ namespace RazorEnhanced
             set
             {
                 m_autoremountserial = value;
-                Engine.MainWindow.SafeAction(s => s.RemountSerialLabel.Text = "0x" + value.ToString("X8"));
+                global::Assistant.EngineUI.MainWindow.SafeAction(s => s.RemountSerialLabel.Text = "0x" + value.ToString("X8"));
             }
         }
 
@@ -618,7 +618,7 @@ namespace RazorEnhanced
         {
             get
             {
-                if (Engine.MainWindow.MinDmgDisplayCheckbox.Checked)
+                if (global::Assistant.EngineUI.MainWindow.MinDmgDisplayCheckbox.Checked)
                     return m_MinDmgDisplay;
                 else
                     return 0;
@@ -626,7 +626,7 @@ namespace RazorEnhanced
             set
             {
                 m_MinDmgDisplay = value;
-                Engine.MainWindow.SafeAction(s => s.MinDamageShown.Text = value.ToString());
+                global::Assistant.EngineUI.MainWindow.SafeAction(s => s.MinDamageShown.Text = value.ToString());
             }
         }
         /////////////////////// END - Minimum Damage Displayed /////////////////////
@@ -720,14 +720,14 @@ namespace RazorEnhanced
             if (m.IsGhost) // Non eseguire azione se fantasma
                 return p;
 
-            int ltHue = Engine.MainWindow.LTHilight;
+            int ltHue = global::Assistant.EngineUI.MainWindow.LTHilight;
             if (ltHue != 0 && Targeting.IsLastTarget(m))
                 p = RewriteColorAndFlag(p, (ushort)ltHue);
 
             else
             {
                 // Blocco Color Highlight flag
-                if ((m != World.Player && Engine.MainWindow.ColorFlagsHighlightCheckBox.Checked) || (m == World.Player && Engine.MainWindow.ColorFlagsSelfHighlightCheckBox.Checked))
+                if ((m != World.Player && global::Assistant.EngineUI.MainWindow.ColorFlagsHighlightCheckBox.Checked) || (m == World.Player && global::Assistant.EngineUI.MainWindow.ColorFlagsSelfHighlightCheckBox.Checked))
                 {
                     if (m.Poisoned)
                         p = RewriteColorAndFlag(p, (ushort)HighLightColor.Poison);
@@ -744,7 +744,7 @@ namespace RazorEnhanced
 
         internal static Packet MobileIncomingItemColorize(Packet p, Assistant.Mobile m, bool newmobincoming, Assistant.Item item = null)
         {
-            int ltHue = Engine.MainWindow.LTHilight;
+            int ltHue = global::Assistant.EngineUI.MainWindow.LTHilight;
             if (newmobincoming)
             {
                 if (ltHue != 0 && Targeting.IsLastTarget(m))
@@ -752,7 +752,7 @@ namespace RazorEnhanced
                 else
                 {
                     // Blocco Color Highlight flag
-                    if ((m != World.Player && Engine.MainWindow.ColorFlagsHighlightCheckBox.Checked) || (m == World.Player && Engine.MainWindow.ColorFlagsSelfHighlightCheckBox.Checked))
+                    if ((m != World.Player && global::Assistant.EngineUI.MainWindow.ColorFlagsHighlightCheckBox.Checked) || (m == World.Player && global::Assistant.EngineUI.MainWindow.ColorFlagsSelfHighlightCheckBox.Checked))
                     {
                         if (m.Poisoned)
                             p = RewriteColor(p, (ushort)HighLightColor.Poison);
@@ -793,7 +793,7 @@ namespace RazorEnhanced
 
         internal static Packet EquipmentUpdateColorize(Packet p, Assistant.Item i)
         {
-            int ltHue = Engine.MainWindow.LTHilight;
+            int ltHue = global::Assistant.EngineUI.MainWindow.LTHilight;
             if (ltHue != 0 && Targeting.IsLastTarget(i.Container as Assistant.Mobile))
                 p = RewriteColor(p, (ushort)ltHue);
             else
@@ -802,7 +802,7 @@ namespace RazorEnhanced
                 if (m != null && !m.IsGhost)
                 {
                     // Blocco Color Highlight flag
-                    if (Engine.MainWindow.ColorFlagsHighlightCheckBox.Checked || Engine.MainWindow.ColorFlagsSelfHighlightCheckBox.Checked)
+                    if (global::Assistant.EngineUI.MainWindow.ColorFlagsHighlightCheckBox.Checked || global::Assistant.EngineUI.MainWindow.ColorFlagsSelfHighlightCheckBox.Checked)
                     {
                         if (m.Poisoned)
                             p = RewriteColor(p, (ushort)HighLightColor.Poison);
@@ -857,26 +857,26 @@ namespace RazorEnhanced
         //////////////// Load settings ////////////////
         internal static void LoadSettings()
         {
-            Engine.MainWindow.HighlightTargetCheckBox.Checked = Settings.General.ReadBool("HighlightTargetCheckBox");
-            Engine.MainWindow.FlagsHighlightCheckBox.Checked = Settings.General.ReadBool("FlagsHighlightCheckBox");
-            Engine.MainWindow.ShowStaticFieldCheckBox.Checked = Settings.General.ReadBool("ShowStaticFieldCheckBox");
-            Engine.MainWindow.BlockTradeRequestCheckBox.Checked = Settings.General.ReadBool("BlockTradeRequestCheckBox");
-            Engine.MainWindow.BlockPartyInviteCheckBox.Checked = Settings.General.ReadBool("BlockPartyInviteCheckBox");
-            Engine.MainWindow.MobFilterCheckBox.Checked = Settings.General.ReadBool("MobFilterCheckBox");
-            Engine.MainWindow.AutoCarverCheckBox.Checked = Settings.General.ReadBool("AutoCarverCheckBox");
-            Engine.MainWindow.BoneCutterCheckBox.Checked = Settings.General.ReadBool("BoneCutterCheckBox");
+            global::Assistant.EngineUI.MainWindow.HighlightTargetCheckBox.Checked = Settings.General.ReadBool("HighlightTargetCheckBox");
+            global::Assistant.EngineUI.MainWindow.FlagsHighlightCheckBox.Checked = Settings.General.ReadBool("FlagsHighlightCheckBox");
+            global::Assistant.EngineUI.MainWindow.ShowStaticFieldCheckBox.Checked = Settings.General.ReadBool("ShowStaticFieldCheckBox");
+            global::Assistant.EngineUI.MainWindow.BlockTradeRequestCheckBox.Checked = Settings.General.ReadBool("BlockTradeRequestCheckBox");
+            global::Assistant.EngineUI.MainWindow.BlockPartyInviteCheckBox.Checked = Settings.General.ReadBool("BlockPartyInviteCheckBox");
+            global::Assistant.EngineUI.MainWindow.MobFilterCheckBox.Checked = Settings.General.ReadBool("MobFilterCheckBox");
+            global::Assistant.EngineUI.MainWindow.AutoCarverCheckBox.Checked = Settings.General.ReadBool("AutoCarverCheckBox");
+            global::Assistant.EngineUI.MainWindow.BoneCutterCheckBox.Checked = Settings.General.ReadBool("BoneCutterCheckBox");
             AutoCarverBlade = Settings.General.ReadInt("AutoCarverBladeLabel");
             BoneCutterBlade = Settings.General.ReadInt("BoneBladeLabel");
-            Engine.MainWindow.RemountCheckbox.Checked = Settings.General.ReadBool("RemountCheckbox");
-            Engine.MainWindow.ShowHeadTargetCheckBox.Checked = Settings.General.ReadBool("ShowHeadTargetCheckBox");
-            Engine.MainWindow.BlockHealPoisonCheckBox.Checked = Settings.General.ReadBool("BlockHealPoison");
-            Engine.MainWindow.BlockChivalryHealCheckBox.Checked = Settings.General.ReadBool("BlockChivalryHealCheckBox");
-            Engine.MainWindow.BlockBigHealCheckBox.Checked = Settings.General.ReadBool("BlockBigHealCheckBox");
-            Engine.MainWindow.BlockMiniHealCheckBox.Checked = Settings.General.ReadBool("BlockMiniHealCheckBox");
-            Engine.MainWindow.ColorFlagsHighlightCheckBox.Checked = Settings.General.ReadBool("ColorFlagsHighlightCheckBox");
-            Engine.MainWindow.ShowMessageFieldCheckBox.Checked = Settings.General.ReadBool("ShowMessageFieldCheckBox");
-            Engine.MainWindow.ShowAgentMessageCheckBox.Checked = Settings.General.ReadBool("ShowAgentMessageCheckBox");
-            Engine.MainWindow.ColorFlagsSelfHighlightCheckBox.Checked = Settings.General.ReadBool("ColorFlagsSelfHighlightCheckBox");
+            global::Assistant.EngineUI.MainWindow.RemountCheckbox.Checked = Settings.General.ReadBool("RemountCheckbox");
+            global::Assistant.EngineUI.MainWindow.ShowHeadTargetCheckBox.Checked = Settings.General.ReadBool("ShowHeadTargetCheckBox");
+            global::Assistant.EngineUI.MainWindow.BlockHealPoisonCheckBox.Checked = Settings.General.ReadBool("BlockHealPoison");
+            global::Assistant.EngineUI.MainWindow.BlockChivalryHealCheckBox.Checked = Settings.General.ReadBool("BlockChivalryHealCheckBox");
+            global::Assistant.EngineUI.MainWindow.BlockBigHealCheckBox.Checked = Settings.General.ReadBool("BlockBigHealCheckBox");
+            global::Assistant.EngineUI.MainWindow.BlockMiniHealCheckBox.Checked = Settings.General.ReadBool("BlockMiniHealCheckBox");
+            global::Assistant.EngineUI.MainWindow.ColorFlagsHighlightCheckBox.Checked = Settings.General.ReadBool("ColorFlagsHighlightCheckBox");
+            global::Assistant.EngineUI.MainWindow.ShowMessageFieldCheckBox.Checked = Settings.General.ReadBool("ShowMessageFieldCheckBox");
+            global::Assistant.EngineUI.MainWindow.ShowAgentMessageCheckBox.Checked = Settings.General.ReadBool("ShowAgentMessageCheckBox");
+            global::Assistant.EngineUI.MainWindow.ColorFlagsSelfHighlightCheckBox.Checked = Settings.General.ReadBool("ColorFlagsSelfHighlightCheckBox");
             AutoRemountDelay = Settings.General.ReadInt("MountDelay");
             AutoRemountEDelay = Settings.General.ReadInt("EMountDelay");
             AutoRemountSerial = Settings.General.ReadInt("MountSerial");

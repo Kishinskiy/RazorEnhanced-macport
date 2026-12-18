@@ -5,7 +5,7 @@ using System.Windows.Forms;
 
 namespace Assistant
 {
-    public partial class MainForm : System.Windows.Forms.Form
+    public partial class MainForm : NativeForm
     {
         internal CheckBox BuyCheckBox { get { return buyEnableCheckBox; } }
         internal ListBox BuyLogBox { get { return buyLogBox; } }
@@ -35,7 +35,7 @@ namespace Assistant
 
         private void buyAddList_Click(object sender, EventArgs e)
         {
-            foreach (Form f in Application.OpenForms)
+            foreach (Form f in Assistant.NativeUI.OpenForms)
             {
                 if (f is EnhancedAgentAddList af)
                 {
@@ -49,7 +49,7 @@ namespace Assistant
 
         private void buyCloneButton_Click(object sender, EventArgs e)
         {
-            foreach (Form f in Application.OpenForms)
+            foreach (Form f in Assistant.NativeUI.OpenForms)
             {
                 if (f is EnhancedAgentAddList af)
                 {
@@ -93,7 +93,7 @@ namespace Assistant
                 if (showagentmessageCheckBox.Checked)
                     Misc.SendMessage("Buy Agent item added: " + buyItem.ToString(), false);
                 BuyAgent.AddLog("Buy Agent item added: " + buyItem.ToString());
-                this.Invoke((MethodInvoker)delegate { RazorEnhanced.BuyAgent.AddItemToList(buyItem.Name, buyItem.TypeID, 999, buyItem.Hue); });
+                Assistant.NativeUI.Invoke((MethodInvoker)delegate { RazorEnhanced.BuyAgent.AddItemToList(buyItem.Name, buyItem.TypeID, 999, buyItem.Hue); });
             }
             else
             {

@@ -5,7 +5,7 @@ using System.Windows.Forms;
 
 namespace Assistant
 {
-    public partial class MainForm : System.Windows.Forms.Form
+    public partial class MainForm : NativeForm
     {
         internal CheckBox AutolootCheckBox { get { return autoLootCheckBox; } }
         internal RazorAgentNumOnlyTextBox AutolootLabelDelay { get { return autoLootTextBoxDelay; } }
@@ -65,7 +65,7 @@ namespace Assistant
                 RazorEnhanced.AutoLoot.AddLog("Invalid Autoloot Container, set backpack");
                 AutoLoot.AutoLootBag = (int)World.Player.Backpack.Serial.Value;
             }
-            BeginInvoke((MethodInvoker)delegate
+            Assistant.NativeUI.Post((MethodInvoker)delegate
             {
                 RazorEnhanced.Settings.AutoLoot.ListUpdate(autolootListSelect.Text, RazorEnhanced.AutoLoot.AutoLootDelay, serial, true, RazorEnhanced.AutoLoot.NoOpenCorpse, RazorEnhanced.AutoLoot.MaxRange);
                 RazorEnhanced.AutoLoot.RefreshLists();
@@ -96,7 +96,7 @@ namespace Assistant
                 if (showagentmessageCheckBox.Checked)
                     RazorEnhanced.Misc.SendMessage("Autoloot item added: " + autoLootItem.ToString(), false);
                 RazorEnhanced.AutoLoot.AddLog("Autoloot item added: " + autoLootItem.ToString());
-                this.Invoke((MethodInvoker)delegate { RazorEnhanced.AutoLoot.AddItemToList(autoLootItem.Name, autoLootItem.TypeID, autoLootItem.Hue); });
+                Assistant.NativeUI.Invoke((MethodInvoker)delegate { RazorEnhanced.AutoLoot.AddItemToList(autoLootItem.Name, autoLootItem.TypeID, autoLootItem.Hue); });
             }
             else
             {
@@ -203,7 +203,7 @@ namespace Assistant
 
         private void autoLootButtonAddList_Click(object sender, EventArgs e)
         {
-            foreach (Form f in Application.OpenForms)
+            foreach (Form f in Assistant.NativeUI.OpenForms)
             {
                 if (f is EnhancedAgentAddList af)
                 {
@@ -216,7 +216,7 @@ namespace Assistant
         }
         private void autoLootButtonListClone_Click(object sender, EventArgs e)
         {
-            foreach (Form f in Application.OpenForms)
+            foreach (Form f in Assistant.NativeUI.OpenForms)
             {
                 if (f is EnhancedAgentAddList af)
                 {

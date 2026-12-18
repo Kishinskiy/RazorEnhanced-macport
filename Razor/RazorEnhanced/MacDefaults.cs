@@ -306,57 +306,11 @@ namespace RazorEnhanced
                 Shard.Save();
         }
 
-        /// <summary>
-        /// Creates the libgdiplus compatibility symlinks required by
-        /// ClassicUO's Mono dllmap (it asks for libgdiplus.0.dylib).
-        /// </summary>
-        internal static void EnsureRuntimeLinks()
-        {
-            try
-            {
-                string root = Assistant.Engine.RootPath;
-                string x11 = Path.Combine(root, "libgdiplus-x11.dylib");
-                if (!File.Exists(x11))
-                    return;
-
-                foreach (string name in new[] { "libgdiplus.0.dylib", "libgdiplus.dylib" })
-                {
-                    string link = Path.Combine(root, name);
-                    if (!File.Exists(link))
-                        RunProcess("/bin/ln", $"-sfn \"libgdiplus-x11.dylib\" \"{link}\"");
-                }
-            }
-            catch (Exception e)
-            {
-                Assistant.Utility.Logger.Debug($"EnsureRuntimeLinks failed: {e.Message}");
-            }
-        }
-
-        internal static string GetLaunchDisplay()
-        {
-            string display = Environment.GetEnvironmentVariable("DISPLAY");
-            if (!string.IsNullOrWhiteSpace(display))
-                return display.Trim();
-
-            try
-            {
-                string output = CaptureProcess("/bin/launchctl", "getenv DISPLAY");
-                if (!string.IsNullOrWhiteSpace(output))
-                    return output.Trim();
-            }
-            catch
-            {
-            }
-
-            return ":0";
-        }
-
         internal static string BuildDyldFallbackPath()
         {
             List<string> paths = new()
             {
                 Assistant.Engine.RootPath,
-                "/opt/X11/lib",
                 "/Library/Frameworks/Mono.framework/Versions/Current/lib",
                 "/usr/local/lib",
                 "/usr/lib"

@@ -1,9 +1,9 @@
-using System.Threading;
+﻿using System.Threading;
 using System.Windows.Forms;
 
 namespace Assistant
 {
-    internal class SplashScreen : System.Windows.Forms.Form
+    internal class SplashScreen : NativeForm
     {
         private static SplashScreen m_Screen;
         internal static SplashScreen Instance { get { return m_Screen; } }
@@ -29,7 +29,7 @@ namespace Assistant
                 return;
 
             if (m_Screen.InvokeRequired)
-                m_Screen.Invoke(new CloseDelegate(m_Screen.Close));
+                Assistant.NativeUI.Invoke(new CloseDelegate(m_Screen.Close));
             else
                 m_Screen.Close();
         }

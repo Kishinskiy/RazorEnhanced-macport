@@ -4,7 +4,7 @@ using System.Windows.Forms;
 
 namespace Assistant
 {
-    public partial class MainForm : System.Windows.Forms.Form
+    public partial class MainForm : NativeForm
     {
         internal TextBox HotKeyTextBox { get { return hotkeytextbox; } }
         internal TextBox MacroHotKeyTextBox { get { return macroHotkeyTextBox; } }
@@ -87,7 +87,7 @@ namespace Assistant
 
         private void hotkeyEnableButton_Click(object sender, EventArgs e)
         {
-            Assistant.Engine.MainWindow.HotKeyStatusLabel.Text = "Status: Enable";
+            global::Assistant.EngineUI.MainWindow.HotKeyStatusLabel.Text = "Status: Enable";
             RazorEnhanced.Settings.General.WriteBool("HotKeyEnable", true);
             if (World.Player != null)
                 RazorEnhanced.Misc.SendMessage("HotKey: ENABLED", 168, false);
@@ -96,7 +96,7 @@ namespace Assistant
         private void hotkeyDisableButton_Click(object sender, EventArgs e)
         {
             RazorEnhanced.Settings.General.WriteBool("HotKeyEnable", false);
-            Assistant.Engine.MainWindow.HotKeyStatusLabel.Text = "Status: Disable";
+            global::Assistant.EngineUI.MainWindow.HotKeyStatusLabel.Text = "Status: Disable";
             if (World.Player != null)
                 RazorEnhanced.Misc.SendMessage("HotKey: DISABLED", 37, false);
         }

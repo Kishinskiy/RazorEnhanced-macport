@@ -11,7 +11,7 @@ using System.Windows.Forms;
 
 namespace Assistant
 {
-    public partial class MainForm : System.Windows.Forms.Form
+    public partial class MainForm : NativeForm
     {
         // Macro UI Controls
         private int? m_RecordFromActionIndex = null;
@@ -1000,7 +1000,7 @@ namespace Assistant
 
             if (macro.Actions.Count == 0) return;
 
-            var result = MessageBox.Show(
+            var result = global::RazorEnhanced.UI.MsgBox.Show(
                 $"Remove all {macro.Actions.Count} action(s) from '{macro.Name}'?",
                 "Confirm Remove All",
                 MessageBoxButtons.YesNo,
@@ -1030,7 +1030,7 @@ namespace Assistant
         {
             if (macroListBox.InvokeRequired)
             {
-                macroListBox.Invoke(new Action(RefreshMacroList));
+                Assistant.NativeUI.Invoke(new Action(RefreshMacroList));
                 return;
             }
 
@@ -1057,7 +1057,7 @@ namespace Assistant
         {
             if (InvokeRequired)
             {
-                Invoke(new Action<object, EventArgs>(OnMacroStateChanged), sender, e);
+                Assistant.NativeUI.Invoke(new Action<object, EventArgs>(OnMacroStateChanged), sender, e);
                 return;
             }
 
@@ -1089,7 +1089,7 @@ namespace Assistant
         {
             if (macroActionsListView.InvokeRequired)
             {
-                macroActionsListView.Invoke(new Action(RefreshCurrentMacroActions));
+                Assistant.NativeUI.Invoke(new Action(RefreshCurrentMacroActions));
                 return;
             }
 
@@ -1105,7 +1105,7 @@ namespace Assistant
         {
             if (InvokeRequired)
             {
-                Invoke(new Action(UpdateRecordingState));
+                Assistant.NativeUI.Invoke(new Action(UpdateRecordingState));
                 return;
             }
 
@@ -1200,7 +1200,7 @@ namespace Assistant
                 {
                     RazorEnhanced.Settings.HotKey.UnassignKey(key);
                     MacroManager.UpdateMacroKey(macro.Name, key, chkMacroPassKey.Checked);
-                    RazorEnhanced.HotKey.UpdateOldTreeView(Assistant.Engine.MainWindow.HotKeyTreeView.Nodes, key);
+                    RazorEnhanced.HotKey.UpdateOldTreeView(global::Assistant.EngineUI.MainWindow.HotKeyTreeView.Nodes, key);
                     RazorEnhanced.HotKey.UpdateMacroTreeNode(macro.Name, key);
                     macroHotkeyTextBox.Text = RazorEnhanced.HotKey.KeyString(key);
                 }
@@ -1259,7 +1259,7 @@ namespace Assistant
             // Check for duplicates (in memory or on disk)
             if (existingNames.Contains(name))
             {
-                MessageBox.Show("A macro with this name already exists (in memory or as a file). Please choose a different name.",
+                global::RazorEnhanced.UI.MsgBox.Show("A macro with this name already exists (in memory or as a file). Please choose a different name.",
                     "Duplicate Macro Name", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
@@ -1286,7 +1286,7 @@ namespace Assistant
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Failed to create blank macro file:\n{ex.Message}", "New Macro", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                global::RazorEnhanced.UI.MsgBox.Show($"Failed to create blank macro file:\n{ex.Message}", "New Macro", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
 
             // Select the newly created macro
@@ -1301,7 +1301,7 @@ namespace Assistant
 
             var macro = macros[macroListBox.SelectedIndex];
 
-            var result = MessageBox.Show(
+            var result = global::RazorEnhanced.UI.MsgBox.Show(
                 $"Delete macro '{macro.Name}'? This will also delete the .macro file if present.",
                 "Confirm Delete",
                 MessageBoxButtons.YesNo,
@@ -1325,7 +1325,7 @@ namespace Assistant
                     }
                     catch (Exception ex)
                     {
-                        MessageBox.Show($"Failed to delete macro file:\n{ex.Message}", "Delete Macro", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        global::RazorEnhanced.UI.MsgBox.Show($"Failed to delete macro file:\n{ex.Message}", "Delete Macro", MessageBoxButtons.OK, MessageBoxIcon.Error);
                     }
                 }
 
@@ -1337,14 +1337,14 @@ namespace Assistant
 
             if (!Player.Connected)
             {
-                MessageBox.Show("You must be connected to the server to record or play a macro.", "Not Connected", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                global::RazorEnhanced.UI.MsgBox.Show("You must be connected to the server to record or play a macro.", "Not Connected", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
 
             if (macroListBox.SelectedIndex < 0)
             {
-                MessageBox.Show("Please select a macro to record into, or create a new one.",
+                global::RazorEnhanced.UI.MsgBox.Show("Please select a macro to record into, or create a new one.",
                     "No Macro Selected",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Information);
@@ -1359,7 +1359,7 @@ namespace Assistant
             // Ask if they want to clear existing actions
             if (macro.Actions.Count > 0)
             {
-                var result = MessageBox.Show(
+                var result = global::RazorEnhanced.UI.MsgBox.Show(
                     $"Macro '{macro.Name}' has {macro.Actions.Count} action(s).\n\nDo you want to clear them and start fresh?",
                     "Clear Existing Actions?",
                     MessageBoxButtons.YesNoCancel,
@@ -1385,7 +1385,7 @@ namespace Assistant
         {
             if (!Player.Connected)
             {
-                MessageBox.Show("You must be connected to the server to record or play a macro.", "Not Connected", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                global::RazorEnhanced.UI.MsgBox.Show("You must be connected to the server to record or play a macro.", "Not Connected", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
@@ -1398,7 +1398,7 @@ namespace Assistant
 
             if (macro.Actions.Count == 0)
             {
-                MessageBox.Show("This macro has no actions to play.",
+                global::RazorEnhanced.UI.MsgBox.Show("This macro has no actions to play.",
                     "Empty Macro",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Information);
@@ -1445,7 +1445,7 @@ namespace Assistant
             var macro = macros[macroListBox.SelectedIndex];
             if (macro == null || string.IsNullOrWhiteSpace(macro.Name) || macro.Actions.Count == 0)
             {
-                MessageBox.Show("No macro selected or macro is empty.", "Save Macro", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                global::RazorEnhanced.UI.MsgBox.Show("No macro selected or macro is empty.", "Save Macro", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
@@ -1463,11 +1463,11 @@ namespace Assistant
             {
                 // Use macro.Serialize() to save all metadata including Loop property
                 System.IO.File.WriteAllText(filePath, macro.Serialize());
-                MessageBox.Show($"Macro saved to:\n{filePath}", "Save Macro", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                global::RazorEnhanced.UI.MsgBox.Show($"Macro saved to:\n{filePath}", "Save Macro", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Failed to save macro:\n{ex.Message}", "Save Macro", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                global::RazorEnhanced.UI.MsgBox.Show($"Failed to save macro:\n{ex.Message}", "Save Macro", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
         private void StartRecordingFromHereMenuItem_Click(object sender, EventArgs e)
@@ -1486,7 +1486,7 @@ namespace Assistant
             int insertIndex = actionIndex + 1;
             m_RecordFromActionIndex = insertIndex;
 
-            var result = MessageBox.Show(
+            var result = global::RazorEnhanced.UI.MsgBox.Show(
                 $"You are about to start recording after action #{actionIndex + 1}.\n" +
                 "Actions above and below will be kept. New actions will be inserted after this line, pushing the rest down.\n\n" +
                 "Continue?",
@@ -1573,7 +1573,7 @@ namespace Assistant
             }
             if (existingNames.Contains(newName))
             {
-                MessageBox.Show("A macro with this name already exists (in memory or as a file). Please choose a different name.",
+                global::RazorEnhanced.UI.MsgBox.Show("A macro with this name already exists (in memory or as a file). Please choose a different name.",
                     "Duplicate Macro Name", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
@@ -1593,7 +1593,7 @@ namespace Assistant
                 {
                     if (File.Exists(newFilePath))
                     {
-                        MessageBox.Show("A file with the new macro name already exists. Rename aborted.", "Rename Macro", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        global::RazorEnhanced.UI.MsgBox.Show("A file with the new macro name already exists. Rename aborted.", "Rename Macro", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                         return;
                     }
                     File.Move(oldFilePath, newFilePath);
@@ -1606,7 +1606,7 @@ namespace Assistant
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Failed to rename macro file:\n{ex.Message}", "Rename Macro", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                global::RazorEnhanced.UI.MsgBox.Show($"Failed to rename macro file:\n{ex.Message}", "Rename Macro", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
@@ -1624,7 +1624,7 @@ namespace Assistant
         }
         private string PromptForInput(string text, string caption, string defaultValue)
         {
-            Form prompt = new Form
+            NativeForm prompt = new NativeForm
             {
                 Width = 400,
                 Height = 150,
@@ -2299,7 +2299,7 @@ namespace Assistant
                  IfAction.FindMode findEntityMode, IfAction.FindLocation findEntityLocation,
                  int findContainerSerial, int findRange, bool findStoreSerial) ShowIfConditionDialog(IfAction ifAction)
         {
-            Form dialog = new Form
+            NativeForm dialog = new NativeForm
             {
                 Width = 480,
                 Height = 600,
@@ -2745,7 +2745,7 @@ namespace Assistant
                         var item = Items.FindBySerial((int)serial);
                         if (item != null)
                         {
-                            dialog.Invoke(new Action(() =>
+                            Assistant.NativeUI.Invoke(new Action(() =>
                             {
                                 txtGraphic.Text = $"0x{item.ItemID:X4}";
                                 txtColor.Text = item.Hue.ToString();
@@ -2822,7 +2822,7 @@ namespace Assistant
                 {
                     if (serial.IsValid && serial != 0)
                     {
-                        dialog.Invoke(new Action(() =>
+                        Assistant.NativeUI.Invoke(new Action(() =>
                         {
                             if (selectedMode == IfAction.FindMode.Item)
                             {
@@ -2869,7 +2869,7 @@ namespace Assistant
                 {
                     if (serial.IsValid && serial != 0)
                     {
-                        dialog.Invoke(new Action(() =>
+                        Assistant.NativeUI.Invoke(new Action(() =>
                         {
                             int serialValue = (int)serial;
                             txtRangeSerial.Text = $"0x{serialValue:X8}";
@@ -2911,7 +2911,7 @@ namespace Assistant
                 {
                     if (serial.IsValid && serial != 0)
                     {
-                        dialog.Invoke(new Action(() =>
+                        Assistant.NativeUI.Invoke(new Action(() =>
                         {
                             if (selectedMode == IfAction.InRangeMode.ItemType)
                             {
@@ -4300,7 +4300,7 @@ namespace Assistant
 
             if (newAction == null)
             {
-                MessageBox.Show("Failed to copy action.", "Paste Error",
+                global::RazorEnhanced.UI.MsgBox.Show("Failed to copy action.", "Paste Error",
                     MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
@@ -4428,7 +4428,7 @@ namespace Assistant
 
             if (!int.TryParse(input, out int iterations) || iterations <= 0)
             {
-                MessageBox.Show(
+                global::RazorEnhanced.UI.MsgBox.Show(
                     "Please enter a valid positive number for iterations.",
                     "Invalid Input",
                     MessageBoxButtons.OK,
@@ -4482,7 +4482,7 @@ namespace Assistant
 
                 if (!int.TryParse(input, out int iterations) || iterations <= 0)
                 {
-                    MessageBox.Show(
+                    global::RazorEnhanced.UI.MsgBox.Show(
                         "Please enter a valid positive number for iterations.",
                         "Invalid Input",
                         MessageBoxButtons.OK,
@@ -4519,7 +4519,7 @@ namespace Assistant
 
             if (!int.TryParse(input, out int iterations) || iterations <= 0)
             {
-                MessageBox.Show(
+                global::RazorEnhanced.UI.MsgBox.Show(
                     "Please enter a valid positive number for iterations.",
                     "Invalid Input",
                     MessageBoxButtons.OK,
@@ -4570,7 +4570,7 @@ namespace Assistant
 
             if (!int.TryParse(input, out int milliseconds) || milliseconds <= 0)
             {
-                MessageBox.Show(
+                global::RazorEnhanced.UI.MsgBox.Show(
                     "Please enter a valid positive number for milliseconds.",
                     "Invalid Input",
                     MessageBoxButtons.OK,
@@ -4629,7 +4629,7 @@ namespace Assistant
 
                 if (!int.TryParse(input, out int milliseconds) || milliseconds <= 0)
                 {
-                    MessageBox.Show(
+                    global::RazorEnhanced.UI.MsgBox.Show(
                         "Please enter a valid positive number for milliseconds.",
                         "Invalid Input",
                         MessageBoxButtons.OK,
@@ -4666,7 +4666,7 @@ namespace Assistant
 
             if (!int.TryParse(input, out int milliseconds) || milliseconds <= 0)
             {
-                MessageBox.Show(
+                global::RazorEnhanced.UI.MsgBox.Show(
                     "Please enter a valid positive number for milliseconds.",
                     "Invalid Input",
                     MessageBoxButtons.OK,
@@ -4800,7 +4800,7 @@ namespace Assistant
         }
         private (bool success, string aliasName, int serial, bool useFoundSerial) ShowSetAliasDialog(string aliasName, int serial, bool useFoundSerial)
         {
-            Form dialog = new Form
+            NativeForm dialog = new NativeForm
             {
                 Width = 450,
                 Height = 320,
@@ -4859,7 +4859,7 @@ namespace Assistant
                 {
                     if (targetSerial.IsValid && targetSerial != 0)
                     {
-                        dialog.Invoke(new Action(() =>
+                        Assistant.NativeUI.Invoke(new Action(() =>
                         {
 
                             int serialValue = (int)targetSerial;
@@ -4956,7 +4956,7 @@ namespace Assistant
                 // Validate alias name
                 if (string.IsNullOrWhiteSpace(txtAliasName.Text))
                 {
-                    MessageBox.Show("Alias name cannot be empty.", "Invalid Input",
+                    global::RazorEnhanced.UI.MsgBox.Show("Alias name cannot be empty.", "Invalid Input",
                         MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return (false, aliasName, serial, useFoundSerial);
                 }
@@ -4973,7 +4973,7 @@ namespace Assistant
                     {
                         if (!int.TryParse(serialStr, System.Globalization.NumberStyles.HexNumber, null, out newSerial))
                         {
-                            MessageBox.Show("Invalid serial value. Please enter a hex serial (e.g., 0x00012345).",
+                            global::RazorEnhanced.UI.MsgBox.Show("Invalid serial value. Please enter a hex serial (e.g., 0x00012345).",
                                 "Invalid Input", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                             return (false, aliasName, serial, useFoundSerial);
                         }
@@ -5085,7 +5085,7 @@ namespace Assistant
         }
         private (bool success, string aliasName) ShowRemoveAliasDialog(string aliasName)
         {
-            Form dialog = new Form
+            NativeForm dialog = new NativeForm
             {
                 Width = 400,
                 Height = 180,
@@ -5146,7 +5146,7 @@ namespace Assistant
             {
                 if (string.IsNullOrWhiteSpace(txtAliasName.Text))
                 {
-                    MessageBox.Show("Alias name cannot be empty.", "Invalid Input",
+                    global::RazorEnhanced.UI.MsgBox.Show("Alias name cannot be empty.", "Invalid Input",
                         MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return (false, aliasName);
                 }
@@ -5260,7 +5260,7 @@ namespace Assistant
         }
         private string ShowEmoteDialog(string currentEmote, string[] emotes)
         {
-            Form dialog = new Form
+            NativeForm dialog = new NativeForm
             {
                 Width = 300,
                 Height = 180,
@@ -5545,7 +5545,7 @@ namespace Assistant
         }
         private (bool success, bool warMode) ShowToggleWarModeDialog(bool currentWarMode)
         {
-            Form dialog = new Form
+            NativeForm dialog = new NativeForm
             {
                 Width = 300,
                 Height = 180,
@@ -5711,7 +5711,7 @@ namespace Assistant
         }
         private (bool success, bool flying) ShowFlyDialog(bool currentFlying)
         {
-            Form dialog = new Form
+            NativeForm dialog = new NativeForm
             {
                 Width = 300,
                 Height = 180,
@@ -5945,7 +5945,7 @@ namespace Assistant
         private (bool success, AttackAction.AttackMode mode, int serial, string aliasName, AttackAction.NotorietyFilter notoriety, int range, int graphic, int color, string selector) ShowAttackEntityDialog(
     AttackAction.AttackMode mode, int serial, string aliasName, AttackAction.NotorietyFilter notoriety, int range, int graphic = 0, int color = -1, string selector = "Nearest")
         {
-            Form dialog = new Form
+            NativeForm dialog = new NativeForm
             {
                 Width = 450,
                 Height = 450,
@@ -6093,7 +6093,7 @@ namespace Assistant
                         var mobile = Mobiles.FindBySerial((int)targetSerial);
                         if (mobile != null)
                         {
-                            dialog.Invoke(new Action(() =>
+                            Assistant.NativeUI.Invoke(new Action(() =>
                             {
                                 int serialValue = (int)targetSerial;
                                 txtSerial.Text = $"0x{serialValue:X8}";
@@ -6123,7 +6123,7 @@ namespace Assistant
                         var mobile = Mobiles.FindBySerial((int)targetSerial);
                         if (mobile != null)
                         {
-                            dialog.Invoke(new Action(() =>
+                            Assistant.NativeUI.Invoke(new Action(() =>
                             {
                                 txtGraphic.Text = $"0x{mobile.Body:X4}";
                                 txtColor.Text = mobile.Color.ToString();
@@ -6290,14 +6290,14 @@ namespace Assistant
                         {
                             if (!int.TryParse(serialStr, System.Globalization.NumberStyles.HexNumber, null, out newSerial))
                             {
-                                MessageBox.Show("Invalid serial value. Please enter a hex serial (e.g., 0x00012345).",
+                                global::RazorEnhanced.UI.MsgBox.Show("Invalid serial value. Please enter a hex serial (e.g., 0x00012345).",
                                     "Invalid Input", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                                 return (false, mode, serial, aliasName, notoriety, range, graphic, color, selector);
                             }
                         }
                         else
                         {
-                            MessageBox.Show("Serial cannot be empty for Serial mode.",
+                            global::RazorEnhanced.UI.MsgBox.Show("Serial cannot be empty for Serial mode.",
                                 "Invalid Input", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                             return (false, mode, serial, aliasName, notoriety, range, graphic, color, selector);
                         }
@@ -6306,7 +6306,7 @@ namespace Assistant
                     case AttackAction.AttackMode.Alias:
                         if (string.IsNullOrWhiteSpace(txtAlias.Text))
                         {
-                            MessageBox.Show("Alias name cannot be empty.", "Invalid Input", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                            global::RazorEnhanced.UI.MsgBox.Show("Alias name cannot be empty.", "Invalid Input", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                             return (false, mode, serial, aliasName, notoriety, range, graphic, color, selector);
                         }
                         newAliasName = txtAlias.Text.Trim().ToLower();
@@ -6316,7 +6316,7 @@ namespace Assistant
                     case AttackAction.AttackMode.Farthest:
                         if (!int.TryParse(txtRange.Text, out newRange))
                         {
-                            MessageBox.Show("Invalid range value.", "Invalid Input", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                            global::RazorEnhanced.UI.MsgBox.Show("Invalid range value.", "Invalid Input", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                             return (false, mode, serial, aliasName, notoriety, range, graphic, color, selector);
                         }
                         break;
@@ -6326,7 +6326,7 @@ namespace Assistant
                         string graphicStr = txtGraphic.Text.Replace("0x", "").Replace("0X", "").Trim();
                         if (string.IsNullOrEmpty(graphicStr) || !int.TryParse(graphicStr, System.Globalization.NumberStyles.HexNumber, null, out newGraphic))
                         {
-                            MessageBox.Show("Invalid graphic value. Please enter a hex value (e.g., 0x0001).",
+                            global::RazorEnhanced.UI.MsgBox.Show("Invalid graphic value. Please enter a hex value (e.g., 0x0001).",
                                 "Invalid Input", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                             return (false, mode, serial, aliasName, notoriety, range, graphic, color, selector);
                         }
@@ -6334,7 +6334,7 @@ namespace Assistant
                         // Parse color
                         if (!int.TryParse(txtColor.Text, out newColor))
                         {
-                            MessageBox.Show("Invalid color value. Please enter a number (-1 for any color).",
+                            global::RazorEnhanced.UI.MsgBox.Show("Invalid color value. Please enter a number (-1 for any color).",
                                 "Invalid Input", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                             return (false, mode, serial, aliasName, notoriety, range, graphic, color, selector);
                         }
@@ -6342,7 +6342,7 @@ namespace Assistant
                         // Parse range
                         if (!int.TryParse(txtRange.Text, out newRange))
                         {
-                            MessageBox.Show("Invalid range value. Please enter a number (-1 for unlimited).",
+                            global::RazorEnhanced.UI.MsgBox.Show("Invalid range value. Please enter a number (-1 for unlimited).",
                                 "Invalid Input", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                             return (false, mode, serial, aliasName, notoriety, range, graphic, color, selector);
                         }
@@ -6461,7 +6461,7 @@ namespace Assistant
         }
         private string ShowVirtueDialog(string currentVirtue, string[] virtues)
         {
-            Form dialog = new Form
+            NativeForm dialog = new NativeForm
             {
                 Width = 300,
                 Height = 180,
@@ -6544,7 +6544,7 @@ namespace Assistant
 
             if (!int.TryParse(input, out int timeout) || timeout <= 0)
             {
-                MessageBox.Show(
+                global::RazorEnhanced.UI.MsgBox.Show(
                     "Please enter a valid positive number for milliseconds.",
                     "Invalid Input",
                     MessageBoxButtons.OK,
@@ -6599,7 +6599,7 @@ namespace Assistant
 
                 if (!int.TryParse(input, out int timeout) || timeout <= 0)
                 {
-                    MessageBox.Show(
+                    global::RazorEnhanced.UI.MsgBox.Show(
                         "Please enter a valid positive number for milliseconds.",
                         "Invalid Input",
                         MessageBoxButtons.OK,
@@ -6636,7 +6636,7 @@ namespace Assistant
 
             if (!int.TryParse(input, out int timeout) || timeout <= 0)
             {
-                MessageBox.Show(
+                global::RazorEnhanced.UI.MsgBox.Show(
                     "Please enter a valid positive number for milliseconds.",
                     "Invalid Input",
                     MessageBoxButtons.OK,
@@ -6772,7 +6772,7 @@ namespace Assistant
         }
         private string ShowPotionDialog(string currentPotionType, string[] potionTypes)
         {
-            Form dialog = new Form
+            NativeForm dialog = new NativeForm
             {
                 Width = 300,
                 Height = 180,
@@ -7100,7 +7100,7 @@ namespace Assistant
         }
         private (string skillName, string targetSerialOrAlias) ShowUseSkillDialog(string currentSkill, string currentTarget, string[] skills)
         {
-            Form dialog = new Form
+            NativeForm dialog = new NativeForm
             {
                 Width = 420,
                 Height = 250,
@@ -7148,7 +7148,7 @@ namespace Assistant
                 {
                     if (serial.IsValid && serial != 0)
                     {
-                        dialog.Invoke(new Action(() =>
+                        Assistant.NativeUI.Invoke(new Action(() =>
                         {
                             txtTarget.Text = $"0x{(int)serial:X8}";
                         }));
@@ -7285,7 +7285,7 @@ namespace Assistant
         }
         private (bool success, int spellID, string targetSerialOrAlias) ShowCastSpellDialog(int currentSpellID, string currentTarget, Dictionary<string, int> spells)
         {
-            Form dialog = new Form
+            NativeForm dialog = new NativeForm
             {
                 Width = 420,
                 Height = 250,
@@ -7335,7 +7335,7 @@ namespace Assistant
                 {
                     if (serial.IsValid && serial != 0)
                     {
-                        dialog.Invoke(new Action(() =>
+                        Assistant.NativeUI.Invoke(new Action(() =>
                         {
                             txtTarget.Text = $"0x{(int)serial:X8}";
                         }));
@@ -7482,7 +7482,7 @@ namespace Assistant
         }
         private (bool success, bool shouldMount, int mountSerial) ShowMountDialog(bool shouldMount, int mountSerial)
         {
-            Form dialog = new Form
+            NativeForm dialog = new NativeForm
             {
                 Width = 450,
                 Height = 280,
@@ -7542,7 +7542,7 @@ namespace Assistant
                 {
                     if (targetSerial.IsValid && targetSerial != 0)
                     {
-                        dialog.Invoke(new Action(() =>
+                        Assistant.NativeUI.Invoke(new Action(() =>
                         {
                             int serialValue = (int)targetSerial;
 
@@ -7641,7 +7641,7 @@ namespace Assistant
                     {
                         if (!int.TryParse(serialStr, System.Globalization.NumberStyles.HexNumber, null, out newSerial))
                         {
-                            MessageBox.Show("Invalid serial value. Please enter a hex serial (e.g., 0x00012345) or leave empty for last mount.",
+                            global::RazorEnhanced.UI.MsgBox.Show("Invalid serial value. Please enter a hex serial (e.g., 0x00012345) or leave empty for last mount.",
                                 "Invalid Input", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                             return (false, shouldMount, mountSerial);
                         }
@@ -7771,7 +7771,7 @@ namespace Assistant
         private (bool success, string organizerName, int sourceBag, int destinationBag, int dragDelay) ShowRunOrganizerOnceDialog(
 string organizerName, int sourceBag, int destinationBag, int dragDelay)
         {
-            Form dialog = new Form
+            NativeForm dialog = new NativeForm
             {
                 Width = 500,
                 Height = 400,
@@ -7914,7 +7914,7 @@ string organizerName, int sourceBag, int destinationBag, int dragDelay)
                 {
                     if (targetSerial.IsValid && targetSerial != 0 && targetSerial.IsItem)
                     {
-                        dialog.Invoke(new Action(() =>
+                        Assistant.NativeUI.Invoke(new Action(() =>
                         {
                             int serialValue = (int)targetSerial;
                             txtSourceBag.Text = $"0x{serialValue:X8}";
@@ -7940,7 +7940,7 @@ string organizerName, int sourceBag, int destinationBag, int dragDelay)
                 {
                     if (targetSerial.IsValid && targetSerial != 0 && targetSerial.IsItem)
                     {
-                        dialog.Invoke(new Action(() =>
+                        Assistant.NativeUI.Invoke(new Action(() =>
                         {
                             int serialValue = (int)targetSerial;
                             txtDestBag.Text = $"0x{serialValue:X8}";
@@ -7998,7 +7998,7 @@ string organizerName, int sourceBag, int destinationBag, int dragDelay)
                 // Validate organizer list selection
                 if (cmbOrganizerName.SelectedItem == null)
                 {
-                    MessageBox.Show("Please select an organizer list.", "Invalid Input",
+                    global::RazorEnhanced.UI.MsgBox.Show("Please select an organizer list.", "Invalid Input",
                         MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return (false, organizerName, sourceBag, destinationBag, dragDelay);
                 }
@@ -8019,7 +8019,7 @@ string organizerName, int sourceBag, int destinationBag, int dragDelay)
                         {
                             if (!int.TryParse(sourceStr, System.Globalization.NumberStyles.HexNumber, null, out newSourceBag))
                             {
-                                MessageBox.Show("Invalid source bag serial.", "Invalid Input",
+                                global::RazorEnhanced.UI.MsgBox.Show("Invalid source bag serial.", "Invalid Input",
                                     MessageBoxButtons.OK, MessageBoxIcon.Warning);
                                 return (false, organizerName, sourceBag, destinationBag, dragDelay);
                             }
@@ -8034,7 +8034,7 @@ string organizerName, int sourceBag, int destinationBag, int dragDelay)
                         {
                             if (!int.TryParse(destStr, System.Globalization.NumberStyles.HexNumber, null, out newDestBag))
                             {
-                                MessageBox.Show("Invalid destination bag serial.", "Invalid Input",
+                                global::RazorEnhanced.UI.MsgBox.Show("Invalid destination bag serial.", "Invalid Input",
                                     MessageBoxButtons.OK, MessageBoxIcon.Warning);
                                 return (false, organizerName, sourceBag, destinationBag, dragDelay);
                             }
@@ -8046,7 +8046,7 @@ string organizerName, int sourceBag, int destinationBag, int dragDelay)
                     {
                         if (!int.TryParse(txtDragDelay.Text, out newDragDelay) || newDragDelay < 0)
                         {
-                            MessageBox.Show("Invalid drag delay. Please enter a positive number in milliseconds.",
+                            global::RazorEnhanced.UI.MsgBox.Show("Invalid drag delay. Please enter a positive number in milliseconds.",
                                 "Invalid Input", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                             return (false, organizerName, sourceBag, destinationBag, dragDelay);
                         }
@@ -8200,7 +8200,7 @@ string organizerName, int sourceBag, int destinationBag, int dragDelay)
             TargetAction.TargetMode mode, int serial, int graphic, int color,
             string selector, string aliasName, int x, int y, int z)
         {
-            Form dialog = new Form
+            NativeForm dialog = new NativeForm
             {
                 Width = 480,
                 Height = 500,
@@ -8397,7 +8397,7 @@ string organizerName, int sourceBag, int destinationBag, int dragDelay)
                 {
                     if (targetSerial.IsValid && targetSerial != 0)
                     {
-                        dialog.Invoke(new Action(() =>
+                        Assistant.NativeUI.Invoke(new Action(() =>
                         {
                             int serialValue = (int)targetSerial;
                             txtSerial.Text = $"0x{serialValue:X8}";
@@ -8436,7 +8436,7 @@ string organizerName, int sourceBag, int destinationBag, int dragDelay)
                 {
                     if (targetSerial.IsValid && targetSerial != 0)
                     {
-                        dialog.Invoke(new Action(() =>
+                        Assistant.NativeUI.Invoke(new Action(() =>
                         {
                             var item = Items.FindBySerial((int)targetSerial);
                             if (item != null)
@@ -8474,7 +8474,7 @@ string organizerName, int sourceBag, int destinationBag, int dragDelay)
                 Misc.SendMessage("Target a location or entity...", 88);
                 Assistant.Targeting.OneTimeTarget(false, new Assistant.Targeting.TargetResponseCallback((bool loc, Assistant.Serial targetSerial, Assistant.Point3D p, ushort gfx) =>
                 {
-                    dialog.Invoke(new Action(() =>
+                    Assistant.NativeUI.Invoke(new Action(() =>
                     {
                         txtX.Text = p.X.ToString();
                         txtY.Text = p.Y.ToString();
@@ -8651,13 +8651,13 @@ string organizerName, int sourceBag, int destinationBag, int dragDelay)
                         string serialStr = txtSerial.Text.Replace("0x", "").Replace("0X", "").Trim();
                         if (string.IsNullOrEmpty(serialStr))
                         {
-                            MessageBox.Show("Serial cannot be empty for Serial mode.", "Invalid Input",
+                            global::RazorEnhanced.UI.MsgBox.Show("Serial cannot be empty for Serial mode.", "Invalid Input",
                                 MessageBoxButtons.OK, MessageBoxIcon.Warning);
                             return (false, mode, serial, graphic, color, selector, aliasName, x, y, z);
                         }
                         if (!int.TryParse(serialStr, System.Globalization.NumberStyles.HexNumber, null, out newSerial))
                         {
-                            MessageBox.Show("Invalid serial value. Please enter a hex serial (e.g., 0x00012345).",
+                            global::RazorEnhanced.UI.MsgBox.Show("Invalid serial value. Please enter a hex serial (e.g., 0x00012345).",
                                 "Invalid Input", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                             return (false, mode, serial, graphic, color, selector, aliasName, x, y, z);
                         }
@@ -8667,19 +8667,19 @@ string organizerName, int sourceBag, int destinationBag, int dragDelay)
                         string graphicStr = txtGraphic.Text.Replace("0x", "").Replace("0X", "").Trim();
                         if (string.IsNullOrEmpty(graphicStr))
                         {
-                            MessageBox.Show("Graphic cannot be empty for Type mode.", "Invalid Input",
+                            global::RazorEnhanced.UI.MsgBox.Show("Graphic cannot be empty for Type mode.", "Invalid Input",
                                 MessageBoxButtons.OK, MessageBoxIcon.Warning);
                             return (false, mode, serial, graphic, color, selector, aliasName, x, y, z);
                         }
                         if (!int.TryParse(graphicStr, System.Globalization.NumberStyles.HexNumber, null, out newGraphic))
                         {
-                            MessageBox.Show("Invalid graphic value. Please enter a hex value (e.g., 0x0E21).",
+                            global::RazorEnhanced.UI.MsgBox.Show("Invalid graphic value. Please enter a hex value (e.g., 0x0E21).",
                                 "Invalid Input", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                             return (false, mode, serial, graphic, color, selector, aliasName, x, y, z);
                         }
                         if (!int.TryParse(txtColor.Text, out newColor))
                         {
-                            MessageBox.Show("Invalid color value. Please enter a number (-1 for any color).",
+                            global::RazorEnhanced.UI.MsgBox.Show("Invalid color value. Please enter a number (-1 for any color).",
                                 "Invalid Input", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                             return (false, mode, serial, graphic, color, selector, aliasName, x, y, z);
                         }
@@ -8694,7 +8694,7 @@ string organizerName, int sourceBag, int destinationBag, int dragDelay)
                     case TargetAction.TargetMode.Alias:
                         if (string.IsNullOrWhiteSpace(txtAlias.Text))
                         {
-                            MessageBox.Show("Alias name cannot be empty.", "Invalid Input",
+                            global::RazorEnhanced.UI.MsgBox.Show("Alias name cannot be empty.", "Invalid Input",
                                 MessageBoxButtons.OK, MessageBoxIcon.Warning);
                             return (false, mode, serial, graphic, color, selector, aliasName, x, y, z);
                         }
@@ -8704,19 +8704,19 @@ string organizerName, int sourceBag, int destinationBag, int dragDelay)
                     case TargetAction.TargetMode.Location:
                         if (!int.TryParse(txtX.Text, out newX))
                         {
-                            MessageBox.Show("Invalid X coordinate.", "Invalid Input",
+                            global::RazorEnhanced.UI.MsgBox.Show("Invalid X coordinate.", "Invalid Input",
                                 MessageBoxButtons.OK, MessageBoxIcon.Warning);
                             return (false, mode, serial, graphic, color, selector, aliasName, x, y, z);
                         }
                         if (!int.TryParse(txtY.Text, out newY))
                         {
-                            MessageBox.Show("Invalid Y coordinate.", "Invalid Input",
+                            global::RazorEnhanced.UI.MsgBox.Show("Invalid Y coordinate.", "Invalid Input",
                                 MessageBoxButtons.OK, MessageBoxIcon.Warning);
                             return (false, mode, serial, graphic, color, selector, aliasName, x, y, z);
                         }
                         if (!int.TryParse(txtZ.Text, out newZ))
                         {
-                            MessageBox.Show("Invalid Z coordinate.", "Invalid Input",
+                            global::RazorEnhanced.UI.MsgBox.Show("Invalid Z coordinate.", "Invalid Input",
                                 MessageBoxButtons.OK, MessageBoxIcon.Warning);
                             return (false, mode, serial, graphic, color, selector, aliasName, x, y, z);
                         }
@@ -8856,7 +8856,7 @@ string organizerName, int sourceBag, int destinationBag, int dragDelay)
         private (bool success, DoubleClickAction.DoubleClickMode mode, int serial, int graphic, int color, string selector, string aliasName) 
             ShowDoubleClickDialog( DoubleClickAction.DoubleClickMode mode, int serial, int graphic, int color, string selector, string aliasName)
         {
-            Form dialog = new Form
+            NativeForm dialog = new NativeForm
             {
                 Width = 480,
                 Height = 450,
@@ -9013,7 +9013,7 @@ string organizerName, int sourceBag, int destinationBag, int dragDelay)
                 {
                     if (targetSerial.IsValid && targetSerial != 0)
                     {
-                        dialog.Invoke(new Action(() =>
+                        Assistant.NativeUI.Invoke(new Action(() =>
                         {
                             int serialValue = (int)targetSerial;
                             txtSerial.Text = $"0x{serialValue:X8}";
@@ -9052,7 +9052,7 @@ string organizerName, int sourceBag, int destinationBag, int dragDelay)
                 {
                     if (targetSerial.IsValid && targetSerial != 0)
                     {
-                        dialog.Invoke(new Action(() =>
+                        Assistant.NativeUI.Invoke(new Action(() =>
                         {
                             var item = Items.FindBySerial((int)targetSerial);
                             if (item != null)
@@ -9288,13 +9288,13 @@ string organizerName, int sourceBag, int destinationBag, int dragDelay)
                         string serialStr = txtSerial.Text.Replace("0x", "").Replace("0X", "").Trim();
                         if (string.IsNullOrEmpty(serialStr))
                         {
-                            MessageBox.Show("Serial cannot be empty for Serial mode.", "Invalid Input",
+                            global::RazorEnhanced.UI.MsgBox.Show("Serial cannot be empty for Serial mode.", "Invalid Input",
                                 MessageBoxButtons.OK, MessageBoxIcon.Warning);
                             return (false, mode, serial, graphic, color, selector, aliasName);
                         }
                         if (!int.TryParse(serialStr, System.Globalization.NumberStyles.HexNumber, null, out newSerial))
                         {
-                            MessageBox.Show("Invalid serial value. Please enter a hex serial (e.g., 0x00012345).",
+                            global::RazorEnhanced.UI.MsgBox.Show("Invalid serial value. Please enter a hex serial (e.g., 0x00012345).",
                                 "Invalid Input", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                             return (false, mode, serial, graphic, color, selector, aliasName);
                         }
@@ -9304,19 +9304,19 @@ string organizerName, int sourceBag, int destinationBag, int dragDelay)
                         string graphicStr = txtGraphic.Text.Replace("0x", "").Replace("0X", "").Trim();
                         if (string.IsNullOrEmpty(graphicStr))
                         {
-                            MessageBox.Show("Graphic cannot be empty for Type mode.", "Invalid Input",
+                            global::RazorEnhanced.UI.MsgBox.Show("Graphic cannot be empty for Type mode.", "Invalid Input",
                                 MessageBoxButtons.OK, MessageBoxIcon.Warning);
                             return (false, mode, serial, graphic, color, selector, aliasName);
                         }
                         if (!int.TryParse(graphicStr, System.Globalization.NumberStyles.HexNumber, null, out newGraphic))
                         {
-                            MessageBox.Show("Invalid graphic value. Please enter a hex value (e.g., 0x0E21).",
+                            global::RazorEnhanced.UI.MsgBox.Show("Invalid graphic value. Please enter a hex value (e.g., 0x0E21).",
                                 "Invalid Input", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                             return (false, mode, serial, graphic, color, selector, aliasName);
                         }
                         if (!int.TryParse(txtColor.Text, out newColor))
                         {
-                            MessageBox.Show("Invalid color value. Please enter a number (-1 for any color).",
+                            global::RazorEnhanced.UI.MsgBox.Show("Invalid color value. Please enter a number (-1 for any color).",
                                 "Invalid Input", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                             return (false, mode, serial, graphic, color, selector, aliasName);
                         }
@@ -9331,7 +9331,7 @@ string organizerName, int sourceBag, int destinationBag, int dragDelay)
                     case DoubleClickAction.DoubleClickMode.Alias:
                         if (string.IsNullOrWhiteSpace(txtAlias.Text))
                         {
-                            MessageBox.Show("Alias name cannot be empty.", "Invalid Input",
+                            global::RazorEnhanced.UI.MsgBox.Show("Alias name cannot be empty.", "Invalid Input",
                                 MessageBoxButtons.OK, MessageBoxIcon.Warning);
                             return (false, mode, serial, graphic, color, selector, aliasName);
                         }
@@ -9448,7 +9448,7 @@ string organizerName, int sourceBag, int destinationBag, int dragDelay)
         }
         private (bool success, string mode, int serial, string hand) ShowEditArmDisarmDialog(string mode, int serial, string hand)
         {
-            Form dialog = new Form
+            NativeForm dialog = new NativeForm
             {
                 Width = 420,
                 Height = 250,
@@ -9500,7 +9500,7 @@ string organizerName, int sourceBag, int destinationBag, int dragDelay)
                         var item = Items.FindBySerial((int)targetSerial);
                         if (item != null)
                         {
-                            dialog.Invoke(new Action(() =>
+                            Assistant.NativeUI.Invoke(new Action(() =>
                             {
                                 txtSerial.Text = $"0x{item.Serial:X8}";
                                 Misc.SendMessage($"Set to item: 0x{item.Serial:X8}", 88);
@@ -9508,7 +9508,7 @@ string organizerName, int sourceBag, int destinationBag, int dragDelay)
                         }
                         else
                         {
-                            dialog.Invoke(new Action(() =>
+                            Assistant.NativeUI.Invoke(new Action(() =>
                             {
                                 txtSerial.Text = $"0x{targetSerial:X8}";
                                 Misc.SendMessage($"Set to serial: 0x{targetSerial:X8}", 88);
@@ -9600,7 +9600,7 @@ string organizerName, int sourceBag, int destinationBag, int dragDelay)
                     string serialStr = txtSerial.Text.Replace("0x", "").Replace("0X", "").Trim();
                     if (string.IsNullOrEmpty(serialStr) || !int.TryParse(serialStr, System.Globalization.NumberStyles.HexNumber, null, out newSerial))
                     {
-                        MessageBox.Show("Invalid serial value. Please enter a hex serial (e.g., 0x00012345).",
+                        global::RazorEnhanced.UI.MsgBox.Show("Invalid serial value. Please enter a hex serial (e.g., 0x00012345).",
                             "Invalid Input", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                         return (false, newMode, serial, hand);
                     }
@@ -9719,7 +9719,7 @@ string organizerName, int sourceBag, int destinationBag, int dragDelay)
         }
         private (bool success, string targetSerialOrAlias, int menuIndex, string menuName) ShowEditUseContextMenuDialog(string targetSerialOrAlias, int menuIndex, string menuName)
         {
-            Form dialog = new Form
+            NativeForm dialog = new NativeForm
             {
                 Width = 420,
                 Height = 290,
@@ -9754,7 +9754,7 @@ string organizerName, int sourceBag, int destinationBag, int dragDelay)
                 {
                     if (targetSerial.IsValid && targetSerial != 0)
                     {
-                        dialog.Invoke(new Action(() =>
+                        Assistant.NativeUI.Invoke(new Action(() =>
                         {
                             txtTarget.Text = $"0x{(int)targetSerial:X8}";
                             Misc.SendMessage($"Set to serial: 0x{(int)targetSerial:X8}", 88);
@@ -9834,7 +9834,7 @@ string organizerName, int sourceBag, int destinationBag, int dragDelay)
                 {
                     if (!int.TryParse(txtMenuIndex.Text, out newMenuIndex))
                     {
-                        MessageBox.Show("Invalid menu index. Please enter a number or specify a menu name.",
+                        global::RazorEnhanced.UI.MsgBox.Show("Invalid menu index. Please enter a number or specify a menu name.",
                             "Invalid Input", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                         return (false, targetSerialOrAlias, menuIndex, menuName);
                     }
@@ -9947,7 +9947,7 @@ string organizerName, int sourceBag, int destinationBag, int dragDelay)
         }
         private (bool success, int serial, string name) ShowEditRenameMobileDialog(int serial, string name)
         {
-            Form dialog = new Form
+            NativeForm dialog = new NativeForm
             {
                 Width = 420,
                 Height = 200,
@@ -9985,7 +9985,7 @@ string organizerName, int sourceBag, int destinationBag, int dragDelay)
                         var mobile = Mobiles.FindBySerial((int)targetSerial);
                         if (mobile != null)
                         {
-                            dialog.Invoke(new Action(() =>
+                            Assistant.NativeUI.Invoke(new Action(() =>
                             {
                                 txtSerial.Text = $"0x{mobile.Serial:X8}";
                                 Misc.SendMessage($"Set to mobile: {mobile.Name} (0x{mobile.Serial:X8})", 88);
@@ -9993,7 +9993,7 @@ string organizerName, int sourceBag, int destinationBag, int dragDelay)
                         }
                         else
                         {
-                            dialog.Invoke(new Action(() =>
+                            Assistant.NativeUI.Invoke(new Action(() =>
                             {
                                 txtSerial.Text = $"0x{targetSerial:X8}";
                                 Misc.SendMessage($"Set to serial: 0x{targetSerial:X8}", 88);
@@ -10050,7 +10050,7 @@ string organizerName, int sourceBag, int destinationBag, int dragDelay)
                 int newSerial = 0;
                 if (string.IsNullOrEmpty(serialStr) || !int.TryParse(serialStr, System.Globalization.NumberStyles.HexNumber, null, out newSerial))
                 {
-                    MessageBox.Show("Invalid serial value. Please enter a hex serial (e.g., 0x00012345).",
+                    global::RazorEnhanced.UI.MsgBox.Show("Invalid serial value. Please enter a hex serial (e.g., 0x00012345).",
                         "Invalid Input", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return (false, serial, name);
                 }
@@ -10058,7 +10058,7 @@ string organizerName, int sourceBag, int destinationBag, int dragDelay)
                 string newName = txtName.Text.Trim();
                 if (string.IsNullOrEmpty(newName))
                 {
-                    MessageBox.Show("Name cannot be empty.", "Invalid Input", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    global::RazorEnhanced.UI.MsgBox.Show("Name cannot be empty.", "Invalid Input", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return (false, serial, name);
                 }
 
@@ -10469,7 +10469,7 @@ string organizerName, int sourceBag, int destinationBag, int dragDelay)
         private (bool success, MessagingAction.MessageType type, string message, int hue, string targetSerialOrAlias)
             ShowMessagingDialog(MessagingAction action)
         {
-            Form dialog = new Form
+            NativeForm dialog = new NativeForm
             {
                 Width = 500,
                 Height = 640,
@@ -10535,7 +10535,7 @@ string organizerName, int sourceBag, int destinationBag, int dragDelay)
                 {
                     if (targetSerial.IsValid && targetSerial != 0)
                     {
-                        dialog.Invoke(new Action(() =>
+                        Assistant.NativeUI.Invoke(new Action(() =>
                         {
                             txtTarget.Text = $"0x{(int)targetSerial:X8}";
                         }));
@@ -10712,13 +10712,13 @@ string organizerName, int sourceBag, int destinationBag, int dragDelay)
                     type != MessagingAction.MessageType.Emote &&
                     type != MessagingAction.MessageType.System)
                 {
-                    MessageBox.Show("Message cannot be empty.", "Invalid Input", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    global::RazorEnhanced.UI.MsgBox.Show("Message cannot be empty.", "Invalid Input", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return (false, type, action.Message, action.Hue, action.TargetSerialOrAlias);
                 }
 
                 if (type == MessagingAction.MessageType.Overhead && string.IsNullOrWhiteSpace(targetSerialOrAlias))
                 {
-                    MessageBox.Show("Target is required for Overhead messages.", "Invalid Input", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    global::RazorEnhanced.UI.MsgBox.Show("Target is required for Overhead messages.", "Invalid Input", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return (false, type, action.Message, action.Hue, action.TargetSerialOrAlias);
                 }
 
@@ -10808,7 +10808,7 @@ string organizerName, int sourceBag, int destinationBag, int dragDelay)
         }
         private (bool success, MovementAction action) ShowMovementDialog(MovementAction action)
         {
-            Form dialog = new Form
+            NativeForm dialog = new NativeForm
             {
                 Width = 450,
                 Height = 400,
@@ -10938,7 +10938,7 @@ string organizerName, int sourceBag, int destinationBag, int dragDelay)
                 Misc.SendMessage("Target a location or entity...", 88);
                 Assistant.Targeting.OneTimeTarget(false, new Assistant.Targeting.TargetResponseCallback((bool loc, Assistant.Serial targetSerial, Assistant.Point3D p, ushort gfx) =>
                 {
-                    dialog.Invoke(new Action(() =>
+                    Assistant.NativeUI.Invoke(new Action(() =>
                     {
                         txtX.Text = p.X.ToString();
                         txtY.Text = p.Y.ToString();
@@ -10956,7 +10956,7 @@ string organizerName, int sourceBag, int destinationBag, int dragDelay)
                 {
                     if (targetSerial.IsValid && targetSerial != 0)
                     {
-                        dialog.Invoke(new Action(() =>
+                        Assistant.NativeUI.Invoke(new Action(() =>
                         {
                             int serialValue = (int)targetSerial;
                             txtSerial.Text = $"0x{serialValue:X8}";
@@ -11262,7 +11262,7 @@ string organizerName, int sourceBag, int destinationBag, int dragDelay)
         }
         private (bool success, BandageAction action) ShowBandageDialog(BandageAction action)
         {
-            Form dialog = new Form
+            NativeForm dialog = new NativeForm
             {
                 Width = 420,
                 Height = 260,
@@ -11517,7 +11517,7 @@ string organizerName, int sourceBag, int destinationBag, int dragDelay)
         }
         private (bool success, RazorEnhanced.Macros.Actions.TargetResourceAction action) ShowTargetResourceDialog(RazorEnhanced.Macros.Actions.TargetResourceAction action)
         {
-            Form dialog = new Form
+            NativeForm dialog = new NativeForm
             {
                 Width = 420,
                 Height = 260,
@@ -11576,7 +11576,7 @@ string organizerName, int sourceBag, int destinationBag, int dragDelay)
                         var item = Items.FindBySerial((int)targetSerial);
                         if (item != null)
                         {
-                            dialog.Invoke(new Action(() =>
+                            Assistant.NativeUI.Invoke(new Action(() =>
                             {
                                 txtToolType.Text = $"0x{item.ItemID:X4}";
                                 txtToolColor.Text = item.Hue.ToString();
@@ -11750,7 +11750,7 @@ string organizerName, int sourceBag, int destinationBag, int dragDelay)
         }
         private (bool success, string ability) ShowSetAbilityDialog(string currentAbility)
         {
-            Form dialog = new Form
+            NativeForm dialog = new NativeForm
             {
                 Width = 350,
                 Height = 180,
@@ -11872,7 +11872,7 @@ string organizerName, int sourceBag, int destinationBag, int dragDelay)
         }
         private (bool success, string response, int timeout) ShowPromptResponseDialog(string response, int timeout)
         {
-            Form dialog = new Form
+            NativeForm dialog = new NativeForm
             {
                 Width = 400,
                 Height = 200,
@@ -11981,7 +11981,7 @@ string organizerName, int sourceBag, int destinationBag, int dragDelay)
         }
         private (bool success, int gumpId, int timeout) ShowWaitForGumpDialog(int gumpId, int timeout)
         {
-            Form dialog = new Form
+            NativeForm dialog = new NativeForm
             {
                 Width = 400,
                 Height = 200,
@@ -12098,7 +12098,7 @@ string organizerName, int sourceBag, int destinationBag, int dragDelay)
         private (bool success, int gumpId, int buttonId, List<int> switches, List<int> textIds, List<string> textEntries)
     ShowGumpResponseDialog(int gumpId, int buttonId, List<int> switches, List<int> textIds, List<string> textEntries)
         {
-            Form dialog = new Form
+            NativeForm dialog = new NativeForm
             {
                 Width = 500,
                 Height = 350,
@@ -12246,7 +12246,7 @@ string organizerName, int sourceBag, int destinationBag, int dragDelay)
         }
         private (bool success, MoveItemAction action) ShowMoveItemActionDialog(MoveItemAction action)
         {
-            Form dialog = new Form
+            NativeForm dialog = new NativeForm
             {
                 Width = 520,
                 Height = 370,
@@ -12365,7 +12365,7 @@ string organizerName, int sourceBag, int destinationBag, int dragDelay)
                 {
                     if (serial.IsValid && serial != 0)
                     {
-                        dialog.Invoke(new Action(() =>
+                        Assistant.NativeUI.Invoke(new Action(() =>
                         {
                             txtItemSerial.Text = $"0x{(int)serial:X8}";
                         }));
@@ -12380,7 +12380,7 @@ string organizerName, int sourceBag, int destinationBag, int dragDelay)
                 {
                     if (serial.IsValid && serial != 0)
                     {
-                        dialog.Invoke(new Action(() =>
+                        Assistant.NativeUI.Invoke(new Action(() =>
                         {
                             txtTargetSerial.Text = $"0x{(int)serial:X8}";
                         }));
@@ -12561,7 +12561,7 @@ string organizerName, int sourceBag, int destinationBag, int dragDelay)
         }
         private (bool success, int serial, int container, int x, int y, int z) ShowDropDialog(int serial, int container, int x, int y, int z = 0)
         {
-            Form dialog = new Form
+            NativeForm dialog = new NativeForm
             {
                 Width = 420,
                 Height = 300,
@@ -12594,7 +12594,7 @@ string organizerName, int sourceBag, int destinationBag, int dragDelay)
                 {
                     if (targetSerial.IsValid && targetSerial != 0)
                     {
-                        dialog.Invoke(new Action(() =>
+                        Assistant.NativeUI.Invoke(new Action(() =>
                         {
                             txtSerial.Text = $"0x{(int)targetSerial:X8}";
                         }));
@@ -12622,7 +12622,7 @@ string organizerName, int sourceBag, int destinationBag, int dragDelay)
                 Misc.SendMessage("Target a container or ground...", 88);
                 Assistant.Targeting.OneTimeTarget(false, new Assistant.Targeting.TargetResponseCallback((bool loc, Assistant.Serial targetSerial, Assistant.Point3D p, ushort gfx) =>
                 {
-                    dialog.Invoke(new Action(() =>
+                    Assistant.NativeUI.Invoke(new Action(() =>
                     {
                         if (targetSerial.IsValid && targetSerial != 0)
                             txtContainer.Text = $"0x{(int)targetSerial:X8}";

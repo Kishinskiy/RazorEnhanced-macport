@@ -7,7 +7,7 @@ using System.Windows.Forms;
 
 namespace Assistant
 {
-    public partial class MainForm : System.Windows.Forms.Form
+    public partial class MainForm : NativeForm
     {
         internal TextBox ScreenPath { get { return screenPath; } }
 
@@ -19,7 +19,7 @@ namespace Assistant
 
         private void setScnPath_Click(object sender, System.EventArgs e)
         {
-            FolderBrowserDialog folder = new()
+            RazorEnhanced.UI.NativeFolderBrowserDialog folder = new()
             {
                 Description = Language.GetString(LocString.SelSSFolder),
                 SelectedPath = RazorEnhanced.Settings.General.ReadString("CapPath"),

@@ -4,7 +4,7 @@ using System.Windows.Forms;
 
 namespace RazorEnhanced.UI
 {
-    public partial class EnhancedObjectInspector : Form
+    public partial class EnhancedObjectInspector : NativeForm
     {
         public EnhancedObjectInspector()
         {

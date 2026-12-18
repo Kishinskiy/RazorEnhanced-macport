@@ -5,7 +5,7 @@ using System.Windows.Forms;
 
 namespace Assistant
 {
-    public partial class MainForm : System.Windows.Forms.Form
+    public partial class MainForm : NativeForm
     {
         internal Label SellBagLabel { get { return sellBagLabel; } }
         internal CheckBox SellCheckBox { get { return sellEnableCheckBox; } }
@@ -28,7 +28,7 @@ namespace Assistant
 
         private void sellAddList_Click(object sender, EventArgs e)
         {
-            foreach (Form f in Application.OpenForms)
+            foreach (Form f in Assistant.NativeUI.OpenForms)
             {
                 if (f is EnhancedAgentAddList af)
                 {
@@ -42,7 +42,7 @@ namespace Assistant
 
         private void sellCloneListButton_Click(object sender, EventArgs e)
         {
-            foreach (Form f in Application.OpenForms)
+            foreach (Form f in Assistant.NativeUI.OpenForms)
             {
                 if (f is EnhancedAgentAddList af)
                 {
@@ -85,7 +85,7 @@ namespace Assistant
                 if (showagentmessageCheckBox.Checked)
                     RazorEnhanced.Misc.SendMessage("Sell Agent item added: " + sellItem.ToString(), false);
                 RazorEnhanced.SellAgent.AddLog("Sell Agent item added: " + sellItem.ToString());
-                this.Invoke((MethodInvoker)delegate { RazorEnhanced.SellAgent.AddItemToList(sellItem.Name, sellItem.TypeID, 999, sellItem.Hue); });
+                Assistant.NativeUI.Invoke((MethodInvoker)delegate { RazorEnhanced.SellAgent.AddItemToList(sellItem.Name, sellItem.TypeID, 999, sellItem.Hue); });
             }
             else
             {
@@ -194,7 +194,7 @@ namespace Assistant
                 SellAgent.SellBag = (int)World.Player.Backpack.Serial.Value;
             }
 
-            this.Invoke((MethodInvoker)delegate
+            Assistant.NativeUI.Invoke((MethodInvoker)delegate
             {
                 RazorEnhanced.Settings.SellAgent.ListUpdate(sellListSelect.Text, serial, true, sellEnableCheckBox.Checked);
                 RazorEnhanced.SellAgent.RefreshLists();

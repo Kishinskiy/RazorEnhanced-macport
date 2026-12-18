@@ -494,7 +494,7 @@ namespace Assistant
 
             try
             {
-                Clipboard.SetText(txt);
+                Assistant.NativeUI.ClipboardText(txt);
             }
             catch { }
         }

@@ -272,7 +272,7 @@ namespace Assistant
                     RazorEnhanced.ScriptRecorder.Record_ClientSingleClick(ser);*/
 
             // if you modify this, don't forget to modify the allnames hotkey
-            if (Engine.MainWindow.LastTargTextFlags.Checked)
+            if (global::Assistant.EngineUI.MainWindow.LastTargTextFlags.Checked)
             {
                 Mobile m = World.FindMobile(ser);
                 if (m != null)
@@ -504,8 +504,8 @@ namespace Assistant
             p.Seek(1 + 4 + 4 + 1, SeekOrigin.Begin); // skip begining crap
             World.OrigPlayerName = p.ReadStringSafe(30);
 
-            if (Engine.MainWindow != null)
-                Engine.MainWindow.UpdateControlLocks();
+            if (global::Assistant.EngineUI.MainWindow != null)
+                global::Assistant.EngineUI.MainWindow.UpdateControlLocks();
 
             PlayCharTime = DateTime.Now;
         }
@@ -515,8 +515,8 @@ namespace Assistant
             p.ReadUInt32(); //0xedededed
             World.OrigPlayerName = p.ReadStringSafe(30);
 
-            if (Engine.MainWindow != null)
-                Engine.MainWindow.UpdateControlLocks();
+            if (global::Assistant.EngineUI.MainWindow != null)
+                global::Assistant.EngineUI.MainWindow.UpdateControlLocks();
 
             PlayCharTime = DateTime.Now;
             Assistant.MainForm.ForceSize();
@@ -733,7 +733,7 @@ namespace Assistant
                 return;
 
             Direction dir = (Direction)p.ReadByte();
-            if (!World.Player.Visible && Engine.MainWindow.ChkNoRunStealth.Checked)
+            if (!World.Player.Visible && global::Assistant.EngineUI.MainWindow.ChkNoRunStealth.Checked)
             {
                 if ((dir & Direction.running) == Direction.running)
                 {
@@ -1075,12 +1075,12 @@ namespace Assistant
             Skill skill = World.Player.Skills[i];
 
             skill.Lock = (LockType)p.ReadByte();
-            Engine.MainWindow.UpdateSkill(skill);
+            global::Assistant.EngineUI.MainWindow.UpdateSkill(skill);
         }
 
         private static void Skills(PacketReader p, PacketHandlerEventArgs args)
         {
-            if (World.Player == null || World.Player.Skills == null || Engine.MainWindow == null)
+            if (World.Player == null || World.Player.Skills == null || global::Assistant.EngineUI.MainWindow == null)
                 return;
 
             byte type = p.ReadByte();
@@ -1114,7 +1114,7 @@ namespace Assistant
                         }
 
                         World.Player.SkillsSent = true;
-                        Engine.MainWindow.SafeAction(s => s.RedrawSkills());
+                        global::Assistant.EngineUI.MainWindow.SafeAction(s => s.RedrawSkills());
                         break;
                     }
 
@@ -1146,7 +1146,7 @@ namespace Assistant
                         }
 
                         World.Player.SkillsSent = true;
-                        Engine.MainWindow.SafeAction(s => s.RedrawSkills());
+                        global::Assistant.EngineUI.MainWindow.SafeAction(s => s.RedrawSkills());
                         break;
                     }
 
@@ -1166,7 +1166,7 @@ namespace Assistant
                             skill.FixedBase = p.ReadUInt16();
                             skill.Lock = (LockType)p.ReadByte();
                             skill.FixedCap = p.ReadUInt16();
-                            Engine.MainWindow.SafeAction(s => s.UpdateSkill(skill));
+                            global::Assistant.EngineUI.MainWindow.SafeAction(s => s.UpdateSkill(skill));
 
                             if (RazorEnhanced.Settings.General.ReadBool("DisplaySkillChanges") && skill.FixedBase != old)
                                 World.Player.SendMessage(MsgLevel.Force, LocString.SkillChanged, RazorEnhanced.Skills.GetSkillName(i), skill.Delta > 0 ? " + " : "", skill.Delta, skill.Value, skill.FixedBase - old > 0 ? "+" : "", (skill.FixedBase - old) / 10.0);
@@ -1191,7 +1191,7 @@ namespace Assistant
                             skill.FixedBase = p.ReadUInt16();
                             skill.Lock = (LockType)p.ReadByte();
                             skill.FixedCap = 100;
-                            Engine.MainWindow.UpdateSkill(skill);
+                            global::Assistant.EngineUI.MainWindow.UpdateSkill(skill);
                             if (RazorEnhanced.Settings.General.ReadBool("DisplaySkillChanges") && skill.FixedBase != old)
                                 World.Player.SendMessage(MsgLevel.Force, LocString.SkillChanged, RazorEnhanced.Skills.GetSkillName(i), skill.Delta > 0 ? " + " : "", skill.Delta, skill.Value, (skill.FixedBase - old) / 10.0, skill.FixedBase - old > 0 ? "+" : "");
                             Assistant.UOAssist.PostSkillUpdate(i, skill.FixedBase);
@@ -1235,8 +1235,8 @@ namespace Assistant
             Assistant.Client.Instance.SendToServer(new StatusQuery(m.Serial));
 
             Assistant.UOAssist.PostLogin((int)serial.Value);
-            //Engine.MainWindow.UpdateTitle(); // update player name & shard name
-            Engine.MainWindow.SafeAction(s => s.UpdateTitle());
+            //global::Assistant.EngineUI.MainWindow.UpdateTitle(); // update player name & shard name
+            global::Assistant.EngineUI.MainWindow.SafeAction(s => s.UpdateTitle());
             Assistant.Client.Instance.BeginCalibratePosition();
 
             // Carico profili se linkati
@@ -1244,16 +1244,16 @@ namespace Assistant
             if (profilename != null && RazorEnhanced.Profiles.LastUsed() != profilename)
             {
                 //RazorEnhanced.Profiles.ProfileChange(profilename);
-                Engine.MainWindow.SafeAction(s => RazorEnhanced.Profiles.ProfileChange(profilename));
-                Engine.MainWindow.SafeAction(s => s.ProfilesComboBox.SelectedIndex = s.ProfilesComboBox.FindString(profilename));
+                global::Assistant.EngineUI.MainWindow.SafeAction(s => RazorEnhanced.Profiles.ProfileChange(profilename));
+                global::Assistant.EngineUI.MainWindow.SafeAction(s => s.ProfilesComboBox.SelectedIndex = s.ProfilesComboBox.FindString(profilename));
             }
 
             // Apertura automatica toolbar se abilitata
-            if (Engine.MainWindow.AutoopenToolBarCheckBox.Checked && RazorEnhanced.ToolBar.ToolBarForm == null)
+            if (global::Assistant.EngineUI.MainWindow.AutoopenToolBarCheckBox.Checked && RazorEnhanced.ToolBar.ToolBarForm == null)
                 RazorEnhanced.ToolBar.Open();
 
             // Apertura automatica spellgrit se abilitata
-            if (Engine.MainWindow.GridOpenLoginCheckBox.Checked)
+            if (global::Assistant.EngineUI.MainWindow.GridOpenLoginCheckBox.Checked)
                 RazorEnhanced.SpellGrid.Open();
 
             new System.Threading.Thread(DelayedTasks).Start();
@@ -1262,11 +1262,11 @@ namespace Assistant
             RazorEnhanced.Scripts.AutoStart();
 
             // Avvio agent selezioanti come autostart
-            if (Engine.MainWindow.AutolootAutostartCheckBox.Checked)
+            if (global::Assistant.EngineUI.MainWindow.AutolootAutostartCheckBox.Checked)
                 RazorEnhanced.AutoLoot.LoginAutostart();
-            if (Engine.MainWindow.ScavengerAutostartCheckBox.Checked)
+            if (global::Assistant.EngineUI.MainWindow.ScavengerAutostartCheckBox.Checked)
                 RazorEnhanced.Scavenger.LoginAutostart();
-            if (Engine.MainWindow.BandageHealAutostartCheckBox.Checked)
+            if (global::Assistant.EngineUI.MainWindow.BandageHealAutostartCheckBox.Checked)
                 RazorEnhanced.BandageHeal.LoginAutostart();
 
         }
@@ -1303,7 +1303,7 @@ namespace Assistant
             // Chiamata funzione cambio grafica mob.
             bool newcolor = false;
             int color = 0;
-            if (Engine.MainWindow.MobFilterCheckBox.Checked)
+            if (global::Assistant.EngineUI.MainWindow.MobFilterCheckBox.Checked)
             {
                 p = RazorEnhanced.Filters.GraphChangeBody(p, m.TypeID, out bool block, out newcolor, out color);
                 if (block)
@@ -1426,7 +1426,7 @@ namespace Assistant
                 Assistant.UOAssist.PostHitsUpdate();
             }
 
-            if (!Engine.MainWindow.ShowHealthOH.Checked)
+            if (!global::Assistant.EngineUI.MainWindow.ShowHealthOH.Checked)
                 return;
 
             int percent = m.Hits * 100 / (m.HitsMax == 0 ? (ushort)1 : m.HitsMax);
@@ -1597,12 +1597,12 @@ namespace Assistant
 
             if (m == World.Player)
             {
-                if (Engine.MainWindow.ColorFlagsSelfHighlightCheckBox.Checked)
+                if (global::Assistant.EngineUI.MainWindow.ColorFlagsSelfHighlightCheckBox.Checked)
                     RazorEnhanced.Filters.ApplyColor(m);
             }
             else
             {
-                if (Engine.MainWindow.ColorFlagsHighlightCheckBox.Checked)
+                if (global::Assistant.EngineUI.MainWindow.ColorFlagsHighlightCheckBox.Checked)
                     RazorEnhanced.Filters.ApplyColor(m);
             }
         }
@@ -1649,12 +1649,12 @@ namespace Assistant
 
             if (m == World.Player)
             {
-                if (Engine.MainWindow.ColorFlagsSelfHighlightCheckBox.Checked)
+                if (global::Assistant.EngineUI.MainWindow.ColorFlagsSelfHighlightCheckBox.Checked)
                     RazorEnhanced.Filters.ApplyColor(m);
             }
             else
             {
-                if (Engine.MainWindow.ColorFlagsHighlightCheckBox.Checked)
+                if (global::Assistant.EngineUI.MainWindow.ColorFlagsHighlightCheckBox.Checked)
                     RazorEnhanced.Filters.ApplyColor(m);
             }
         }
@@ -1817,7 +1817,7 @@ namespace Assistant
             Assistant.UOAssist.PostStamUpdate();
             Assistant.UOAssist.PostManaUpdate();
 
-            Engine.MainWindow.SafeAction(s => { s.UpdateTitle(); }); // update player name
+            global::Assistant.EngineUI.MainWindow.SafeAction(s => { s.UpdateTitle(); }); // update player name
         }
 
         private static void MobileUpdate(Packet p, PacketHandlerEventArgs args)
@@ -1854,7 +1854,7 @@ namespace Assistant
 
                 if (!wasHidden && !m.Visible)
                 {
-                    if (Engine.MainWindow.ChkStealth.Checked)
+                    if (global::Assistant.EngineUI.MainWindow.ChkStealth.Checked)
                         StealthSteps.Hide();
                 }
                 else if (wasHidden && m.Visible)
@@ -1882,7 +1882,7 @@ namespace Assistant
             bool newcolor = false;
             int color = 0;
             // Chiamata funzione cambio grafica mob.
-            if (Engine.MainWindow.MobFilterCheckBox.Checked)
+            if (global::Assistant.EngineUI.MainWindow.MobFilterCheckBox.Checked)
             {
                 p = RazorEnhanced.Filters.GraphChangeBody(p, body, out bool block, out newcolor, out color);
                 if (block)
@@ -1908,12 +1908,12 @@ namespace Assistant
 
             bool wasHidden = !m.Visible;
 
-            if (m != World.Player && Engine.MainWindow.ShowMobNames.Checked)
+            if (m != World.Player && global::Assistant.EngineUI.MainWindow.ShowMobNames.Checked)
                 Assistant.Client.Instance.SendToServer(new SingleClick(m.Serial));
-            if (Engine.MainWindow.LastTargTextFlags.Checked)
+            if (global::Assistant.EngineUI.MainWindow.LastTargTextFlags.Checked)
                 Targeting.CheckTextFlags(m);
 
-            int ltHue = Engine.MainWindow.LTHilight;
+            int ltHue = global::Assistant.EngineUI.MainWindow.LTHilight;
 
 
             m.TypeID = body;
@@ -1942,7 +1942,7 @@ namespace Assistant
 
                 if (!wasHidden && !m.Visible)
                 {
-                    if (Engine.MainWindow.ChkStealth.Checked)
+                    if (global::Assistant.EngineUI.MainWindow.ChkStealth.Checked)
                         StealthSteps.Hide();
                 }
                 else if (wasHidden && m.Visible)
@@ -2118,7 +2118,7 @@ namespace Assistant
             {
                 if (item.TypeID == 0x2006) // corpse itemid = 0x2006
                 {
-                    if (Engine.MainWindow.ShowCorpseNames.Checked)
+                    if (global::Assistant.EngineUI.MainWindow.ShowCorpseNames.Checked)
                         Assistant.Client.Instance.SendToServer(new SingleClick(item.Serial));
 
                     bool lootHidden = RazorEnhanced.Settings.General.ReadBool("AllowHiddenLooting");
@@ -2138,7 +2138,7 @@ namespace Assistant
             Item.UpdateContainers();
 
             // Filtro muri
-            if (Engine.MainWindow.ShowStaticFieldCheckBox.Checked)
+            if (global::Assistant.EngineUI.MainWindow.ShowStaticFieldCheckBox.Checked)
                 args.Block = RazorEnhanced.Filters.MakeWallStatic(item);
         }
 
@@ -2253,7 +2253,7 @@ namespace Assistant
                     // Somewhere here record player death
                     //Player.CorpseSerial == item.Serial;
                     //
-                    if (Engine.MainWindow.ShowCorpseNames.Checked)
+                    if (global::Assistant.EngineUI.MainWindow.ShowCorpseNames.Checked)
                         Assistant.Client.Instance.SendToServer(new SingleClick(item.Serial));
 
                     bool lootHidden = RazorEnhanced.Settings.General.ReadBool("AllowHiddenLooting");
@@ -2281,7 +2281,7 @@ namespace Assistant
                 Assistant.Client.Instance.SendToClient(new SAWorldItem(item));
             }
             //
-            if (Assistant.Engine.MainWindow.ShowStaticFieldCheckBox.Checked)
+            if (global::Assistant.EngineUI.MainWindow.ShowStaticFieldCheckBox.Checked)
                 args.Block = RazorEnhanced.Filters.MakeWallStatic(item);
         }
 
@@ -2407,7 +2407,7 @@ namespace Assistant
                     if (s != null)
                         p.Write((ushort)s.GetHue(hue));
                     else
-                        p.Write((ushort)Engine.MainWindow.NeutralSpellHue);
+                        p.Write((ushort)global::Assistant.EngineUI.MainWindow.NeutralSpellHue);
                 }
             }
             else if (ser.IsMobile && type == MessageType.Label)
@@ -2418,7 +2418,7 @@ namespace Assistant
             }
             else if (ser != World.Player.Serial && type == MessageType.Focus) // Filter poison message OSI
             {
-                if (Engine.MainWindow.FilterPoison.Checked)
+                if (global::Assistant.EngineUI.MainWindow.FilterPoison.Checked)
                 {
                     if (text.EndsWith("*"))
                     {
@@ -2431,7 +2431,7 @@ namespace Assistant
             {
                 if (ser == Serial.MinusOne && name == "System")
                 {
-                    if (Engine.MainWindow.FilterSnoopMsg.Checked && text.IndexOf(World.Player.Name) == -1 && text.StartsWith("You notice") && text.IndexOf("attempting to peek into") != -1 && text.IndexOf("belongings") != -1)
+                    if (global::Assistant.EngineUI.MainWindow.FilterSnoopMsg.Checked && text.IndexOf(World.Player.Name) == -1 && text.StartsWith("You notice") && text.IndexOf("attempting to peek into") != -1 && text.IndexOf("belongings") != -1)
                     {
                         args.Block = true;
                         return;
@@ -2445,7 +2445,7 @@ namespace Assistant
                 // Filtro messsaggi poison
                 if (type == MessageType.Regular && hue == 33 && ser != World.Player.Serial)
                 {
-                    if (Engine.MainWindow.FilterPoison.Checked)
+                    if (global::Assistant.EngineUI.MainWindow.FilterPoison.Checked)
                     {
                         if (text.EndsWith("*"))
                         {
@@ -2457,7 +2457,7 @@ namespace Assistant
                 // Filtro messsaggi poison "seems to have no effect"
                 if (type == MessageType.Emote && hue == 946 && ser != World.Player.Serial)
                 {
-                    if (Engine.MainWindow.FilterPoison.Checked)
+                    if (global::Assistant.EngineUI.MainWindow.FilterPoison.Checked)
                     {
                         if (text.EndsWith("t. *"))
                         {
@@ -2469,15 +2469,15 @@ namespace Assistant
 
                 if ((type == MessageType.Emote || type == MessageType.Regular || type == MessageType.Whisper || type == MessageType.Yell) && ser.IsMobile && ser != World.Player.Serial)
                 {
-                    if (Engine.MainWindow.ForceSpeechHue.Checked)
+                    if (global::Assistant.EngineUI.MainWindow.ForceSpeechHue.Checked)
                     {
                         p.Seek(10, SeekOrigin.Begin);
-                        p.Write((ushort)Engine.MainWindow.SpeechHue);
+                        p.Write((ushort)global::Assistant.EngineUI.MainWindow.SpeechHue);
                     }
                 }
 
                 // Filtro talk orc lizart rat
-                if (Engine.MainWindow.FilterNPC.Checked && ser.IsMobile)
+                if (global::Assistant.EngineUI.MainWindow.FilterNPC.Checked && ser.IsMobile)
                 {
                     Mobile m = World.FindMobile(ser);
                     if (m != null && RazorEnhanced.Filters.IsOrcLizardRat(m.TypeID))
@@ -2487,7 +2487,7 @@ namespace Assistant
                     }
                 }
 
-                if (Engine.MainWindow.FilterSpam.Checked && (ser == Serial.MinusOne || ser == Serial.Zero))
+                if (global::Assistant.EngineUI.MainWindow.FilterSpam.Checked && (ser == Serial.MinusOne || ser == Serial.Zero))
                 {
                     if (!MessageQueue.Enqueue(ser, body, type, hue, font, lang, name, text))
                     {
@@ -3011,8 +3011,8 @@ namespace Assistant
                                 mobile.Position = Point3D.Zero;
 
                         }
-                        //if (Engine.MainWindow.MapWindow != null)
-                        //  Engine.MainWindow.SafeAction(s => s.MapWindow.UpdateMap());
+                        //if (global::Assistant.EngineUI.MainWindow.MapWindow != null)
+                        //  global::Assistant.EngineUI.MainWindow.SafeAction(s => s.MapWindow.UpdateMap());
 
                         break;
                     }
@@ -3023,7 +3023,7 @@ namespace Assistant
 
                         Client.Instance.SetFeatures(features);
                         Client.Instance.SendToServer(new RazorNegotiateResponse());
-                        Engine.MainWindow.SafeAction(s => s.UpdateControlLocks());
+                        global::Assistant.EngineUI.MainWindow.SafeAction(s => s.UpdateControlLocks());
                         break;
                     }
             }
@@ -3088,7 +3088,7 @@ namespace Assistant
                     {
                         //Serial leader = p.ReadUInt32();
                         PartyLeader = p.ReadUInt32();
-                        if (Assistant.Engine.MainWindow.BlockPartyInviteCheckBox.Checked)                           // AutoDecline Party
+                        if (global::Assistant.EngineUI.MainWindow.BlockPartyInviteCheckBox.Checked)                           // AutoDecline Party
                         {
                             Assistant.Client.Instance.SendToServer(new DeclineParty(PacketHandlers.PartyLeader));
                         }
@@ -3746,7 +3746,7 @@ namespace Assistant
                     }
 
                     // Highlight for bloodOath
-                    if (Engine.MainWindow.ColorFlagsSelfHighlightCheckBox.Checked && buff == BuffIcon.BloodOathCurse)
+                    if (global::Assistant.EngineUI.MainWindow.ColorFlagsSelfHighlightCheckBox.Checked && buff == BuffIcon.BloodOathCurse)
                         RazorEnhanced.Filters.ApplyColor(World.Player);
 
                     System.Threading.Thread doAction = new(() => RazorEnhanced.SpellGrid.UpdateSAHighLight(0));
@@ -3797,7 +3797,7 @@ namespace Assistant
         }
         private static void TradeRequestFromServer(PacketReader p, PacketHandlerEventArgs args)
         {
-            if (Assistant.Engine.MainWindow.BlockTradeRequestCheckBox.Checked)
+            if (global::Assistant.EngineUI.MainWindow.BlockTradeRequestCheckBox.Checked)
             {
                 args.Block = true;
                 return;

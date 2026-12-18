@@ -277,12 +277,8 @@ namespace Assistant
                 // Native client window (ClassicUO): activate the application.
                 Platform.SetForegroundWindow(hWnd);
             }
-            else
-            {
-                // Razor's own WinForms windows are X11 windows on macOS
-                // (rendered through XQuartz).
-                MacOSPlatform.BringToFrontWindow(hWnd);
-            }
+            // Razor's own windows are native macOS windows managed by the
+            // SwiftUI host; no action is required for them here.
         }
 
         public System.Drawing.Rectangle GetUoWindowPos()
@@ -291,6 +287,11 @@ namespace Assistant
             if (!macRect.IsEmpty)
                 return macRect;
             // Unknown client window position: keep Razor on the primary screen.
+            if (Assistant.NativeUI.Enabled)
+            {
+                var nb = Assistant.NativeUI.PrimaryScreenBounds;
+                return new System.Drawing.Rectangle(nb.X, nb.Y, 0, 0);
+            }
             var bounds = System.Windows.Forms.Screen.PrimaryScreen.Bounds;
             return new System.Drawing.Rectangle(bounds.X, bounds.Y, 0, 0);
         }
@@ -489,14 +490,14 @@ namespace Assistant
             RazorEnhanced.Scavenger.AutoMode = false;
             RazorEnhanced.BandageHeal.AutoMode = false;
 
-            if (Assistant.Engine.MainWindow.OrganizerStop.Enabled == true)
-                Assistant.Engine.MainWindow.OrganizerStop.PerformClick();
+            if (global::Assistant.EngineUI.MainWindow.OrganizerStop.Enabled == true)
+                global::Assistant.EngineUI.MainWindow.OrganizerStop.PerformClick();
 
-            if (Assistant.Engine.MainWindow.DressStopButton.Enabled == true)
-                Assistant.Engine.MainWindow.DressStopButton.PerformClick();
+            if (global::Assistant.EngineUI.MainWindow.DressStopButton.Enabled == true)
+                global::Assistant.EngineUI.MainWindow.DressStopButton.PerformClick();
 
-            if (Assistant.Engine.MainWindow.RestockStop.Enabled == true)
-                Assistant.Engine.MainWindow.RestockStop.PerformClick();
+            if (global::Assistant.EngineUI.MainWindow.RestockStop.Enabled == true)
+                global::Assistant.EngineUI.MainWindow.RestockStop.PerformClick();
 
             ScriptRecorderService.Instance.RemoveAll();
             //RazorEnhanced.UI.EnhancedScriptEditor.End();
@@ -576,7 +577,7 @@ namespace Assistant
             {
                 m_LastPlayerName = p.Name;
 
-                Engine.MainWindow.UpdateTitle();
+                global::Assistant.EngineUI.MainWindow.UpdateTitle();
             }
 
             sb.Replace(@"{shard}", World.ShardName);

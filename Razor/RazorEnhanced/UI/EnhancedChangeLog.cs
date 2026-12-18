@@ -3,7 +3,7 @@ using System.Windows.Forms;
 
 namespace RazorEnhanced.UI
 {
-    public partial class EnhancedChangeLog : Form
+    public partial class EnhancedChangeLog : NativeForm
     {
         public EnhancedChangeLog()
         {

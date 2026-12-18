@@ -115,7 +115,7 @@ namespace RazorEnhanced
             set
             {
                 m_lootdelay = value;
-                Assistant.Engine.MainWindow.SafeAction(s => s.ScavengerDragDelay.Text = value.ToString());
+                global::Assistant.EngineUI.MainWindow.SafeAction(s => s.ScavengerDragDelay.Text = value.ToString());
             }
         }
 
@@ -126,7 +126,7 @@ namespace RazorEnhanced
             set
             {
                 m_maxrange = value;
-                Assistant.Engine.MainWindow.SafeAction(s => s.ScavengerRange.Text = value.ToString());
+                global::Assistant.EngineUI.MainWindow.SafeAction(s => s.ScavengerRange.Text = value.ToString());
             }
         }
 
@@ -137,7 +137,7 @@ namespace RazorEnhanced
             set
             {
                 m_scavengerbag = value;
-                Assistant.Engine.MainWindow.SafeAction(s => s.ScavengerContainerLabel.Text = "0x" + value.ToString("X8"));
+                global::Assistant.EngineUI.MainWindow.SafeAction(s => s.ScavengerContainerLabel.Text = "0x" + value.ToString("X8"));
             }
         }
 
@@ -146,10 +146,10 @@ namespace RazorEnhanced
             if (!Client.Running)
                 return;
 
-            Assistant.Engine.MainWindow.SafeAction(s => s.ScavengerLogBox.Items.Add(addlog));
-            Assistant.Engine.MainWindow.SafeAction(s => s.ScavengerLogBox.SelectedIndex = s.ScavengerLogBox.Items.Count - 1);
-            if (Assistant.Engine.MainWindow.ScavengerLogBox.Items.Count > 300)
-                Assistant.Engine.MainWindow.SafeAction(s => s.ScavengerLogBox.Items.Clear());
+            global::Assistant.EngineUI.MainWindow.SafeAction(s => s.ScavengerLogBox.Items.Add(addlog));
+            global::Assistant.EngineUI.MainWindow.SafeAction(s => s.ScavengerLogBox.SelectedIndex = s.ScavengerLogBox.Items.Count - 1);
+            if (global::Assistant.EngineUI.MainWindow.ScavengerLogBox.Items.Count > 300)
+                global::Assistant.EngineUI.MainWindow.SafeAction(s => s.ScavengerLogBox.Items.Clear());
         }
 
         internal static void RefreshLists()
@@ -157,17 +157,17 @@ namespace RazorEnhanced
             List<ScavengerList> lists = Settings.Scavenger.ListsRead();
 
             ScavengerList selectedList = lists.FirstOrDefault(l => l.Selected);
-            if (selectedList != null && selectedList.Description == Assistant.Engine.MainWindow.ScavengerListSelect.Text)
+            if (selectedList != null && selectedList.Description == global::Assistant.EngineUI.MainWindow.ScavengerListSelect.Text)
                 return;
 
-            Assistant.Engine.MainWindow.ScavengerListSelect.Items.Clear();
+            global::Assistant.EngineUI.MainWindow.ScavengerListSelect.Items.Clear();
             foreach (ScavengerList l in lists)
             {
-                Assistant.Engine.MainWindow.ScavengerListSelect.Items.Add(l.Description);
+                global::Assistant.EngineUI.MainWindow.ScavengerListSelect.Items.Add(l.Description);
 
                 if (l.Selected)
                 {
-                    Assistant.Engine.MainWindow.ScavengerListSelect.SelectedIndex = Assistant.Engine.MainWindow.ScavengerListSelect.Items.IndexOf(l.Description);
+                    global::Assistant.EngineUI.MainWindow.ScavengerListSelect.SelectedIndex = global::Assistant.EngineUI.MainWindow.ScavengerListSelect.Items.IndexOf(l.Description);
                     ScavengerDelay = l.Delay;
                     ScavengerBag = l.Bag;
                     MaxRange = l.Range;
@@ -191,7 +191,7 @@ namespace RazorEnhanced
         }
         internal static void InitGrid(string listName)
         {
-            Assistant.Engine.MainWindow.ScavengerDataGridView.Rows.Clear();
+            global::Assistant.EngineUI.MainWindow.ScavengerDataGridView.Rows.Clear();
 
             List<Scavenger.ScavengerItem> items = Settings.Scavenger.ItemsRead(listName);
 
@@ -201,7 +201,7 @@ namespace RazorEnhanced
                 if (item.Color != -1)
                     color = "0x" + item.Color.ToString("X4");
 
-                Assistant.Engine.MainWindow.ScavengerDataGridView.Rows.Add(new object[] { item.Selected.ToString(), item.Name, "0x" + item.Graphics.ToString("X4"), color, item.Properties });
+                global::Assistant.EngineUI.MainWindow.ScavengerDataGridView.Rows.Add(new object[] { item.Selected.ToString(), item.Name, "0x" + item.Graphics.ToString("X4"), color, item.Properties });
             }
         }
 
@@ -210,9 +210,9 @@ namespace RazorEnhanced
         {
             LockTable = true;
 
-            Settings.Scavenger.ClearList(Assistant.Engine.MainWindow.ScavengerListSelect.Text); // Rimuove vecchi dati dal save
+            Settings.Scavenger.ClearList(global::Assistant.EngineUI.MainWindow.ScavengerListSelect.Text); // Rimuove vecchi dati dal save
 
-            foreach (DataGridViewRow row in Assistant.Engine.MainWindow.ScavengerDataGridView.Rows)
+            foreach (DataGridViewRow row in global::Assistant.EngineUI.MainWindow.ScavengerDataGridView.Rows)
             {
                 if (row.IsNewRow)
                     continue;
@@ -226,9 +226,9 @@ namespace RazorEnhanced
                 bool.TryParse(row.Cells[0].Value.ToString(), out bool check);
 
                 if (row.Cells[4].Value != null)
-                    Settings.Scavenger.ItemInsert(Assistant.Engine.MainWindow.ScavengerListSelect.Text, new ScavengerItem((string)row.Cells[1].Value, Convert.ToInt32((string)row.Cells[2].Value, 16), color, check, (List<ScavengerItem.Property>)row.Cells[4].Value));
+                    Settings.Scavenger.ItemInsert(global::Assistant.EngineUI.MainWindow.ScavengerListSelect.Text, new ScavengerItem((string)row.Cells[1].Value, Convert.ToInt32((string)row.Cells[2].Value, 16), color, check, (List<ScavengerItem.Property>)row.Cells[4].Value));
                 else
-                    Settings.Scavenger.ItemInsert(Assistant.Engine.MainWindow.ScavengerListSelect.Text, new ScavengerItem((string)row.Cells[1].Value, Convert.ToInt32((string)row.Cells[2].Value, 16), color, check, new List<ScavengerItem.Property>()));
+                    Settings.Scavenger.ItemInsert(global::Assistant.EngineUI.MainWindow.ScavengerListSelect.Text, new ScavengerItem((string)row.Cells[1].Value, Convert.ToInt32((string)row.Cells[2].Value, 16), color, check, new List<ScavengerItem.Property>()));
             }
 
             Settings.Save(); // Salvo dati
@@ -239,7 +239,7 @@ namespace RazorEnhanced
         {
             Settings.Scavenger.ListInsert(newList, ScavengerDelay, ScavengerBag, MaxRange);
 
-            foreach (DataGridViewRow row in Assistant.Engine.MainWindow.ScavengerDataGridView.Rows)
+            foreach (DataGridViewRow row in global::Assistant.EngineUI.MainWindow.ScavengerDataGridView.Rows)
             {
                 if (row.IsNewRow)
                     continue;
@@ -285,7 +285,7 @@ namespace RazorEnhanced
 
         internal static void AddItemToList(string name, int graphics, int color)
         {
-            Assistant.Engine.MainWindow.ScavengerDataGridView.Rows.Add(new object[] { "True", name, "0x" + graphics.ToString("X4"), "0x" + color.ToString("X4"), new List<ScavengerItem.Property>() });
+            global::Assistant.EngineUI.MainWindow.ScavengerDataGridView.Rows.Add(new object[] { "True", name, "0x" + graphics.ToString("X4"), "0x" + color.ToString("X4"), new List<ScavengerItem.Property>() });
             CopyTable();
         }
 
@@ -424,7 +424,7 @@ namespace RazorEnhanced
         /// <param name="filter"></param>
         public static void RunOnce(List<ScavengerItem> scavengerList, int millisec, Items.Filter filter)
         {
-            if (Assistant.Engine.MainWindow.ScavengerCheckBox.Checked == true)
+            if (global::Assistant.EngineUI.MainWindow.ScavengerCheckBox.Checked == true)
             {
                 Scripts.SendMessageScriptError("Script Error: Scavenger.Start: Scavenger already running");
             }
@@ -482,12 +482,12 @@ namespace RazorEnhanced
         /// </summary>
         public static void Start()
         {
-            if (Assistant.Engine.MainWindow.ScavengerCheckBox.Checked == true)
+            if (global::Assistant.EngineUI.MainWindow.ScavengerCheckBox.Checked == true)
             {
                 Scripts.SendMessageScriptError("Script Error: Scavenger.Start: Scavenger already running");
             }
             else
-                Assistant.Engine.MainWindow.SafeAction(s => s.ScavengerCheckBox.Checked = true);
+                global::Assistant.EngineUI.MainWindow.SafeAction(s => s.ScavengerCheckBox.Checked = true);
         }
 
         /// <summary>
@@ -495,12 +495,12 @@ namespace RazorEnhanced
         /// </summary>
         public static void Stop()
         {
-            if (Assistant.Engine.MainWindow.ScavengerCheckBox.Checked == false)
+            if (global::Assistant.EngineUI.MainWindow.ScavengerCheckBox.Checked == false)
             {
                 Scripts.SendMessageScriptError("Script Error: Scavenger.Stop: Scavenger already sleeping");
             }
             else
-                Assistant.Engine.MainWindow.SafeAction(s => s.ScavengerCheckBox.Checked = false);
+                global::Assistant.EngineUI.MainWindow.SafeAction(s => s.ScavengerCheckBox.Checked = false);
         }
 
         /// <summary>
@@ -509,7 +509,7 @@ namespace RazorEnhanced
         /// <returns>True: if the Scavenger is running - False: otherwise</returns>
         public static bool Status()
         {
-            return Assistant.Engine.MainWindow.ScavengerCheckBox.Checked;
+            return global::Assistant.EngineUI.MainWindow.ScavengerCheckBox.Checked;
         }
 
 
@@ -525,15 +525,15 @@ namespace RazorEnhanced
             }
             else
             {
-                if (Assistant.Engine.MainWindow.ScavengerCheckBox.Checked == true) // Se è in esecuzione forza stop change list e restart
+                if (global::Assistant.EngineUI.MainWindow.ScavengerCheckBox.Checked == true) // Se è in esecuzione forza stop change list e restart
                 {
-                    Assistant.Engine.MainWindow.SafeAction(s => s.ScavengerCheckBox.Checked = false);
-                    Assistant.Engine.MainWindow.SafeAction(s => { s.ScavengerListSelect.SelectedIndex = s.ScavengerListSelect.Items.IndexOf(listName); InitGrid(listName); });  // change list
-                    Assistant.Engine.MainWindow.SafeAction(s => s.ScavengerCheckBox.Checked = true);
+                    global::Assistant.EngineUI.MainWindow.SafeAction(s => s.ScavengerCheckBox.Checked = false);
+                    global::Assistant.EngineUI.MainWindow.SafeAction(s => { s.ScavengerListSelect.SelectedIndex = s.ScavengerListSelect.Items.IndexOf(listName); InitGrid(listName); });  // change list
+                    global::Assistant.EngineUI.MainWindow.SafeAction(s => s.ScavengerCheckBox.Checked = true);
                 }
                 else
                 {
-                    Assistant.Engine.MainWindow.SafeAction(s => { s.ScavengerListSelect.SelectedIndex = s.ScavengerListSelect.Items.IndexOf(listName); InitGrid(listName); });  // change list
+                    global::Assistant.EngineUI.MainWindow.SafeAction(s => { s.ScavengerListSelect.SelectedIndex = s.ScavengerListSelect.Items.IndexOf(listName); InitGrid(listName); });  // change list
                 }
             }
         }

@@ -5,7 +5,7 @@ using System.Windows.Forms;
 
 namespace Assistant
 {
-    public partial class MainForm : System.Windows.Forms.Form
+    public partial class MainForm : NativeForm
     {
         internal RazorAgentNumOnlyTextBox RestockDragDelay { get { return restockDragDelay; } }
         internal Label RestockSourceLabel { get { return restockSourceLabel; } }
@@ -31,7 +31,7 @@ namespace Assistant
 
         private void restockAddListB_Click(object sender, EventArgs e)
         {
-            foreach (Form f in Application.OpenForms)
+            foreach (Form f in Assistant.NativeUI.OpenForms)
             {
                 if (f is EnhancedAgentAddList af)
                 {
@@ -45,7 +45,7 @@ namespace Assistant
 
         private void restockCloneListB_Click(object sender, EventArgs e)
         {
-            foreach (Form f in Application.OpenForms)
+            foreach (Form f in Assistant.NativeUI.OpenForms)
             {
                 if (f is EnhancedAgentAddList af)
                 {
@@ -118,7 +118,7 @@ namespace Assistant
                 Restock.RestockSource = (int)World.Player.Backpack.Serial.Value;
             }
 
-            this.Invoke((MethodInvoker)delegate
+            Assistant.NativeUI.Invoke((MethodInvoker)delegate
             {
                 Settings.Restock.ListUpdate(restockListSelect.Text, Restock.RestockDelay, serial, Restock.RestockDestination, true);
                 Restock.RefreshLists();
@@ -168,7 +168,7 @@ namespace Assistant
                 Restock.RestockDestination = (int)World.Player.Backpack.Serial.Value;
             }
 
-            this.Invoke((MethodInvoker)delegate
+            Assistant.NativeUI.Invoke((MethodInvoker)delegate
             {
                 Settings.Restock.ListUpdate(restockListSelect.Text, Restock.RestockDelay, Restock.RestockSource, serial, true);
                 Restock.RefreshLists();
@@ -239,7 +239,7 @@ namespace Assistant
                 restockDragDelay.InvokeRequired)
             {
                 RestockFinishWorkCallback d = new(RestockFinishWork);
-                this.Invoke(d, null);
+                Assistant.NativeUI.Invoke(d, null);
             }
             else
             {
@@ -264,7 +264,7 @@ namespace Assistant
                 restockDragDelay.InvokeRequired)
             {
                 RestockStartWorkCallback d = new(RestockStartWork);
-                this.Invoke(d, null);
+                Assistant.NativeUI.Invoke(d, null);
             }
             else
             {
@@ -301,7 +301,7 @@ namespace Assistant
                 if (showagentmessageCheckBox.Checked)
                     RazorEnhanced.Misc.SendMessage("Restock item added: " + restockItem.ToString(), false);
                 RazorEnhanced.Restock.AddLog("Restock item added: " + restockItem.ToString());
-                this.Invoke((MethodInvoker)delegate { RazorEnhanced.Restock.AddItemToList(restockItem.Name, restockItem.TypeID, restockItem.Hue); });
+                Assistant.NativeUI.Invoke((MethodInvoker)delegate { RazorEnhanced.Restock.AddItemToList(restockItem.Name, restockItem.TypeID, restockItem.Hue); });
             }
             else
             {

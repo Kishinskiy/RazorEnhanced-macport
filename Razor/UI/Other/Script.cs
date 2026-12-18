@@ -10,7 +10,7 @@ using System.Windows.Forms;
 
 namespace Assistant
 {
-    public partial class MainForm : System.Windows.Forms.Form
+    public partial class MainForm : NativeForm
     {
         //private DataTable scriptTable;
         // ---------------------------------------------------------------------- UTILS ----------------------------------------------------------------------
@@ -45,7 +45,7 @@ namespace Assistant
 
         internal static ScriptListView GetCurrentAllScriptsTab()
         {
-            var selectedTab = Engine.MainWindow.AllScriptsTab.SelectedTab;
+            var selectedTab = global::Assistant.EngineUI.MainWindow.AllScriptsTab.SelectedTab;
             if (selectedTab.Controls.Count == 0) return null;
 
             return (ScriptListView)selectedTab.Controls[0];
@@ -74,7 +74,7 @@ namespace Assistant
 
         internal static TabControl GetAllScriptsTab()
         {
-            return Engine.MainWindow.AllScriptsTab;
+            return global::Assistant.EngineUI.MainWindow.AllScriptsTab;
         }
 
 
@@ -276,7 +276,7 @@ namespace Assistant
 
         public static DialogResult InputBox(string title, string promptText, ref string value)
         {
-            Form form = new();
+            NativeForm form = new();
             Label label = new();
             TextBox textBox = new();
             Button buttonMove = new();
